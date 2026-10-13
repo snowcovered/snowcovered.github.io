@@ -1,0 +1,1484 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="最是人间留不住，朱颜辞镜花辞树。">
+      
+      
+        <meta name="author" content="Yxy">
+      
+      
+        <link rel="canonical" href="https://snowcovered.github.io/notes/DMIO_ICML/">
+      
+      
+        <link rel="prev" href="../RL4/">
+      
+      
+        <link rel="next" href="../LASL_ICML/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>数据驱动混合整数优化（PMVB） - Yxy 的个人主页</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/custom.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="pink">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#data-driven-mixed-integer-optimization-through-probabilistic-multi-variable-branchingpmvb" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Yxy 的个人主页" class="md-header__button md-logo" aria-label="Yxy 的个人主页" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Yxy 的个人主页
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              数据驱动混合整数优化（PMVB）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../part1/" class="md-tabs__link">
+          
+  
+  
+  笔记
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../myerson/" class="md-tabs__link">
+          
+  
+  
+  论文阅读
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RL1/" class="md-tabs__link">
+          
+  
+  
+  求解器-RL
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  求解器-ML
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Yxy 的个人主页" class="md-nav__button md-logo" aria-label="Yxy 的个人主页" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Yxy 的个人主页
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    笔记
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    笔记
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    机器学习
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    机器学习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML第一章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML第二章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    论文阅读
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    论文阅读
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../myerson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优拍卖
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mbp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    基于模型的定价
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jfl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dealer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    查询无套利定价
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    查询无套利的实验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../d2425.pdf" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    大模型菜单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RS.pdf" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimal Contest for Recommender Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AI1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The AI Layoff Trap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器-RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    求解器-RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Improverd RL for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrospective Trajectories for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Top k Candidates for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器-ML
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    求解器-ML
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据驱动混合整数优化（PMVB）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LASL_ICML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    神经对偶热启动线性分配（LASL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="data-driven-mixed-integer-optimization-through-probabilistic-multi-variable-branchingpmvb">Data-driven Mixed Integer Optimization through Probabilistic Multi-variable Branching（PMVB）</h1>
+<blockquote>
+<p>Yanguang Chen et al.，arXiv:2305.12352v3（2025-04）。以下根据所附 v3 论文整理，重点是<strong>如何利用机器学习预测加速 MIP 求解</strong>，而不是设计新的预测网络。</p>
+</blockquote>
+<h1 id="_1">问题描述</h1>
+<p>混合整数规划（MIP）广泛用于资源配置、生产调度、能源管理等领域。对于<strong>结构基本固定、但右端项、成本或需求等参数不断变化</strong>的问题，可以积累一批历史实例及其求解结果，再用机器学习预测新实例中二元变量的最优取值。</p>
+<p>考虑参数化 MIP：</p>
+<div class="arithmatex">\[
+P(\xi):\quad \min_{x\in\mathbb R^d,\ y\in\{0,1\}^n}c(x,y;\xi),\qquad\text{s.t. }h(x,y;\xi)\le0.
+\]</div>
+<p>其中 <span class="arithmatex">\(\xi\)</span> 是每次变化的实例数据，<span class="arithmatex">\(y^\star(\xi)\)</span> 是对应的最优二元解。</p>
+<p>// i.e. 这里可以举一个例子，比如说我建议是把0/1 规划长什么样的例子直接放到这里 ，也就是</p>
+<h2 id="1-mip">1. 原始整数规划：先有一个待求解的 MIP</h2>
+<div class="arithmatex">\[
+\begin{aligned}
+\min_{y_1,y_2,y_3,y_4}\quad &amp;10y_1+8y_2+6y_3+4y_4\\
+\text{s.t.}\quad &amp;y_1+y_2+y_3+y_4\ge2,\\
+&amp;y_i\in\{0,1\},\quad i=1,\ldots,4.
+\end{aligned}
+\]</div>
+<p>含义是：四项选择至少选两项，成本分别为 10、8、6、4；目标是最小化总成本。实际上该例的全局最优解为 <span class="arithmatex">\(y^\star=(0,0,1,1)\)</span>，目标值为 <strong>10</strong>。但先假设算法不知道该结果。</p>
+<p>常见流程是：<strong>P1 历史实例和最优解 → P2 训练预测模型 → P3 将预测用于 MIP 求解器</strong>。本论文主要研究其中的 <strong>P3：预测出来以后，究竟如何使用，才能有效加速求解？</strong></p>
+<h2 id="_2">前人在这个问题上的研究</h2>
+<p>原论文第 1 节 Table 1 列举了机器学习辅助 MIP 的多类工作，其主要路线可以归纳为：</p>
+<table>
+<thead>
+<tr>
+<th>研究路线</th>
+<th>主要做法</th>
+<th>原论文列举的代表研究</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学习分支规则</td>
+<td>用 GNN、树模型或强化学习模仿强分支，选择分支变量或分支策略</td>
+<td>[1]、[17]、[39]、[55]</td>
+</tr>
+<tr>
+<td>预测二元变量或可行解</td>
+<td>预测 <span class="arithmatex">\(y_i^\star\)</span>，再用固定变量、diving 等方法引导求解</td>
+<td>[13]、[23]、[27]、[35]</td>
+</tr>
+<tr>
+<td>学习搜索邻域或局部搜索</td>
+<td>预测 LNS 的邻域及大小，在邻域中优化</td>
+<td>[31]、[44]</td>
+</tr>
+<tr>
+<td>学习理论分析</td>
+<td>研究混合分支规则、MIP 搜索树和割平面的可学习性／泛化界</td>
+<td>[2]、[3]、[4]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">前人研究的不足</h2>
+<ol>
+<li><strong>实现依赖求解器内部机制。</strong> 许多 Learn-to-Branch 方法需要修改 Branch-and-Bound 的节点选择或分支策略，商业求解器通常难以开放这些内部接口。</li>
+<li><strong>直接固定预测变量风险很高。</strong> 假设 100 个二元变量分别有 90% 的预测正确率，并且独立，则全部预测正确的概率只有 <span class="arithmatex">\(0.9^{100}\approx2.66\times10^{-5}\)</span>；预测变量越多，越容易因少数错误排除最优解。</li>
+<li><strong>预测结果与优化求解之间缺少通用、可解释的衔接。</strong> 即便已经训练出很好的预测器，也不容易确定如何把预测分数变成求解器可用的决策信息，以及约束究竟应该多严格。</li>
+</ol>
+<h2 id="_4">这篇论文主要研究什么</h2>
+<p>提出 <strong>PMVB（Probabilistic Multi-variable Branching，概率多变量分支）</strong>：不强行要求每个预测都正确，而是把一组二元变量的预测转化为<strong>允许一定预测误差的基数约束（cardinality constraints）</strong>，通过外部添加线性约束来引导商业 MIP 求解器。</p>
+<p>核心创新在<strong>预测信息的使用机制</strong>：</p>
+<div class="arithmatex">\[
+\text{历史求解数据}\ \longrightarrow\ \text{预测二元变量}\ \longrightarrow\ \boxed{\text{群体基数约束}}\ \longrightarrow\ \text{优先搜索／四区域精确求解}.
+\]</div>
+<p>//这里可以把## 2. 机器学习预测：哪些变量更可能取 0 或 1？</p>
+<p>模型对新实例输出预测分数（仅为例子）：</p>
+<div class="arithmatex">\[
+\tilde y=(0.94,\ 0.91,\ 0.08,\ 0.06).
+\]</div>
+<p>取筛选阈值 <span class="arithmatex">\(\tau=0.9\)</span>：</p>
+<div class="arithmatex">\[
+U=\{i:\tilde y_i\ge\tau\}=\{1,2\},\qquad
+L=\{i:\tilde y_i\le1-\tau\}=\{3,4\}.
+\]</div>
+<p>即模型认为 <span class="arithmatex">\(y_1,y_2\)</span> 很可能为 1，<span class="arithmatex">\(y_3,y_4\)</span> 很可能为 0。但这些预测在本例中恰好与最优解相反，故意展示 PMVB 如何处理预测错误。</p>
+<blockquote>
+<p>实际模型还可能存在“中间置信度”的变量：既不属于 <span class="arithmatex">\(U\)</span>，也不属于 <span class="arithmatex">\(L\)</span>；这些变量<strong>并未从 MIP 中删除</strong>，只是不会出现在这两组基数约束里。</p>
+</blockquote>
+<p>放到这里，因为这一块本身也属于前人工作</p>
+<h1 id="01">解决思路：用一个 0/1 规划贯穿全文</h1>
+<p>下面的四变量例子用于<strong>解释 PMVB 工作机制</strong>，并非原文实验中的算例。为突出算法逻辑，例子里的基数阈值由我们示意设定；原论文则通过集中不等式、验证集统计量等方法选择阈值。</p>
+<h2 id="1-mip_1">1. 原始整数规划：先有一个待求解的 MIP</h2>
+<div class="arithmatex">\[
+\begin{aligned}
+\min_{y_1,y_2,y_3,y_4}\quad &amp;10y_1+8y_2+6y_3+4y_4\\
+\text{s.t.}\quad &amp;y_1+y_2+y_3+y_4\ge2,\\
+&amp;y_i\in\{0,1\},\quad i=1,\ldots,4.
+\end{aligned}
+\]</div>
+<p>含义是：四项选择至少选两项，成本分别为 10、8、6、4；目标是最小化总成本。实际上该例的全局最优解为 <span class="arithmatex">\(y^\star=(0,0,1,1)\)</span>，目标值为 <strong>10</strong>。但先假设算法不知道该结果。</p>
+<h2 id="2-0-1">2. 机器学习预测：哪些变量更可能取 0 或 1？</h2>
+<p>模型对新实例输出预测分数（仅为例子）：</p>
+<div class="arithmatex">\[
+\tilde y=(0.94,\ 0.91,\ 0.08,\ 0.06).
+\]</div>
+<p>取筛选阈值 <span class="arithmatex">\(\tau=0.9\)</span>：</p>
+<div class="arithmatex">\[
+U=\{i:\tilde y_i\ge\tau\}=\{1,2\},\qquad
+L=\{i:\tilde y_i\le1-\tau\}=\{3,4\}.
+\]</div>
+<p>即模型认为 <span class="arithmatex">\(y_1,y_2\)</span> 很可能为 1，<span class="arithmatex">\(y_3,y_4\)</span> 很可能为 0。但这些预测在本例中恰好与最优解相反，故意展示 PMVB 如何处理预测错误。</p>
+<blockquote>
+<p>实际模型还可能存在“中间置信度”的变量：既不属于 <span class="arithmatex">\(U\)</span>，也不属于 <span class="arithmatex">\(L\)</span>；这些变量<strong>并未从 MIP 中删除</strong>，只是不会出现在这两组基数约束里。</p>
+</blockquote>
+<p>//之后这一段重点开始说明这篇文章的工作，
+反而下面的东西就不用很具体，比如说我们可以假设有100 个 0/1变量，然后表示出划分的那四个区域。同时说说那些集中不等式是怎么使用的</p>
+<h2 id="3-risk-pooling">3. 风险汇聚（Risk Pooling）：从单变量固定改成群体约束</h2>
+<p>如果直接固定 <span class="arithmatex">\(y_1=y_2=1\)</span>、<span class="arithmatex">\(y_3=y_4=0\)</span>，该例就会把真实最优解排除掉。</p>
+<p>PMVB 不直接逐个固定，而是对预测为 1 和预测为 0 的变量分别构造两条约束：</p>
+<div class="arithmatex">\[
+C_U:\ \sum_{i\in U}y_i\ge\zeta_1,\qquad
+C_L:\ \sum_{i\in L}y_i\le\zeta_2.
+\]</div>
+<p>在这个教学例子中，选取：</p>
+<div class="arithmatex">\[
+\boxed{C_U:y_1+y_2\ge1},\qquad
+\boxed{C_L:y_3+y_4\le1}.
+\]</div>
+<p>这意味着：预测为 1 的两项中<strong>至少有一项</strong>真的为 1；预测为 0 的两项中<strong>至多有一项</strong>为 1。允许组内出现错误，所以比逐变量固定更加灵活。</p>
+<p><strong>集中不等式发挥什么作用？</strong> 它回答“<span class="arithmatex">\(\zeta_1,\zeta_2\)</span> 应该设多少，才能以一定概率覆盖真正的最优解”。论文使用两种工具：</p>
+<ul>
+<li><strong>Theorem 2.1：Hoeffding 不等式。</strong> 在学习泛化界与预测正确事件独立等假设下，为组内正确预测数量提供概率下界。</li>
+<li><strong>Theorem 3.1：Chebyshev 不等式。</strong> 通过组内准确率的期望与方差上界，得到更适合实践的约束：</li>
+</ul>
+<div class="arithmatex">\[
+\sum_{i\in U}y_i\ge\tau|U|-\frac{\sigma|U|}{\sqrt\delta},
+\qquad
+\sum_{i\in L}y_i\le(1-\tau)|L|+\frac{\sigma|L|}{\sqrt\delta}.
+\]</div>
+<p>其中 <span class="arithmatex">\(\sigma^2\)</span> 为相应群体准确率方差的上界，<span class="arithmatex">\(1-\delta\)</span> 是<strong>单条概率保证</strong>的下界；两条同时满足的概率不能直接也写成 <span class="arithmatex">\(1-\delta\)</span>。<span class="arithmatex">\(\delta\)</span> 越大，允许的误差余量越小，基数约束通常越激进。上面的四变量例子为方便演示，不声称其 <span class="arithmatex">\(\zeta_1=1,\zeta_2=1\)</span> 是由该定理计算得到。</p>
+<h2 id="4-primal-heuristic">4. 先求预测最可能的区域：作为 Primal Heuristic</h2>
+<p>在原 MIP 中同时加入 <span class="arithmatex">\(C_U,C_L\)</span>：</p>
+<div class="arithmatex">\[
+\begin{cases}
+y_1+y_2+y_3+y_4\ge2,\\
+y_1+y_2\ge1,\\
+y_3+y_4\le1.
+\end{cases}
+\]</div>
+<p>其最优解为：</p>
+<div class="arithmatex">\[
+y^{(A)}=(0,1,0,1),\qquad f_A=8+4=\boxed{12}.
+\]</div>
+<p>它是原始 MIP 的一个<strong>合法可行解</strong>，但不是全局最优解。若 PMVB 只用于快速寻找高质量解，到这一步便可以结束；这就是论文 <strong>5.2 节的 Primal Heuristic</strong> 思路。</p>
+<h2 id="5">5. 四区域外部分支：恢复全局最优性</h2>
+<p>为了保证精确求解，需要考虑两条基数约束及其互补条件。因为二元变量求和为整数：</p>
+<div class="arithmatex">\[
+\bar C_U:y_1+y_2\le0,\qquad
+\bar C_L:y_3+y_4\ge2.
+\]</div>
+<p>两条约束组合成四个<strong>互不重叠且覆盖原始可行域</strong>的区域：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>额外约束</th>
+<th>该例的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A（优先）</td>
+<td><span class="arithmatex">\(C_U,C_L\)</span></td>
+<td>最优解 <span class="arithmatex">\((0,1,0,1)\)</span>，成本 <strong>12</strong></td>
+</tr>
+<tr>
+<td>B</td>
+<td><span class="arithmatex">\(\bar C_U,C_L\)</span></td>
+<td>原模型至少选两项，但 B 最多只能选一项，<strong>不可行</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td><span class="arithmatex">\(C_U,\bar C_L\)</span></td>
+<td>至少选 <span class="arithmatex">\(y_3=y_4=1\)</span> 且至少选 <span class="arithmatex">\(y_1\)</span> 或 <span class="arithmatex">\(y_2\)</span>，最小成本 <strong>18</strong></td>
+</tr>
+<tr>
+<td>D</td>
+<td><span class="arithmatex">\(\bar C_U,\bar C_L\)</span></td>
+<td>最优解 <span class="arithmatex">\((0,0,1,1)\)</span>，成本 <strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<p>可见，<strong>预测错误使最优解不在 A 区域，但完整的外部分支仍然能在 D 区域找回最优解</strong>。</p>
+<p>所谓“外部分支”不是替换 Gurobi 内部的分支变量选择规则，而是在求解器之外构造四个 MIP 子模型，按指定顺序调用求解器。</p>
+<h2 id="6-objective-cut">6. Objective Cut：用优先区域得到的目标值帮助剪枝</h2>
+<p>先求 A 得到可行目标值 <span class="arithmatex">\(f_A=12\)</span>。对于其余区域添加目标函数割（最小化情形）：</p>
+<div class="arithmatex">\[
+\boxed{10y_1+8y_2+6y_3+4y_4\le12.}
+\]</div>
+<p>其作用是只保留<strong>有可能达到或改善已有解</strong>的候选：</p>
+<ul>
+<li>B：原本不可行，直接排除。</li>
+<li>C：该区域任何可行解成本至少为 18，与目标值上界 12 冲突，可以剪枝。</li>
+<li>D：存在成本 10 的可行解，得到更优解，并更新当前最优上界。</li>
+</ul>
+<p>因此完整搜索最终得到全局最优值 <strong>10</strong>。实际困难的 MIP 中，其他区域未必都能迅速被剪掉；Objective Cut 可以帮助剪枝，但不保证额外区域一定容易求解。</p>
+<h2 id="7-data-free-pmvb">7. 不依赖训练数据时怎么办：Data-free PMVB</h2>
+<p>论文第 4 节提出：没有历史解及学习模型时，可把<strong>根节点 LP 松弛解</strong>当成二元变量取值的替代预测，再按类似方式构造基数约束；实践中作者发现内点法解经常优于单纯形法顶点解。</p>
+<p>但要区分：LP 分数值<strong>不是经过校准的预测概率</strong>。第 4.1 节对随机 0/1 背包给出了专门的理论分析，不能直接当作任意 MIP 的覆盖率保证；第 5.4 节也发现这种无数据方案需要更保守的约束参数，否则优先区域可能不可行。</p>
+<h1 id="_5">实验结果</h1>
+<h2 id="1">1. 模型、数据与求解器</h2>
+<ul>
+<li><strong>逻辑回归（Logistic Regression）</strong>：用于固定问题结构、部分参数变化的 MKP（多背包）、SCP（集合覆盖）、IEEE 118 节点 SCUC（安全约束机组组合）。</li>
+<li><strong>GNN</strong>：用于结构、规模和系数可以变化的 SCP、CA（组合拍卖）、IS（独立集）。</li>
+<li><strong>求解器</strong>：数据驱动实验使用 Gurobi 与 COPT；MIPLIB 无数据测试受许可证限制使用 COPT。</li>
+<li><strong>内置启发式等级</strong>：L/M/H 分别为关闭、默认和积极启用求解器的内置启发式算法；不是 PMVB 本身的置信度等级。</li>
+</ul>
+<h2 id="2-primal-heuristic-52">2. 作为 Primal Heuristic：快速找到同质量的可行解（论文 5.2）</h2>
+<p>作者取 <span class="arithmatex">\(\tau=0.9,\delta=0.8\)</span>，优先子问题最多运行 <strong>120 秒</strong>；不加 PMVB 的原求解器最多运行 <strong>3600 秒</strong>，比较其达到 PMVB 找到的同一目标值需要多久。以平移几何平均（SGM）的时间比作为加速指标。</p>
+<ul>
+<li><strong>Figure 2（逻辑回归）</strong>：MKP 的部分设置在 COPT 上超过 100 倍加速（如 147.70 倍）；SCP 所展示设置均有加速，最高可达数十倍；SCUC 的效果相对温和，部分配置甚至会变慢。</li>
+<li><strong>Figure 3（GNN）</strong>：独立集 IS 的一些设置出现数百倍加速（Gurobi 最高约 572.82 倍，COPT 约 297.46 倍）；CA 通常只有约 1～3 倍。</li>
+</ul>
+<p><strong>不能把这些数字理解成证明全局最优性速度提升数百倍。</strong> 这一组实验仅比较<strong>达到同一可行目标值的速度</strong>。</p>
+<h2 id="3-53">3. 作为外部分支精确求解（论文 5.3）</h2>
+<p>训练模型不变：MKP 使用逻辑回归，SCP/CA 使用 GNN；四区域分支结合 Objective Cut，求解器为 Gurobi（4 线程、3600 秒限制）。</p>
+<p>原论文 Table 2：</p>
+<table>
+<thead>
+<tr>
+<th>数据集</th>
+<th style="text-align: right;">原始 SGM（秒）</th>
+<th style="text-align: right;">PMVB SGM（秒）</th>
+<th style="text-align: right;">加速比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCP</td>
+<td style="text-align: right;">32.6</td>
+<td style="text-align: right;">27.4</td>
+<td style="text-align: right;">1.18×</td>
+</tr>
+<tr>
+<td>CA</td>
+<td style="text-align: right;">8.4</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">1.20×</td>
+</tr>
+<tr>
+<td>MKP-M</td>
+<td style="text-align: right;">28.7</td>
+<td style="text-align: right;">25.8</td>
+<td style="text-align: right;">1.11×</td>
+</tr>
+<tr>
+<td>MKP-L</td>
+<td style="text-align: right;">1283</td>
+<td style="text-align: right;">979</td>
+<td style="text-align: right;">1.31×</td>
+</tr>
+</tbody>
+</table>
+<p>整体为<strong>约 10%～30% 的求解时间改善</strong>。作者称实验中另外三个区域通常可在 1 秒内剪枝。相比 5.2 数百倍的个别数字，这组结果更能反映完整四区域求解的效果。</p>
+<h2 id="4-data-free-pmvb-54">4. Data-free PMVB（论文 5.4）</h2>
+<p>使用 LP 松弛内点法解代替 ML 预测；在 SCP、CA 上仍观察到加速（Figure 4）。在 MIPLIB 中，最初从基准集中选取 <strong>132</strong> 个实例，经过筛选最终评估 <strong>57</strong> 个实例：若优先区域立即不可行，或原问题与优先区域都超时，则排除该实例。对于筛选后样本，部分参数下 SGM 时间改善最高约 <strong>16%</strong>（Table 3）。</p>
+<p><strong>这一结果有筛选条件</strong>：不能直接解读为对原始全部 132 个 MIPLIB 实例都稳定获得 16% 的改善。</p>
+<h1 id="_6">论文的核心贡献与局限</h1>
+<p><strong>核心贡献</strong>：论文主要创新不在于预测模型，而在于一种把二元预测转换成<strong>具有容错能力的群体基数约束</strong>的方法；集中不等式为约束阈值提供统计依据，四区域划分及目标值剪枝则使其既可作为快速寻优启发式，也可作为外部精确求解框架。实现上仅需添加简单约束，因而容易和黑盒商业求解器结合。</p>
+<p><strong>需要注意的局限</strong>：</p>
+<ol>
+<li>集中不等式提供的是<strong>最优解满足基数约束的概率性质</strong>（且有统计假设），不是“必然加速”的定理；两条约束的联合覆盖率也需单独考虑。</li>
+<li>真实实验中的 <span class="arithmatex">\(\delta\)</span> 常作为<strong>约束松紧程度参数</strong>调节；5.2 中 <span class="arithmatex">\(\delta=0.8\)</span> 对应的单条理论覆盖下界仅 20%，更偏向激进的启发式搜索。</li>
+<li>模型输出分数与实际正确概率未必完全校准；没有训练数据时，LP 分数更不能直接视为概率。</li>
+<li>训练标签是求解器在给定时间和 Gap 内获得的解，部分 SCP 规模允许 10% Gap，不一定都是已证明的真实全局最优标签。</li>
+<li>Data-free 的 MIPLIB 结果排除了部分不适用或双双超时实例，通用性仍需更全面评估。</li>
+</ol>
+<p><strong>一句话总结</strong>：PMVB 的核心不是“让 ML 直接猜中完整最优解”，而是<strong>允许预测有错、利用群体统计构造有弹性的搜索约束，并用成熟 MIP 求解器完成后续搜索与最优性验证</strong>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "content.code.annotate", "navigation.tabs", "navigation.sections"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax-config.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+      
+    
+  </body>
+</html>

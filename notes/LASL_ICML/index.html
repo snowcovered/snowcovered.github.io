@@ -1,0 +1,1419 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="最是人间留不住，朱颜辞镜花辞树。">
+      
+      
+        <meta name="author" content="Yxy">
+      
+      
+        <link rel="canonical" href="https://snowcovered.github.io/notes/LASL_ICML/">
+      
+      
+        <link rel="prev" href="../DMIO_ICML/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>神经对偶热启动线性分配（LASL） - Yxy 的个人主页</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/custom.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="pink">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#learning-augmented-scalable-linear-assignment-problem-optimization-via-neural-dual-warm-starts" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="Yxy 的个人主页" class="md-header__button md-logo" aria-label="Yxy 的个人主页" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Yxy 的个人主页
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              神经对偶热启动线性分配（LASL）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../part1/" class="md-tabs__link">
+          
+  
+  
+  笔记
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../myerson/" class="md-tabs__link">
+          
+  
+  
+  论文阅读
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../RL1/" class="md-tabs__link">
+          
+  
+  
+  求解器-RL
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../DMIO_ICML/" class="md-tabs__link">
+          
+  
+  
+  求解器-ML
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Yxy 的个人主页" class="md-nav__button md-logo" aria-label="Yxy 的个人主页" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Yxy 的个人主页
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    笔记
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    笔记
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    机器学习
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    机器学习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML第一章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ML第二章
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    论文阅读
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    论文阅读
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../myerson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最优拍卖
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mbp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    基于模型的定价
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../jfl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dealer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    查询无套利定价
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    查询无套利的实验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../d2425.pdf" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    大模型菜单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RS.pdf" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimal Contest for Recommender Systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AI1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The AI Layoff Trap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器-RL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    求解器-RL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RL for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Improverd RL for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrospective Trajectories for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RL4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Top k Candidates for B&B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    求解器-ML
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    求解器-ML
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DMIO_ICML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    数据驱动混合整数优化（PMVB）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    神经对偶热启动线性分配（LASL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="learning-augmented-scalable-linear-assignment-problem-optimization-via-neural-dual-warm-starts">Learning-Augmented Scalable Linear Assignment Problem Optimization via Neural Dual Warm-Starts</h1>
+<blockquote>
+<p>Ilay Yavlovich et al.，ICML 2026，arXiv:2605.09382v2。本文重点是：<strong>不直接让神经网络预测离散匹配，而是预测精确分配算法的对偶初值，减少 LAPJV 的增广路径搜索，同时保留最优性保证。</strong> 以下 3×3 例子专为讲解构造，并非论文的实验样本。</p>
+</blockquote>
+<h1 id="_1">问题描述</h1>
+<p><strong>线性分配问题（Linear Assignment Problem，LAP）</strong>：有 <span class="arithmatex">\(N\)</span> 个工人（Agent）和 <span class="arithmatex">\(N\)</span> 个任务（Task），要求每个工人恰好对应一个任务、每个任务恰好分配给一个工人，使匹配的总成本最小。典型应用包括物流资源分配、道路网络中的成本匹配，以及视频中跨帧目标关联。</p>
+<p>给定成本矩阵 <span class="arithmatex">\(C\in\mathbb R^{N\times N}\)</span>，定义 <span class="arithmatex">\(x_{ij}=1\)</span> 表示工人 <span class="arithmatex">\(i\)</span> 执行任务 <span class="arithmatex">\(j\)</span>，则原始 0/1 规划（Primal）为：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\min_{X}\quad &amp;\sum_{i=1}^{N}\sum_{j=1}^{N}C_{ij}x_{ij}\\
+\text{s.t.}\quad &amp;\sum_{j=1}^{N}x_{ij}=1,\quad \forall i,\\
+&amp;\sum_{i=1}^{N}x_{ij}=1,\quad \forall j,\\
+&amp;x_{ij}\in\{0,1\}.
+\end{aligned}
+\]</div>
+<p><strong>贯穿全文的小例子</strong>：3 名工人分配 3 项任务，其成本矩阵为：</p>
+<div class="arithmatex">\[
+C=\begin{pmatrix}
+4&amp;1&amp;3\\
+2&amp;0&amp;5\\
+3&amp;2&amp;2
+\end{pmatrix}.
+\]</div>
+<p>例如 <span class="arithmatex">\(C_{12}=1\)</span> 表示工人 1 做任务 B 的成本为 1。该例的最优匹配是 <span class="arithmatex">\(1\to B,\ 2\to A,\ 3\to C\)</span>，成本为 <span class="arithmatex">\(1+2+2=\boxed{5}\)</span>。<strong>但在算法开始时，求解器并不知道这个答案。</strong></p>
+<p>该 0/1 规划的约束矩阵具有<strong>全酉模性（Totally Unimodular）</strong>，因此 LP 松弛存在整数最优解。尽管如此，针对大规模密集 LAP，精确算法仍需完成大量计算。传统 Hungarian / Jonker–Volgenant（LAPJV）算法的最坏时间复杂度是 <span class="arithmatex">\(O(N^3)\)</span>；尤其是在初始化后仍有大量工人未匹配时，需要反复搜索增广路径并更新对偶变量。</p>
+<h2 id="_2">前人在这个问题上的研究</h2>
+<table>
+<thead>
+<tr>
+<th>研究路线</th>
+<th>思路</th>
+<th>代表工作（论文引用）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传统精确求解</td>
+<td>Hungarian、LAPJV；维护原始匹配和对偶势，通过最短增广路径获得精确最优解</td>
+<td>Kuhn (1955)、Munkres (1957)、Jonker &amp; Volgenant (1986/1987)</td>
+</tr>
+<tr>
+<td>神经原始解预测（Neural Primal Solver）</td>
+<td>用 GNN 等直接预测匹配边或分配矩阵，并通过后处理得到解</td>
+<td>Liu et al. (2024)、Aironi et al. (2024)、Loveland et al. (2025)、Pan et al. (2024)</td>
+</tr>
+<tr>
+<td>学习对偶热启动（Learned Duals）</td>
+<td>不预测匹配，转而预测对偶变量，为精确匹配算法提供更好的初始化</td>
+<td>Dinitz et al. (2021)，以及 Sakaue &amp; Oki、Chen et al. 的后续理论工作</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">前人研究的不足</h2>
+<ol>
+<li><strong>精确算法依然存在大规模运行瓶颈</strong>：LAPJV 的初始化虽快，但未匹配行可能触发大量最短增广路径搜索，最坏达到 <span class="arithmatex">\(O(N^3)\)</span>。</li>
+<li><strong>直接预测匹配难以兼顾可行性与最优性</strong>：神经网络输出未必满足一对一约束；硬约束软化或贪心修复不保证全局最优。维护每条边的高维隐藏表示也可能占用 <span class="arithmatex">\(O(N^2H)\)</span> 显存。</li>
+<li><strong>此前的 learned-duals 方法有工程障碍</strong>：不合法的预测需要投影或修复，可能抵消推理加速；静态统计预测（如逐坐标中位数）缺乏对单个新实例的适应性，已有实验规模也较小。</li>
+</ol>
+<h2 id="_4">这篇论文主要研究什么</h2>
+<p>提出 <strong>Neural Dual Warm-Starting</strong>：对完整成本矩阵提取轻量统计特征，由 <strong>RowDualNet</strong> 预测行对偶变量 <span class="arithmatex">\(\hat u\)</span>；利用 <strong>Min-Trick</strong> 构造满足所有约束的列对偶变量 <span class="arithmatex">\(\hat v\)</span>；最后将它们<strong>直接注入 LAPJV 的初始化状态</strong>，由传统精确算法完成最终匹配。如预测不可靠，则 <strong>Fallback</strong> 到普通冷启动。</p>
+<div class="arithmatex">\[
+\boxed{\text{成本矩阵 }C}
+\longrightarrow\boxed{\text{RowDualNet 预测 }\hat u}
+\longrightarrow\boxed{\text{Min-Trick 构造 }\hat v}
+\longrightarrow\boxed{\text{热启动 LAPJV，必要时回退}}
+\]</div>
+<p><strong>核心创新是预测求解器的有用中间状态，而不是替代求解器。</strong> 与 PMVB 通过额外约束在求解器外部引导搜索不同，本文需要通过自定义接口操作 LAPJV 的内部对偶初始化数组。</p>
+<h1 id="33">解决思路：一个 3×3 分配问题贯穿全文</h1>
+<h2 id="1">1. 从原始问题到对偶问题：为什么预测价格有用？</h2>
+<p>对上述 LAP，LP 对偶问题是：</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\max_{u,v}\quad&amp;\sum_i u_i+\sum_jv_j\\
+\text{s.t.}\quad&amp;u_i+v_j\le C_{ij},\quad\forall i,j.
+\end{aligned}
+\]</div>
+<p>可以把 <span class="arithmatex">\(u_i,v_j\)</span> 理解成<strong>工人和任务的抽象价格</strong>。它们的和不能超过对应匹配的实际成本，因此对偶目标值为任意完整分配提供一个成本下界。</p>
+<p>定义<strong>约化成本（Reduced Cost）</strong>：</p>
+<div class="arithmatex">\[
+\boxed{r_{ij}=C_{ij}-u_i-v_j\ge0}.
+\]</div>
+<p><span class="arithmatex">\(r_{ij}=0\)</span> 的边称为<strong>紧边（Tight Edge）</strong>，它们构成 <strong>Equality Subgraph（紧边子图）</strong>。若找到一组完整的一对一匹配，且所选边全是紧边，则原始分配成本等于对偶目标值，由互补松弛和强对偶性可证明全局最优。</p>
+<p>传统 LAPJV 的基本机制是：建立初始对偶变量和部分匹配；对尚未匹配的行寻找最短增广路径；当现有紧边无法继续匹配时，更新 <span class="arithmatex">\(u,v\)</span>，产生新紧边，再增广。<strong>昂贵之处主要是大量对偶更新和增广路径搜索</strong>。</p>
+<h2 id="2-rowdualnet-hat-u">2. RowDualNet：预测行对偶变量 <span class="arithmatex">\(\hat u\)</span></h2>
+<p>作者先对每一行成本提取 <strong>21 个特征</strong>，形成 <span class="arithmatex">\(F\in\mathbb R^{N\times21}\)</span>，再使用共享 MLP 预测每行的初始对偶值。特征包括最小值、均值、标准差、熵、竞争排名、最优列计数、Top-K 最小成本统计与位置编码（附录 B、C）。</p>
+<ul>
+<li><strong>Top-K 稀疏修正</strong>：以 <span class="arithmatex">\(C_{ij}-\hat u_i^{\rm init}\)</span> 选出每行较有竞争力的 <span class="arithmatex">\(K\)</span> 列，通过 Edge MLP 和加权聚合进一步修正 <span class="arithmatex">\(\hat u_i\)</span>；论文实验设置 <span class="arithmatex">\(K=16\)</span>。</li>
+<li><strong>训练方式</strong>：离线用精确 LAPJV 产生最优对偶标签 <span class="arithmatex">\(u^\star\)</span>，通过 MAE 与最优匹配边的互补松弛损失联合训练。由于对偶势允许统一平移，论文还对标签进行中心化（Gauge-Fixing）。</li>
+</ul>
+<p>在小例子中，假设 RowDualNet 预测：</p>
+<div class="arithmatex">\[
+\hat u=(1,0,1).
+\]</div>
+<p>接下来不是预测完整分配，而是用这个 <span class="arithmatex">\(\hat u\)</span> 构造另一半对偶变量。</p>
+<h2 id="3-min-trick">3. Min-Trick：直接构造可行列对偶变量</h2>
+<p>对固定的 <span class="arithmatex">\(\hat u\)</span>，对偶可行性要求：</p>
+<div class="arithmatex">\[
+\hat v_j\le C_{ij}-\hat u_i,\qquad\forall i.
+\]</div>
+<p>为了让每个 <span class="arithmatex">\(\hat v_j\)</span> 尽可能大，同时满足全部约束，直接取：</p>
+<div class="arithmatex">\[
+\boxed{\hat v_j=\min_i(C_{ij}-\hat u_i)}.
+\]</div>
+<p>代入我们的例子：</p>
+<div class="arithmatex">\[
+C-\hat u=\begin{pmatrix}
+3&amp;0&amp;2\\
+2&amp;0&amp;5\\
+2&amp;1&amp;1
+\end{pmatrix}
+\quad\Longrightarrow\quad
+\hat v=(2,0,1).
+\]</div>
+<p>于是：</p>
+<div class="arithmatex">\[
+R=C-\hat u-\hat v
+=\begin{pmatrix}
+1&amp;0&amp;1\\
+0&amp;0&amp;4\\
+0&amp;1&amp;0
+\end{pmatrix}.
+\]</div>
+<p>所有约化成本均非负，说明<strong>无论 <span class="arithmatex">\(\hat u\)</span> 的预测值如何，Min-Trick 都能保证对偶可行</strong>；这里还恰好出现了完整紧边匹配：</p>
+<div class="arithmatex">\[
+(1,B),\ (2,A),\ (3,C).
+\]</div>
+<p>原始成本 <span class="arithmatex">\(1+2+2=5\)</span>，对偶目标值 <span class="arithmatex">\((1+0+1)+(2+0+1)=5\)</span>，二者相等，故已经达到全局最优。</p>
+<p>但这是一个刻意选出的<strong>理想例子</strong>：Min-Trick 只保证<strong>可行性</strong>，并不保证随便预测的 <span class="arithmatex">\(\hat u\)</span> 都能得到最优对偶解；不够好的预测仍需要 LAPJV 后续搜索和对偶更新。</p>
+<h2 id="4-seeded-lapjv">4. Seeded LAPJV：真正加速的是哪个步骤？</h2>
+<p>原本 LAPJV 需要先用简单的约减启发式构造一组初始对偶势和部分匹配；作者通过一个自定义封装接口，将 <span class="arithmatex">\(\hat u,\hat v\)</span> <strong>直接写入 LAPJV 第一次约减前的内部初始化数组</strong>，让算法从更接近有用紧边结构的状态开始执行。</p>
+<p>在理想情况下（如上例），紧边已经足以形成完整匹配；一般情况下，仍由 LAPJV 执行必要的最短增广路径搜索，调整对偶势，直至满足互补松弛条件。这里并非黑盒调用普通 API，也<strong>不是让神经网络输出最终 <span class="arithmatex">\(X\)</span></strong>。</p>
+<p><strong>最优性保障的逻辑</strong>：Min-Trick 保证初始对偶可行；在热启动接口正确维护 LAPJV 其余内部状态与算法不变量的前提下，精确增广过程仍能返回最优解。单独有“对偶可行”并不能自动证明任意修改求解器实现都安全。</p>
+<h2 id="5-fallback">5. Fallback：预测不好时切回冷启动</h2>
+<p>预测虽然总能通过 Min-Trick 变得对偶可行，但可能产生<strong>过于稀疏或连通性差的紧边子图</strong>，反而让后续搜索更慢。作者在求解前计算紧边子图的平均度数：</p>
+<div class="arithmatex">\[
+\boxed{\rho=\frac1N\sum_{i,j}\mathbb I\bigl(|C_{ij}-\hat u_i-\hat v_j|&lt;\epsilon\bigr)}.
+\]</div>
+<p>论文使用 <span class="arithmatex">\(\epsilon=10^{-5}\)</span>，经验证集选择阈值 <span class="arithmatex">\(\tau=1.2\)</span>。若 <span class="arithmatex">\(\rho&lt;\tau\)</span>，则丢弃预测，使用原生 LAPJV 冷启动；反之使用热启动。</p>
+<p>例如 <span class="arithmatex">\(N=3\)</span>、假设紧边有 3 条，则 <span class="arithmatex">\(\rho=3/3=1&lt;1.2\)</span>，<strong>即使这 3 条边恰好构成完美匹配，也可能触发回退</strong>。因此 <span class="arithmatex">\(\rho\)</span> 只是启发式质量指标，不是最优性判据；紧边多也不保证一定能匹配完整。</p>
+<h2 id="6">6. 额外复杂度与理论保证</h2>
+<p>传统 LAPJV 的最坏时间复杂度是 <span class="arithmatex">\(O(N^3)\)</span>。论文给出的新增预测、构造和检查流程总体开销上界为：</p>
+<div class="arithmatex">\[
+T_{\rm overhead}=O(N^2\log N),\qquad
+T_{\rm total}=O(N^3).
+\]</div>
+<p>因此总体<strong>最坏渐近复杂度阶数不变</strong>。但 <span class="arithmatex">\(O(N^2\log N)\)</span> 和 <span class="arithmatex">\(O(N^3)\)</span> 是上界，不能仅据此推断所有实例上 <span class="arithmatex">\(T_{\rm overhead}/T_{\rm cold}\to0\)</span>，更不能保证每个实例一定加速；这要靠实际实验支持。</p>
+<h1 id="_5">实验结果</h1>
+<h2 id="1_1">1. 训练、测试规模与评价方式</h2>
+<ul>
+<li><strong>训练</strong>：仅使用两类合成数据，超过 1700 个成本矩阵；训练规模 <span class="arithmatex">\(N\in\{512,1536,2048,3072\}\)</span>；一个模型跨多个规模训练。</li>
+<li><strong>基准求解器</strong>：SciPy <code>linear_sum_assignment</code>（改进 LAPJV）及优化 C++ 库 <strong>LAP</strong>（传统冷启动）。</li>
+<li><strong>硬件</strong>：Intel i7-12700、RTX 3090；神经特征提取/推理使用 GPU，LAPJV 精确求解使用 CPU。</li>
+<li><strong>评价</strong>：端到端挂钟时间，包括 CPU/GPU 传输、特征提取、推理、Min-Trick 和求解器；用各实例加速比 <span class="arithmatex">\(T_{\rm baseline}/T_{\rm ours}\)</span> 的算术平均值（Mean of Ratios）及 95% 置信区间。</li>
+</ul>
+<h2 id="2">2. 四类测试数据：分别取得什么效果？</h2>
+<table>
+<thead>
+<tr>
+<th>测试数据</th>
+<th>测试场景与规模</th>
+<th style="text-align: right;">相对 SciPy 的加速</th>
+<th style="text-align: right;">相对 LAP 的加速</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dense Uniform</strong></td>
+<td><span class="arithmatex">\(C_{ij}\sim U(0,1)\)</span>，<span class="arithmatex">\(N=512\sim16,384\)</span></td>
+<td style="text-align: right;">最大规模约 <strong>2.0×</strong></td>
+<td style="text-align: right;">最大规模约 <strong>2.5×</strong></td>
+</tr>
+<tr>
+<td><strong>Block-Structured</strong></td>
+<td>按工人/任务群组生成块结构成本，<span class="arithmatex">\(N=512\sim16,384\)</span></td>
+<td style="text-align: right;">最大规模约 <strong>2.25×</strong></td>
+<td style="text-align: right;">最大规模接近 <strong>4.0×</strong></td>
+</tr>
+<tr>
+<td><strong>真实交通网络</strong></td>
+<td>OpenStreetMap，7 座城市，每座抽样 <span class="arithmatex">\(N=10,000\)</span> 个位置，路网最短路距离</td>
+<td style="text-align: right;">约 <strong>1.4～1.6×</strong></td>
+<td style="text-align: right;">约 <strong>1.3～1.8×</strong></td>
+</tr>
+<tr>
+<td><strong>真实多目标跟踪 MOT</strong></td>
+<td>视频跨帧关联，成本 <span class="arithmatex">\(1-\mathrm{IoU}\)</span>，<span class="arithmatex">\(N=1000\sim16,000\)</span></td>
+<td style="text-align: right;">较大规模约 <strong>2.0×</strong></td>
+<td style="text-align: right;"><span class="arithmatex">\(N\ge8000\)</span> 时约 <strong>1.25×</strong></td>
+</tr>
+</tbody>
+</table>
+<p>合成数据每种规模/分布测试 10 个独立随机矩阵；真实路网每座城市测试 10 个随机实例。<strong>两个真实场景都直接使用仅在合成数据上训练的模型，不做微调</strong>，因此属于零样本迁移测试。实验中的最大约 4 倍加速发生在特定块结构合成数据与 LAP 基准的对比，并非全部场景的普遍提升。</p>
+<h2 id="3">3. 为什么会变快？机制与消融实验</h2>
+<ul>
+<li><strong>初始化匹配完成比例</strong>：传统冷启动约 <strong>26%</strong>，神经热启动约 <strong>76%</strong>。</li>
+<li><strong>昂贵的增广路径搜索次数</strong>：减少约 <strong>68%</strong>。这是论文最直接的机制证据，说明预测改变了求解器后续实际需要执行的搜索工作。</li>
+<li><strong>端到端额外开销</strong>（Dense、<span class="arithmatex">\(N=16,384\)</span>，论文 Table 1）：传输 <strong>516 ms</strong>、特征 <strong>181 ms</strong>、RowDualNet <strong>22.6 ms</strong>、Min-Trick <strong>3.87 ms</strong>、Seeded LAP <strong>10,138 ms</strong>，总计约 <strong>10,861 ms</strong>；非求解器部分占约 <strong>6.7%</strong>。</li>
+<li><strong>消融实验</strong>：随机/行均值等简单初始化没有稳定加速，线性模型在大规模（<span class="arithmatex">\(N&gt;4096\)</span>）上退化；与 Dinitz et al. (2021) 的逐坐标 Learned Median 相比，RowDualNet 在合成分布上更有效。</li>
+</ul>
+<h2 id="4">4. 最优性、稳定性与回退效果</h2>
+<ul>
+<li><strong>最优性</strong>：作者报告全部测试实例的最终 Optimality Gap 为 <strong>0%</strong>；精确性来自有效的精确 LAPJV 求解，不是神经网络直接保证输出匹配正确。</li>
+<li><strong>稳定性</strong>：运行时间的变异系数约从 <strong>45% 降至 30%</strong>；传统基准在某些种子或排列下运行时间波动较大。</li>
+<li><strong>回退机制</strong>：正常实验中 Fallback 很少触发；向最优对偶变量注入高斯噪声后，作者观察到紧边密度下降与求解时间恶化相关，支持以 <span class="arithmatex">\(\rho\)</span> 做启发式质量检测。</li>
+</ul>
+<h1 id="_6">论文的核心贡献与局限</h1>
+<p><strong>核心贡献</strong>：将机器学习预测目标从“最终的离散匹配”改为“精确算法需要的连续对偶变量”；借助构造式 Min-Trick 得到可行的列对偶势，省去迭代投影；通过自定义接口将预测注入 LAPJV，使求解器更快形成有用紧边并减少增广路径工作；用 Fallback 提高性能鲁棒性。方法可扩展到 <span class="arithmatex">\(N=16,384\)</span>，在测试场景中保持 0% Optimality Gap。</p>
+<p><strong>一句话总结</strong>：这篇论文的创新不是让神经网络直接解决 LAP，而是<strong>学习精确求解器的对偶初始状态，通过 Min-Trick 保证合法、通过热启动减少增广搜索，必要时回退传统算法，从而在不放弃精确最优性的前提下获得实际加速。</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "content.code.annotate", "navigation.tabs", "navigation.sections"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/mathjax-config.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-chtml.js"></script>
+      
+    
+  </body>
+</html>
