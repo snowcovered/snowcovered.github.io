@@ -1159,7 +1159,6 @@
 P(\xi):\quad \min_{x\in\mathbb R^d,\ y\in\{0,1\}^n}c(x,y;\xi),\qquad\text{s.t. }h(x,y;\xi)\le0.
 \]</div>
 <p>其中 <span class="arithmatex">\(\xi\)</span> 是每次变化的实例数据，<span class="arithmatex">\(y^\star(\xi)\)</span> 是对应的最优二元解。</p>
-<p>// i.e. 这里可以举一个例子，比如说我建议是把0/1 规划长什么样的例子直接放到这里 ，也就是</p>
 <h2 id="1-mip">1. 原始整数规划：先有一个待求解的 MIP</h2>
 <div class="arithmatex">\[
 \begin{aligned}
@@ -1215,7 +1214,6 @@ P(\xi):\quad \min_{x\in\mathbb R^d,\ y\in\{0,1\}^n}c(x,y;\xi),\qquad\text{s.t. }
 <div class="arithmatex">\[
 \text{历史求解数据}\ \longrightarrow\ \text{预测二元变量}\ \longrightarrow\ \boxed{\text{群体基数约束}}\ \longrightarrow\ \text{优先搜索／四区域精确求解}.
 \]</div>
-<p>//这里可以把## 2. 机器学习预测：哪些变量更可能取 0 或 1？</p>
 <p>模型对新实例输出预测分数（仅为例子）：</p>
 <div class="arithmatex">\[
 \tilde y=(0.94,\ 0.91,\ 0.08,\ 0.06).
@@ -1255,8 +1253,6 @@ L=\{i:\tilde y_i\le1-\tau\}=\{3,4\}.
 <blockquote>
 <p>实际模型还可能存在“中间置信度”的变量：既不属于 <span class="arithmatex">\(U\)</span>，也不属于 <span class="arithmatex">\(L\)</span>；这些变量<strong>并未从 MIP 中删除</strong>，只是不会出现在这两组基数约束里。</p>
 </blockquote>
-<p>//之后这一段重点开始说明这篇文章的工作，
-反而下面的东西就不用很具体，比如说我们可以假设有100 个 0/1变量，然后表示出划分的那四个区域。同时说说那些集中不等式是怎么使用的</p>
 <h2 id="3-risk-pooling">3. 风险汇聚（Risk Pooling）：从单变量固定改成群体约束</h2>
 <p>如果直接固定 <span class="arithmatex">\(y_1=y_2=1\)</span>、<span class="arithmatex">\(y_3=y_4=0\)</span>，该例就会把真实最优解排除掉。</p>
 <p>PMVB 不直接逐个固定，而是对预测为 1 和预测为 0 的变量分别构造两条约束：</p>

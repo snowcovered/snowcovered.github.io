@@ -1346,9 +1346,9 @@ score_j= max(PC_i^{+}(\lceil x_i \rceil - x_i),PC_i^{-}( x_i - \lfloor x_i \rflo
 <p>奖励：自上一个状态以来对偶积分的<strong>减少量</strong>。<br />
   对偶积分定义为：
   $$
-  F(T) = T \cdot c^\top x^<em> - \int_0^T z_t^</em> \, dt
+  F(T) = T \cdot c^\top x^* - \int_0^T z_t^* \, dt
   $$
-  其中 $ c^\top x^<em> $ 为 MILP 的最优目标值（实践中用当前最佳可行解近似），$ z_t^</em> $ 为时刻 $ t $ 的全局对偶界。  即时奖励为：
+  其中 $ c^\top x^* $ 为 MILP 的最优目标值（实践中用当前最佳可行解近似），$ z_t^* $ 为时刻 $ t $ 的全局对偶界。  即时奖励为：
   $$
   r(a_i|s_t) = -\big( F(t_{\text{curr}}) - F(t_{\text{prev}}) \big)
   $$</p>
