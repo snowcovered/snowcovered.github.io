@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MIT 6.S184 讲义 §2.2 扩散模型互动笔记。观察布朗运动的轨迹和时间截面，理解 SDE 的路径唯一性与 Euler–Maruyama 采样。">
+  <title>2.2 Diffusion Models（扩散模型） · Differential Equations Playground</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="diffusion.css">
+</head>
+<body>
+<header>
+  <a href="./#ode" class="brand"><b>∿</b> Differential Equations Playground</a>
+  <a href="./#journal" class="journal">学习手记 ↗</a>
+</header>
+<div class="book-frame">
+<aside class="bookmarks" aria-label="讲义目录">
+  <button class="book-toggle" aria-controls="book-tree" aria-expanded="false">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 2.5h12v15L10 14l-6 3.5z"/></svg>讲义目录
+  </button>
+  <div id="book-tree">
+    <div class="book-title">讲义目录</div>
+    <nav aria-label="MIT 讲义书签">
+      <details open>
+        <summary><span>2</span> Flow and Diffusion Models</summary>
+        <a href="flow.html"><span>2.1</span> Flow Models</a>
+        <a href="#top" aria-current="page"><span>2.2</span> Diffusion Models</a>
+      </details>
+      <details open class="fm-mark">
+        <summary><span>3</span><a href="matching.html">Flow Matching</a></summary>
+        <a href="matching.html#paths"><span>3.1</span> Conditional and Marginal Probability Path</a>
+        <a href="matching.html#fields"><span>3.2</span> Conditional and Marginal Vector Fields</a>
+      </details>
+    </nav>
+    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=10" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 10–13 页</a>
+  </div>
+</aside>
+<main id="top">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><a href="./#ode">微分方程探索实验室</a>　/　MIT 6.S184</div>
+      <h1>2.2 Diffusion Models <span>扩散模型</span></h1>
+      <div class="subtitle">从随机轨迹到概率分布</div>
+      <p>同一点出发的粒子，为什么会越走越散？如果再给它们完全相同的随机扰动，它们还会分开吗？</p>
+      <div class="jump"><a class="primary" href="#brownian-lab">观察布朗运动</a><a href="#em-lab">模拟随机更新</a></div>
+    </div>
+    <canvas id="cover" role="img" aria-label="多条布朗路径从同一起点展开，金色竖线标出一个时间截面"></canvas>
+  </div>
+  <nav class="toc" aria-label="2.2 节内快捷跳转">
+    <a href="#process">随机过程</a><a href="#brownian">布朗运动</a><a href="#sde">从 ODE 到 SDE</a>
+    <a href="#unique">存在与唯一</a><a href="#simulation">数值模拟</a><a href="#model">生成模型</a>
+  </nav>
+  <section id="process">
+    <div class="section-title"><small>01　/　STOCHASTIC PROCESS</small><h2>一条轨迹，还是一个随机变量？</h2></div>
+    <div class="reading">
+      <p>在<a class="inline-link" href="flow.html#theorem">上一节</a>，满足 Theorem 3 条件的 ODE</p>
+      \[\frac{dX_t}{dt}=u_t(X_t)\]
+      <p>给定初始位置后，整条轨迹就确定了。现在让粒子在运动途中也不断受到随机扰动。即使从同一个点出发，重复实验也能得到不同的轨迹。</p>
+      <p><strong>随机过程</strong> \((X_t)_{0\le t\le1}\) 是同一个概率空间上的一族随机变量。令 \(\Omega\) 表示所有可能的实验结果，\(\omega\) 表示一次完整的随机实现。把时间和实验结果一起作为输入，就得到</p>
+      \[X:[0,1]\times\Omega\longrightarrow\mathbb R^d,\qquad (t,\omega)\longmapsto X_t(\omega).\]
+    </div>
+    <div class="duo view">
+      <article><h3>固定 \(t\)，改变 \(\omega\)</h3><p>\(\omega\mapsto X_t(\omega)\) 是一个随机变量。在同一时刻读出所有粒子的位置，就能估计这个变量的分布。</p></article>
+      <article><h3>固定 \(\omega\)，改变 \(t\)</h3><p>\(t\mapsto X_t(\omega)\) 是一条样本轨迹。沿着下面实验中的金线走，就在跟踪同一次实验。</p></article>
+    </div>
+    <p class="reading">不同时间的随机变量通常相关。一个粒子到现在为止的位移，往往仍会影响它稍后的位置。</p>
+  </section>
+  <section id="brownian">
+    <div class="section-title"><small>02　/　BROWNIAN MOTION</small><h2>布朗运动，独立的是哪一部分？</h2></div>
+    <article class="card theorem">
+      <h3>标准布朗运动 · Brownian Motion</h3>
+      <p>\(d\) 维随机过程 \(W=(W_t)_{0\le t\le1}\) 满足以下四条性质。</p>
+      <ol class="properties">
+        <li><strong>起点</strong>　\(W_0=0\) 几乎必然成立。</li>
+        <li><strong>连续性</strong>　样本轨迹几乎必然连续。</li>
+        <li><strong>正态增量</strong>　对 \(0\le s&lt;t\le1\)，
+          \[W_t-W_s\sim\mathcal N(0,(t-s)I_d).\]</li>
+        <li><strong>独立增量</strong>　对任意 \(0\le t_0&lt;t_1&lt;\cdots&lt;t_n\le1\)，增量 \(W_{t_i}-W_{t_{i-1}}\)（\(i=1,\ldots,n\)）相互独立。</li>
+      </ol>
+    </article>
+    <div class="reading">
+      <p class="notice"><strong>独立的是不相交时间段上的增量。</strong> 例如在一维，\(W_t=W_s+(W_t-W_s)\)。后半段的增量与 \(W_s\) 独立，但两个位置共享了从 0 到 \(s\) 的历史，所以 \(\operatorname{Cov}(W_s,W_t)=s\)（\(0&lt;s&lt;t\)）。</p>
+      <h3>在时间网格上模拟</h3>
+      <p>把 \([0,1]\) 等分成 \(n\) 份，\(h=1/n\)。从零开始，每一步抽一个新的独立标准高斯向量。</p>
+      <div class="numbered">\[\boxed{W_{t+h}=W_t+\sqrt h\,\epsilon_t,\quad
+        \epsilon_t\overset{\mathrm{i.i.d.}}{\sim}\mathcal N(0,I_d)}\tag{5}\]</div>
+      <p>若 \(s,t\) 都是网格点，且 \(t-s=mh\)，把这 \(m\) 步相加，独立高斯向量之和仍是高斯向量，协方差相加。</p>
+      \[\begin{aligned}
+      W_t-W_s&=\sqrt h\sum_{k=0}^{m-1}\epsilon_{s+kh}\\
+      &\sim\mathcal N(0,mhI_d)\\
+      &=\mathcal N(0,(t-s)I_d).
+      \end{aligned}\]
+      <p>不相交的时间段用到互不重叠的独立噪声，增量也就独立。这样模拟出的<strong>网格点</strong>具有正确的联合分布，屏幕上的连线仅用来读图。</p>
+      <h3>为什么一定是 \(\sqrt h\)？</h3>
+      <p>把一步扰动换成 \(h^\alpha\epsilon_t\)，记所得离散过程为 \(B^{(\alpha,h)}\)。在一维，每一步的均值为零，方差为 \(h^{2\alpha}\)。从 0 到 1 一共走 \(1/h\) 步，因此</p>
+      <div class="key-formula">\[\operatorname{Var}(B^{(\alpha,h)}_1)=\frac{1}{h}\,h^{2\alpha}=h^{2\alpha-1}.\]</div>
+      <table class="compare scaling">
+        <thead><tr><th>单步随机扰动</th><th>终点方差</th><th>\(h\to0\)</th></tr></thead>
+        <tbody>
+          <tr><td>\(\epsilon_t\)</td><td>\(1/h\)</td><td>发散</td></tr>
+          <tr><td>\(\sqrt h\,\epsilon_t\)</td><td>\(1\)</td><td>保持不变</td></tr>
+          <tr><td>\(h\epsilon_t\)</td><td>\(h\)</td><td>趋于零</td></tr>
+        </tbody>
+      </table>
+      <p><strong>确定性运动累加位移，独立随机扰动累加方差。</strong> 只有 \(\alpha=1/2\) 能让这族幂次缩放的终点方差既不发散也不消失，并恰好等于 1。</p>
+    </div>
+    <div id="brownian-lab" class="lab-block">
+      <div class="sample-heading"><h3>实验一 · 沿曲线看路径，沿截面看分布</h3><span class="lab-state" id="bm-law"></span></div>
+      <p>拖动左图的竖线，右图同步统计所有轨迹在该时刻的位置。点击一条曲线可以高亮它。试试先固定种子，再把步长减半。</p>
+      <div class="card lab-options">
+        <label>步长 h<select id="bm-steps"><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option selected value="128">1/128</option><option value="256">1/256</option><option value="512">1/512</option><option value="1024">1/1024</option></select></label>
+        <label>粒子数<select id="bm-count"><option>128</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select></label>
+        <label class="wide-range">噪声指数 α <output id="alpha-value" for="alpha">0.50</output><input type="range" id="alpha" aria-label="噪声指数 α" min="0" max="1" step="0.05" value="0.5"></label>
+        <label>高亮路径编号<input type="number" id="bm-index" min="1" value="1" step="1"></label>
+        <label>随机种子<input type="number" id="bm-seed" aria-label="布朗运动随机种子" min="0" max="4294967295" value="2026" step="1"></label>
+        <button id="bm-fresh">重新采样</button>
+      </div>
+      <div class="duo paired-charts">
+        <article class="card plot">
+          <div class="plot-head"><strong id="bm-title">样本轨迹</strong><span id="bm-time"></span></div>
+          <canvas id="bm-lines" tabindex="0" aria-label="多条布朗路径。拖动截面或按左右键改变时刻，点击曲线或按上下键切换高亮路径。"></canvas>
+          <div class="plot-foot"><span class="gold" id="bm-probe"></span><label><input id="bm-zoom" type="checkbox"> 局部放大</label></div>
+        </article>
+        <article class="card plot">
+          <div class="plot-head"><strong>时间截面的分布</strong><span id="bm-total"></span></div>
+          <canvas id="bm-hist" role="img" aria-label="全部样本的概率密度直方图和理论高斯密度"></canvas>
+          <div class="plot-foot"><span class="hist-key" id="bm-empirical">经验密度</span><span class="curve-key" id="bm-theory"></span></div>
+        </article>
+      </div>
+      <div class="transport card" id="bm-clock"></div>
+      <div class="stats">
+        <div>当前理论方差<output id="bm-var"></output></div>
+        <div>当前样本方差<output id="bm-observed"></output></div>
+        <div>终点理论方差<output id="bm-final"></output></div>
+      </div>
+      <p id="bm-caption" class="caption-text"></p>
+      <p id="bm-reference" class="caption-text" hidden>左图的白色虚线是同一份噪声在 \(\alpha=1/2\) 时的路径。比较它和金线，看看改变指数如何缩放位移。</p>
+      <p class="caption-text">左图显示部分轨迹，右图使用全部粒子，样本方差的分母为 \(N-1\)。拖动时间时，右图固定横轴，纵轴自动缩放。改变步长或指数后，请留意坐标刻度。</p>
+      <p class="caption-text">两项实验均可输入整数种子并按回车复现。重新采样使种子加一，重置保留当前随机样本。</p>
+    </div>
+    <div class="reading">
+      <h3>放大之后，曲线会变光滑吗？</h3>
+      <p>标准布朗运动的路径几乎必然连续，却处处不可微，在任意非退化时间区间上的长度都无穷大。典型增量大小是 \(\sqrt h\) 量级，除以时间 \(h\) 后，差商的尺度反而增大到 \(1/\sqrt h\)。这是理解粗糙性的直觉，有限分辨率的折线不能证明这些性质。</p>
+      <details class="notice">
+        <summary>为什么加密网格时，原来的布朗点不动？</summary>
+        <p>先抽 \(W_1\sim\mathcal N(0,1)\)。已知两端 \(W_a,W_b\)，用布朗桥在每个区间的中点补一个独立的条件抽样。</p>
+        \[W_{(a+b)/2}=\frac{W_a+W_b}{2}+\frac{\sqrt{b-a}}2 Z,\qquad Z\sim\mathcal N(0,1).\]
+        <p>逐层二分，只添加新点。同一种子下，\(\alpha=1/2\) 时所有旧网格点保持不变。对照实验用 \(B_t^{(\alpha,h)}=h^{\alpha-1/2}W_t\)，所以其他指数下改变步长会按理论要求缩放旧点。</p>
+      </details>
+    </div>
+  </section>
+  <section id="sde">
+    <div class="section-title"><small>03　/　FROM ODEs TO SDEs</small><h2>在确定性的位移上加一项噪声</h2></div>
+    <div class="reading">
+      <p>先回到导数的定义。对固定的 \(t&lt;1\)，取 \(h&gt;0\) 且 \(t+h\le1\)。把差商与瞬时速度的差记为 \(R_t(h)\)，对 ODE 有</p>
+      \[\begin{aligned}
+        &\frac{dX_t}{dt}=u_t(X_t)\\
+        \Longleftrightarrow\quad &\frac{X_{t+h}-X_t}{h}=u_t(X_t)+R_t(h)\\
+        \Longleftrightarrow\quad &X_{t+h}=X_t+hu_t(X_t)+hR_t(h),
+      \end{aligned}\]
+      <p>其中 \(\lim_{h\to0} R_t(h)=0\)。也就是说，时间很短时，用起点的速度估计位移，误差比 \(h\) 更小。</p>
+      <p>现在加入一段布朗增量。这里 \(u_t\) 称为<strong>漂移场</strong>，标量 \(\sigma_t\ge0\) 是<strong>扩散系数</strong>。在适当的正则性下，可以把一步演化写成讲义的形式。</p>
+      <div class="numbered">\[\boxed{\begin{aligned}
+      X_{t+h}=X_t&+\underbrace{hu_t(X_t)}_{\text{确定性运动}}\\
+      &+\underbrace{\sigma_t(W_{t+h}-W_t)}_{\text{随机扰动}}
+      +\underbrace{hR_t(h)}_{\text{误差项}}
+      \end{aligned}}\tag{6}\]</div>
+      <p>\(\sigma_t\) 放大或缩小这一小段噪声。每个坐标的随机位移标准差是 \(\sigma_t\sqrt h\)。当 \(\sigma_t&gt;0\) 且 \(h\) 很小时，这个尺度可以超过量级为 \(h\) 的漂移位移。</p>
+      <p>式（6）里的余项现在是随机的。讲义要求它满足<strong>均方根条件</strong></p>
+      \[\|R_t(h)\|_{L^2}=\left(\mathbb E\|R_t(h)\|^2\right)^{1/2}\longrightarrow0.\]
+      <p>换句话说，忽略的位移在均方根意义下为 \(o(h)\)。均方根包含偏差，只有均值为零时才等于相应的标准差。</p>
+      <h3>随机微分方程 · SDE</h3>
+      <div class="numbered">\[\boxed{\begin{aligned}
+       dX_t&=u_t(X_t)\,dt+\sigma_t\,dW_t,\\
+       X_0&=x_0 .
+      \end{aligned}}\tag{7}\]</div>
+      <p>讲义把两行分别记作（7a）和（7b）。布朗路径不可微，不能把 \(dW_t\) 当成普通可微函数的微分，或把它替换成 \(W'_t\,dt\)。严格地说，解满足积分关系</p>
+      <div class="key-formula">\[X_t=x_0+\int_0^t u_s(X_s)\,ds+\int_0^t\sigma_s\,dW_s.\]</div>
+      <p>第一项积分累加漂移，第二项是 Itô 积分，在这里可以理解为以时间网格左端点的 \(\sigma\) 加权布朗增量，再取均方极限。</p>
+      <details class="notice">
+        <summary>正则性细节 · 连续的 \(\sigma\) 足以保证式（6）的余项估计吗？</summary>
+        <p>对积分形式的存在唯一性，下一条定理的条件足够。但若要把整段扩散系数替换为 \(\sigma_t\)，并要求误差的均方根是 \(o(h)\)，仅有连续性一般不够。</p>
+        <p>在 Theorem 5 的漂移条件下，\(u_s(X_s)\) 随 \(s\) 均方连续，故漂移积分减去 \(hu_t(X_t)\) 的均方根为 \(o(h)\)。对于噪声部分，各段布朗增量独立，方差相加给出</p>
+        \[\mathbb E\left\|\int_t^{t+h}(\sigma_s-\sigma_t)dW_s\right\|^2
+        =d\int_t^{t+h}|\sigma_s-\sigma_t|^2\,ds.\]
+        <p>若 \(|\sigma_s-\sigma_t|\le C|s-t|^\beta\)，其中 \(\beta&gt;1/2\)（例如 Lipschitz 连续），右侧为 \(O(h^{2\beta+1})\)。开根号后除以 \(h\)，就得到趋于零的 \(O(h^{\beta-1/2})\)。</p>
+        <p>反例很简单。取一维、零漂移、\(\sigma_s=\sqrt{s}\) 且 \(t=0\)。此时噪声误差的均方根为 \((\int_0^h s\,ds)^{1/2}=h/\sqrt2\)。除以 \(h\) 后不会趋于零，但积分形式的解依然存在且唯一。</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="unique">
+    <div class="section-title"><small>04　/　THEOREM 5</small><h2>每次轨迹都不同，解为什么还唯一？</h2></div>
+    <article class="theorem card">
+      <h3>Theorem 5 — SDE Solution Existence and Uniqueness</h3>
+      <p>设 \(u:\mathbb R^d\times[0,1]\to\mathbb R^d\) 连续可微且导数有界，\(\sigma:[0,1]\to[0,\infty)\) 连续。给定初值 \(x_0\) 及一个标准布朗运动 \(W\)，式（7）在 \([0,1]\) 上有唯一强解。这里按上面的积分形式理解 SDE。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=12" target="_blank" rel="noopener">MIT · §2.2 · Theorem 5，讲义第 12 页</a>
+    </article>
+    <div class="reading">
+      <p>强解可以由给定初值和给定布朗运动构造，无需在它们之外再抽一次随机数。时刻 \(t\) 的值只用到截至 \(t\) 的信息。</p>
+      \[\begin{aligned}
+        \text{ODE}\qquad X_t&=\psi_t(x_0),\\
+        \text{SDE}\qquad X_t&=\Psi_t(x_0,W_{[0,t]}).
+      \end{aligned}\]
+      <p>重新模拟时，通常换了一条布朗路径，输入也随之改变。<strong>路径唯一性说的是固定同一初值和同一个布朗运动之后，两份解几乎必然在所有时刻一致。</strong></p>
+      <details open class="notice">
+        <summary>路径唯一性的简短证明</summary>
+        <p>令 \(X,Y\) 在同一个概率空间上受同一个 \(W\) 驱动。</p>
+        \[\begin{aligned}dX_t&=u_t(X_t)\,dt+\sigma_t\,dW_t,\\
+        dY_t&=u_t(Y_t)\,dt+\sigma_t\,dW_t.\end{aligned}\]
+        <p>在两条连续路径都满足积分方程的概率为 1 的事件上，两边相减。由于 \(\sigma_t\) 只依赖时间，两个随机积分完全相同，恰好抵消。</p>
+        \[X_t-Y_t=X_0-Y_0+\int_0^t[u_s(X_s)-u_s(Y_s)]\,ds.\]
+        <p>虽然各自的路径通常不可微，差 \(Z_t=X_t-Y_t\) 却是可微的。取 \(L=\sup_{s,x}\|D_xu_s(x)\|_{\rm op}\)，有</p>
+        \[\frac d{dt}\|Z_t\|^2=2 Z_t^\top[u_t(X_t)-u_t(Y_t)]\le 2L\|Z_t\|^2.\]
+        <p>由<a class="inline-link" href="flow.html#step3">2.1 的双侧距离界证明</a>，乘以 \(e^{-2Lt}\) 再积分和开方，得到</p>
+        \[\|X_t-Y_t\|\le e^{Lt}\|X_0-Y_0\|.\]
+        <p>若 \(X_0=Y_0\)，上界为零，而且这个结论同时对整个时间区间成立。</p>
+        \[\boxed{\mathbb P\big(X_t=Y_t,\ \forall t\in[0,1]\big)=1.}\]
+        <p>若两个过程使用不同的布朗运动，或者扩散系数还依赖各自的位置，这个直接消去随机项的步骤就不再普遍成立。</p>
+      </details>
+      <h3>Example 6 · Ornstein–Uhlenbeck 过程</h3>
+      <p>把上一节的线性收缩加上强度固定的噪声。取 \(\theta&gt;0,\ \sigma\ge0\)，得到</p>
+      <div class="numbered">\[dX_t=-\theta X_t\,dt+\sigma\,dW_t.\tag{8}\]</div>
+      <p>漂移把粒子拉向原点，噪声则不断打散它们。在下方多步实验中选择“线性回拉”，就能观察两种作用如何同时发生。</p>
+    </div>
+  </section>
+
+  <section id="simulation">
+    <div class="section-title"><small>05　/　EULER–MARUYAMA</small><h2>一步之后，粒子会落在哪里？</h2></div>
+    <div class="reading">
+      <p>把一步里的漂移和扩散系数固定在左端点，用 \(\sqrt h\,\epsilon_t\) 生成布朗增量。与<a class="inline-link" href="flow.html#simulation">上一节的 Euler 法</a>并排看，两种数值更新只相差一个随机向量。</p>
+      <div class="duo methods">
+        <article class="card"><h3>Euler</h3>\[X_{t+h}=X_t+h u_t(X_t).\]</article>
+        <article class="card"><h3>Euler–Maruyama</h3>
+          <div class="numbered">\[\boxed{\begin{aligned}X_{t+h}=X_t&+hu_t(X_t)\\&+\sqrt h\,\sigma_t\epsilon_t\end{aligned}}\tag{9}\]</div>
+        </article>
+      </div>
+      <p>每一步重新抽取 \(\epsilon_t\overset{\mathrm{i.i.d.}}{\sim}\mathcal N(0,I_d)\)，且它与当前及过去的信息独立。给定当前位置，Euler 落点是条件均值，每个坐标的噪声方差是 \(h\sigma_t^2\)。</p>
+      <div class="key-formula">\[\boxed{X_{t+h}\mid X_t\sim\mathcal N\!\left(X_t+hu_t(X_t),\,h\sigma_t^2 I_d\right).}\]</div>
+      <p>这是<strong>数值更新</strong>的精确条件分布。对一般非线性漂移，连续 SDE 的真实有限步转移分布未必是高斯分布。</p>
+    </div>
+    <div id="em-lab" class="lab-block">
+      <div class="sample-heading"><h3>实验二 · 从确定的落点到随机的落点</h3>
+        <div class="mode-buttons" role="group" aria-label="模拟方式"><button id="single-mode" aria-pressed="true">一步更新</button><button id="many-mode" aria-pressed="false">连续多步</button></div>
+      </div>
+      <div class="card lab-options">
+        <label>速度场类型<select id="em-field"><option value="rotation">逆时针旋转</option><option value="ou">线性回拉</option><option value="constant">匀速平移</option></select></label>
+        <label>步长 h<select id="em-steps"><option value="2">1/2</option><option value="4" selected>1/4</option><option value="8">1/8</option><option value="16">1/16</option><option value="32">1/32</option><option value="64">1/64</option><option value="128">1/128</option><option value="256">1/256</option></select></label>
+        <label class="wide-range">扩散系数 σ <output for="sigma" id="sigma-value"></output><input id="sigma" type="range" aria-label="扩散系数 σ" min="0" max="2" step="0.05" value="0.65"></label>
+        <label>随机种子<input type="number" id="em-seed" aria-label="随机更新种子" min="0" max="4294967295" value="184" step="1"></label>
+        <button id="em-fresh">重新采样</button>
+      </div>
+      <div class="simulation-info"><span id="em-equation"></span><span>固定起点 \((1.2,0.5)\)</span><span id="em-scale"></span></div>
+      <div id="single-panel">
+        <div class="card em-layout">
+          <div class="em-drawing"><canvas id="em-picture" role="img" aria-label="二维漂移、Euler 落点、条件高斯密度与等高线、采样点、噪声向量和实际位移"></canvas>
+            <div class="vector-legend"><span>确定性位移</span><span>随机扰动</span><span>实际位移</span></div>
+          </div>
+          <div class="step-sidebar">
+            <div id="stage-list" role="group" aria-label="七步演示">
+              <button>当前位置</button><button>漂移向量</button><button>Euler 落点</button><button>高斯密度与等高线</button><button>随机采样</button><button>随机扰动向量</button><button>实际位移</button>
+            </div>
+            <p id="step-caption" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="transport card" id="step-clock"></div>
+        <div class="repeat-row">
+          <label>采样次数 <input id="repeats" type="number" min="1" max="5000" step="1" value="100"></label>
+          <button id="repeat-one">单次采样</button><button id="repeat-100">重复采样 100 次</button><button id="repeat-1000">重复采样 1000 次</button>
+        </div>
+        <div class="stats">
+          <div>Euler 落点<output id="em-center"></output></div>
+          <div>第一个随机落点<output id="em-point"></output></div>
+          <div>样本均值<output id="em-mean"></output></div>
+        </div>
+        <p id="em-observation" class="caption-text"></p>
+        <p class="caption-text">重复采样始终从同一个位置开始。固定种子时增加次数会保留已有落点，向量始终追踪第一个样本。彩色底纹表示相对密度，三个圆的半径分别是 1、2、3 倍单坐标标准差。坐标轴等比例自动取景。</p>
+      </div>
+      <div id="many-panel" hidden>
+        <div class="repeat-row">
+          <div class="mode-buttons" role="group" aria-label="布朗运动的耦合方式"><button id="independent" aria-pressed="true">独立噪声</button><button id="shared" aria-pressed="false">共享噪声</button></div>
+          <span id="noise-caption"></span>
+        </div>
+        <div class="card plot">
+          <div class="plot-head"><strong>同一起点 · 16 条 SDE 数值轨迹</strong><span id="multi-time"></span></div>
+          <canvas id="multi-picture" role="img" aria-label="二维空间中，解析 ODE 轨迹、确定性 Euler 轨迹和多条 Euler–Maruyama 轨迹"></canvas>
+          <div class="multi-legend"><span>解析 ODE</span><span>Euler</span><span>SDE 样本</span><span>样本 1</span></div>
+        </div>
+        <div class="transport card" id="multi-clock"></div>
+        <div class="stats"><div>确定性 Euler<output id="multi-euler"></output></div><div>样本 1<output id="multi-first"></output></div><div>最大两两间距<output id="multi-distance"></output></div></div>
+        <p class="caption-text">默认以 64 步观察全程，可另选步长。独立噪声为每条路径分别抽取增量，共享噪声将同一串增量用于全部路径。切换时保留第一条样本。若 \(\sigma=0\)，数值轨迹与 Euler 完全重合，它和解析 ODE 之间仍可能有离散误差。</p>
+      </div>
+    </div>
+  </section>
+  <section id="model">
+    <div class="section-title"><small>06　/　SUMMARY 7</small><h2>用随机动力学生成样本</h2></div>
+    <article class="card theorem">
+      <h3>Summary 7 — SDE Generative Model</h3>
+      <p><strong>可学习的部分</strong>是神经网络表示的漂移向量场，<strong>预先给定的部分</strong>是扩散系数。</p>
+      \[\begin{aligned}u^\theta&:\mathbb R^d\times[0,1]\to\mathbb R^d,\\
+        \sigma&:[0,1]\to[0,\infty).\end{aligned}\]
+      <p>“固定”指事先选好整个函数。例如 \(\sigma_t=1-t\) 是固定的时间函数，但越接近终点，注入的噪声越弱。</p>
+      \[\boxed{\begin{aligned}
+      X_0&\sim p_{\mathrm{init}},\\
+      dX_t&=u_t^\theta(X_t)\,dt+\sigma_t\,dW_t,\\
+      \text{目标}\qquad X_1&\sim p_{\mathrm{data}}.
+      \end{aligned}}\]
+      <p>从易采样的分布（例如标准高斯）抽取初始点，再用独立于初始点的布朗运动驱动演化。目标是让终点的分布匹配数据分布。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=13" target="_blank" rel="noopener">MIT · §2.2 · Summary 7，讲义第 13 页</a>
+    </article>
+    <div class="reading">
+      <p>把上一节的采样循环与式（9）结合，就得到讲义的 Algorithm 2。取 \(h=1/n\)，抽一次 \(X_0\)，再走 \(n\) 步。每一步都重新抽取一个独立的标准高斯向量，用当时的 \(\sigma_t\) 调节它，走完后返回 \(X_1\)。</p>
+      <table class="compare">
+        <thead><tr><th>比较</th><th>Flow Model</th><th>Diffusion Model</th></tr></thead>
+        <tbody>
+          <tr><td>动力学</td><td>ODE</td><td>SDE</td></tr>
+          <tr><td>初始条件</td><td>随机</td><td>随机</td></tr>
+          <tr><td>演化中的额外随机性</td><td>无</td><td>扩散项非零时存在</td></tr>
+          <tr><td>神经网络学习对象</td><td>速度向量场</td><td>漂移向量场</td></tr>
+          <tr><td>数值模拟</td><td>Euler、Heun</td><td>Euler–Maruyama</td></tr>
+          <tr><td>生成目标</td><td>\(p_{\mathrm{data}}\)</td><td>\(p_{\mathrm{data}}\)</td></tr>
+        </tbody>
+      </table>
+      <div class="key-formula">\[\boxed{\text{Diffusion Model}\xrightarrow{\sigma_t\equiv0}\text{Flow Model}}\]</div>
+      <p>当整个时间区间上的扩散系数都为零时，途中不再引入随机性，随机起点仍然保留。在讲义的这套定义下，<strong>流模型是扩散模型的特殊情形。</strong></p>
+    </div>
+    <div class="card notes">
+      <h3>学习手记</h3>
+      <label for="note">为什么共享噪声时路径重合，而重新模拟时又可以不同？</label>
+      <textarea id="note" placeholder="记录你的直觉，或记下能复现实验的种子和参数"></textarea>
+      <label><input type="checkbox" id="explored"> 将此概念标记为已探索</label>
+      <div id="storage" class="status"></div>
+    </div>
+    <footer><a href="flow.html">上一节 · 2.1 流模型</a><a href="#top">回到章首</a><a href="./#journal">查看学习手记</a><a href="matching.html">下一章 · 3 流匹配</a></footer>
+  </section>
+</main>
+</div>
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script type="module" src="diffusion.js"></script>
+</body>
+</html>

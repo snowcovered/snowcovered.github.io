@@ -1,0 +1,135 @@
+/* §2.2 inherits all typography, navigation and cards from the Flow lesson. */
+.hero h1{font-size:clamp(34px,3.45vw,47px);white-space:nowrap}
+#cover{mask-image:radial-gradient(ellipse 57% 56% at 50% 50%,black 63%,transparent 100%)}
+.reading h3{margin-top:28px}
+.properties{margin:0;padding-left:1.45em}
+.properties li{padding-left:5px;line-height:1.85;color:var(--copy)}
+.properties li::marker{color:var(--mint)}
+.scaling tbody tr:nth-child(2){background:#132f34}
+.scaling tbody tr:nth-child(2) td{color:var(--mint)}
+.numbered{color:var(--mint);margin:16px 0}
+.numbered .katex-display{padding:10px 0;color:var(--mint)}
+.numbered .katex-display>.katex{padding-inline:40px}
+.numbered .tag{color:var(--muted);font-size:.93em}
+.notice summary{line-height:1.7}
+.notice[open]{margin:18px 0}
+.lab-block{margin-top:34px}
+.lab-block h3{margin:0}
+.lab-block p{margin:10px 0}
+.lab-state,.simulation-info,.step-sidebar p,.lab-options,.repeat-row,.mode-buttons button,.stats,.vector-legend,.multi-legend,.plot-foot{font-size:14px}
+.lab-state,.simulation-info,.stats,.plot-foot,.repeat-row,.lab-options,.plot-head{color:var(--muted);font-variant-numeric:tabular-nums}
+.lab-state,.simulation-info>span:first-child,.stats output,.curve-key,#bm-time,#multi-time{color:var(--mint)}
+.lab-options{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 16px;padding:16px 18px;margin:16px 0}
+.lab-options label{min-width:92px;flex:1}
+.lab-options .wide-range{flex:1.5;min-width:145px}
+.lab-options input[type=range]{margin:6px 0 0;display:block;height:38px}
+input[type=number]{display:block;background:#0e1629;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px;width:100%;margin-top:6px;font:inherit;min-width:0}
+.lab-options select,.lab-options button,.repeat-row button,.lab-options input[type=number]{height:38px;font-size:14px;margin-top:6px;padding-block:7px}
+#em-field{min-width:136px}
+.lab-options button,.repeat-row>button{background:#183435;color:var(--mint);border-color:#31685f}
+.lab-options button:hover,.repeat-row>button:hover{border-color:var(--mint)}
+.paired-charts{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.paired-charts .plot{align-self:stretch}
+.paired-charts canvas{height:clamp(272px,23vw,334px);width:100%}
+#bm-lines{cursor:crosshair}
+#bm-hist,#em-picture,#multi-picture{touch-action:pan-y}
+#bm-lines:focus-visible{outline-offset:-3px}
+.plot-foot,.simulation-info,.vector-legend,.multi-legend,.repeat-row{display:flex;align-items:center;gap:8px 14px;justify-content:space-between;flex-wrap:wrap}
+.plot-foot{min-height:49px}
+.plot-foot label{cursor:pointer}
+.gold,.curve-key,.vector-legend span:last-child,.multi-legend span:last-child{color:var(--gold)}
+.hist-key,.multi-legend span:nth-child(3){color:var(--mint)}
+.hist-key:before,.curve-key:before,.vector-legend span:before,.multi-legend span:before{content:"";display:inline-block;border-top:2px solid;width:16px;vertical-align:middle;margin-right:6px}
+.hist-key:before{border-width:8px}
+.multi-legend span:first-child:before{border-top-style:dashed}
+.transport{margin-top:12px}
+.time{min-width:85px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#10192d;margin-top:12px}
+.stats>div{padding:14px 18px}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats output{margin-top:6px;display:block;font:600 18px Consolas,monospace}
+#bm-observed,#em-point,#multi-first{color:var(--gold)}
+#simulation .methods{grid-template-columns:4fr 5fr}
+#simulation .methods h3{margin:0 0 10px}
+#simulation .numbered{margin:auto 0}
+#simulation .numbered .katex-display>.katex{padding-inline:12px 34px}
+#simulation .methods .katex-display{font-size:1rem}
+.mode-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.simulation-info{padding:0 4px 12px}
+.em-layout{display:grid;grid-template-columns:minmax(0,1fr) 246px;padding:0;overflow:hidden}
+.em-drawing{display:flex;flex-direction:column;justify-content:center;background:#0b1324;min-width:0}
+#em-picture{aspect-ratio:1.52}
+#multi-picture{aspect-ratio:2.04}
+.vector-legend,.multi-legend{justify-content:center;color:var(--ink);padding:12px 8px 17px}
+.vector-legend span:first-child,.multi-legend span:nth-child(2){color:var(--blue)}
+.vector-legend span:nth-child(2){color:var(--coral)}
+.step-sidebar{border-left:1px solid var(--line);padding:16px}
+#stage-list{display:grid;gap:5px;counter-reset:stages}
+#stage-list button{display:flex;align-items:baseline;gap:11px;text-align:left;padding:8px 10px}
+#stage-list button:before{counter-increment:stages;content:counter(stages);font-variant-numeric:tabular-nums}
+#stage-list button[aria-pressed=false]{border-color:transparent;background:transparent;color:var(--copy)}
+#stage-list button[aria-pressed=false]:hover{border-color:var(--mint)}
+.step-sidebar p{margin:14px 3px 0;min-height:5.4em;line-height:1.8}
+.repeat-row{margin:14px 0;justify-content:flex-start}
+.repeat-row label{display:flex;align-items:center;gap:10px}
+.repeat-row input[type=number]{display:inline-block;width:95px;height:38px;margin-top:0}
+.repeat-row>button{margin:0}
+#model table{margin:20px 0}
+#model table td{overflow-wrap:anywhere}
+#model .key-formula{margin-top:22px}
+#model .theorem .katex-display{padding-inline:0}
+@media(min-width:1100px) and (max-width:1250px){
+ .hero h1{font-size:3.21vw}
+}
+@media(max-width:1099px){
+ .hero h1{font-size:4.1vw}
+}
+@media(max-width:930px){
+ #em-picture{aspect-ratio:1.3}
+ .em-layout{grid-template-columns:minmax(0,1fr) 232px}
+ .stats>div{padding:12px}
+ .stats output{font-size:16px}
+ .lab-options{gap:10px}
+}
+@media(max-width:760px){
+ .toc{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero h1{font-size:clamp(22px,6.05vw,36px)}
+ .hero{display:block}
+ #cover{max-width:420px;aspect-ratio:2;margin:auto}
+ .lab-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:13px;gap:11px 14px}
+ .lab-options label,.lab-options .wide-range{min-width:0}
+ .lab-options .wide-range{grid-column:1/-1}
+ #brownian-lab .lab-options button{grid-column:1/-1;margin:0}
+ .paired-charts,.em-layout,#simulation .methods{grid-template-columns:minmax(0,1fr)}
+ .paired-charts canvas{height:222px}
+ .plot-head,.plot-foot{padding:9px 11px;min-height:38px}
+ .step-sidebar{border:0;border-top:1px solid var(--line);padding:12px}
+ .step-sidebar p{min-height:0}
+ #stage-list{grid-template-columns:1fr 1fr}
+ #stage-list button{padding:7px 5px;gap:6px;font-size:13px}
+ .stats{grid-template-columns:1fr}
+ .stats>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .stats>div+div{border:0;border-top:1px solid var(--line)}
+ .stats output{margin:0}
+ .numbered .katex-display>.katex{padding-inline:6px 38px}
+ .numbered .katex-display,#simulation .methods .katex-display,#simulation .key-formula .katex-display,#model .key-formula .katex-display{font-size:clamp(.81rem,3.75vw,1rem)}
+ .vector-legend,.multi-legend{gap:7px 10px;font-size:13px}
+ #multi-picture{aspect-ratio:1.12}
+ #em-picture{aspect-ratio:1.12}
+ .repeat-row{gap:9px}
+ .simulation-info{gap:6px 10px}
+ .book-frame main .theorem{padding:18px 13px}
+ .lab-block{scroll-margin-top:4px}
+}
+@media(max-width:425px){
+ .jump a{padding:10px 12px}
+ #stage-list button{font-size:12px}
+ .repeat-row button{font-size:13px}
+ .properties{padding-left:1.12em}
+ .properties .katex-display,.reading .katex-display,.theorem .katex-display{font-size:clamp(.85rem,3.83vw,1rem)}
+ .lab-options{gap:10px}
+ .lab-options select{padding-left:7px;padding-right:25px;background-position:right 8px center}
+ #em-field{min-width:0}
+ .lab-block .plot-head,.plot-foot{font-size:13px}
+ .jump{flex-wrap:wrap}
+}
