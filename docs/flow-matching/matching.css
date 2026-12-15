@@ -1,0 +1,144 @@
+/* Chapter 3 keeps the book layout, typography and playback controls of §2.1. */
+:root{--fm-left:#88baff;--fm-right:#ffab72}
+#cover{aspect-ratio:1.55;mask-image:linear-gradient(to right,transparent,#000 8%,#000 96%,transparent)}
+.hero h1{font-size:clamp(34px,3.65vw,50px)}
+.toc a{padding-inline:clamp(5px,1vw,14px)}
+.intro3 h2{text-align:center;font-size:clamp(21px,2.4vw,28px)}
+.reading h3{margin-top:28px}
+.reading h3:first-child,.reading .card h3{margin-top:0}
+.reading .notice{margin:18px 0}
+.bookmarks nav .fm-mark summary a[aria-current]{background:none;border:0}
+.numbered .katex-display{color:var(--mint);padding:10px 0}
+.numbered .katex-display>.katex{padding-inline:42px}
+.numbered .tag{color:var(--muted);font-size:.92em}
+.theorem p{line-height:1.84}
+#theorem9 .numbered:first-of-type .katex-display{padding-block:16px}
+.wrong{border-color:#79563a;background:#251e23}
+.wrong h3,.wrong .katex-display,.gold3{color:var(--gold)}
+.takeaway{font-weight:650;color:var(--mint);border-left:3px solid var(--mint);background:#11262d;line-height:1.85;padding:16px 20px;margin:22px 0;border-radius:0 8px 8px 0}
+.left3,.compare .left3,.compare td.left3:first-child{color:var(--fm-left)}
+.right3,.compare .right3,.compare td.right3:first-child{color:var(--fm-right)}
+.mint3,.summary-pair h3,.summary-pair .katex-display{color:var(--mint)}
+.lab3{margin:44px auto 32px}
+.lab3>p{margin:13px 0}
+.sample-heading{margin-bottom:10px}
+.switch3,.row-tools,.row-title,.under-track,.curve-key,.knobs,.probe-line,.pair-key,.weights-label,.calculation{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.switch3{gap:6px}
+.switch3 button,.sample-heading button,.row-tools button{padding:8px 13px;margin:0}
+.frame-row{margin-top:12px;padding:15px 18px 11px}
+.row-title,.under-track,.weights-label{justify-content:space-between}
+.row-title h3{font-size:17px;margin:0}
+.row-title h3 span,.row-title>span,.under-track,.row-tools,.knobs,.probe-line,.weights-label,.pair-key,.curve-key,.pair-fig .plot-foot,#speed-note{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row-title h3 span{margin-left:9px;font-weight:500}
+.row-title>span{color:var(--mint)}
+.image-track{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,5fr);align-items:center;gap:clamp(12px,2.4vw,30px);margin:12px auto}
+.now-view{position:relative}
+.image-track canvas{aspect-ratio:1;border-radius:7px;background:#0a1121}
+.now-view canvas{outline:1px solid #406b75}
+#cond{cursor:crosshair}
+.frame-time{position:absolute;left:8px;top:8px;font:13px Consolas,monospace;background:#0b1324dd;border-radius:5px;color:var(--mint);padding:4px 7px;pointer-events:none}
+.film{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.film button{display:grid;gap:8px;justify-items:center;padding:0 0 6px;color:var(--muted);min-width:0;font:13px Consolas,monospace;margin:0;overflow:hidden;background:#101829}
+.film button:is([aria-pressed=true],:hover){background:#183435;color:var(--mint);border-color:var(--mint)}
+.film button canvas{border-radius:5px 5px 0 0;pointer-events:none}
+#star-pos{color:#ff8a92}
+#color-scale i{display:inline-block;width:88px;height:8px;margin:0 4px;background:linear-gradient(90deg,#20143d,#42408a,#218d90,#62cc86,#ffe46b);border-radius:3px}
+.row-tools{margin:16px 0}
+.row-tools label{display:flex;align-items:center;gap:8px}
+.row-tools input{padding:8px 10px;color:var(--ink);font:14px Consolas,monospace;background:#0c1425;border:1px solid #36445c;border-radius:7px;width:115px}
+.row-tools #trace{width:82px}
+.row-tools a{margin-left:auto;font-size:14px}
+.under-track{padding-top:10px;border-top:1px solid var(--line);line-height:1.6}
+.flux-card table,.probability{margin:0}
+.flux-card .katex-display:last-child{color:var(--mint);margin-bottom:0}
+.knobs{gap:12px 22px}
+.knobs label,.probe-line label{flex:1;min-width:130px}
+.knobs output,.probe-line output{color:inherit;font-weight:700}
+.knobs input,.probe-line input,.timeline input{height:22px}
+#left{accent-color:var(--fm-left)}
+#right{accent-color:var(--fm-right)}
+#loc-clock,#pair-clock{margin:11px 0}
+.curve-key,.pair-key{justify-content:center;padding:13px 8px;gap:8px 23px}
+.curve-key span:before,.pair-key span:before{content:"";display:inline-block;width:16px;height:3px;vertical-align:middle;background:currentColor;margin-right:6px}
+#pdf-plot{height:276px;cursor:ew-resize}
+#speed-plot{height:184px;touch-action:pan-y}
+.probe-line{padding:13px 20px;gap:12px 28px}
+.split-bar{display:flex;background:var(--fm-right);height:7px;border-radius:9px;overflow:hidden;margin:3px 20px}
+.split-bar div{background:var(--fm-left)}
+.weights-label{padding:6px 20px 12px}
+.probability{margin:16px 0}
+.probability td:not(:first-child){font:15px Consolas,monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.probability th:first-child{width:43%}
+.live-eq{padding-bottom:18px}
+.live-eq .katex-display{font-size:1rem;color:var(--ink)}
+.calculation{justify-content:center;font:600 clamp(15px,1.6vw,19px) Consolas,monospace}
+.pair-fig{gap:12px}
+.pair-fig canvas{height:228px;touch-action:pan-y}
+.pair-fig canvas+canvas{height:165px;border-top:1px solid var(--line)}
+.pair-fig .plot-head{flex-wrap:wrap;gap:5px}
+.pair-fig .plot-foot{display:flex;justify-content:space-between}
+.pair-fig .plot-foot output{color:var(--ink);font-family:Consolas,monospace}
+.pair-key span:first-child:before{height:10px;background:linear-gradient(90deg,var(--fm-left) 50%,var(--mint) 50%)}
+.pair-key span:nth-child(2):before{background:white}
+.pair-key span:last-child:before{width:8px;height:8px;border-radius:50%}
+.summary-pair .katex-display{font-size:1rem}
+#pairing .caption-text,#posterior .caption-text,#figure5 .caption-text{line-height:1.8}
+@media(max-width:930px){
+  .hero h1{font-size:4.15vw}
+  .film{gap:5px}
+  .film button{font-size:12px}
+  .frame-row{padding:12px}
+  .pair-fig .plot-head{font-size:13px}
+  .probe-line .switch3 button{font-size:13px}
+}
+@media(max-width:760px){
+  .hero{display:block}
+  .hero h1{font-size:clamp(24px,6.7vw,36px)}
+  #cover{max-width:420px;aspect-ratio:2.05}
+  .toc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .intro3 h2{text-align:left}
+  .image-track{grid-template-columns:1fr}
+  .now-view{width:min(76%,270px);margin:auto}
+  .film{gap:4px}
+  .film button{font-size:11px;gap:5px}
+  .row-tools a{margin-left:0}
+  .under-track,.knobs,.weights-label,.probe-line,.pair-key,.curve-key,.row-tools{font-size:13px}
+  .summary-pair,.pair-fig,.view{grid-template-columns:1fr}
+  .numbered .katex-display>.katex{padding-inline:36px}
+  .knobs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px}
+  .knobs label{min-width:0}
+  .knobs label:last-child{grid-column:1/-1}
+  .probe-line{display:block;padding:12px}
+  .probe-line .switch3{margin:8px 0}
+  .probe-line .switch3 button{padding:7px 9px}
+  .split-bar{margin-inline:12px}
+  .weights-label{padding-inline:12px}
+  .curve-key,.pair-key{gap:7px 12px}
+  .curve-key span:before,.pair-key span:before{width:10px;margin-right:4px}
+  .pair-fig canvas{height:180px}
+  .pair-fig canvas+canvas{height:130px}
+  #pdf-plot{height:214px}
+  #speed-plot{height:160px}
+  .calculation{gap:6px;font-size:14px}
+  .probability td:not(:first-child){font-size:13px}
+  .compare td,.compare th{padding:9px 6px;font-size:13px}
+  .probability td .katex{font-size:1em}
+  .reading .katex-display,.theorem .katex-display,.live-eq .katex-display{font-size:clamp(.86rem,3.8vw,1rem)}
+  .jump{flex-wrap:wrap}
+  .lab3{margin-top:32px}
+  .lab3 .row-title>span{font-size:13px}
+  .summary-pair .card{padding:12px}
+  .book-frame main .theorem{padding:16px 12px}
+}
+@media(max-width:510px){
+  .numbered .katex-display>.katex{padding-inline:0}
+  .numbered .katex-display .katex-html>.tag{position:static;display:block;float:none;text-align:right;margin-top:6px;line-height:1.2}
+  .row-tools input{width:100px}
+  .frame-row .film button{font-size:10px}
+}
+@media(max-width:380px){
+  .film button{font-size:10px}
+  .curve-key,.pair-key{font-size:12px}
+  .compare th,.compare td{padding-inline:4px}
+}
+@media print{.lab3 .transport,.row-tools,.knobs{display:none}.frame-row,.pair-fig,.flux-card{break-inside:avoid}}

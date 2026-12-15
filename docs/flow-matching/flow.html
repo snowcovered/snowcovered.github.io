@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MIT 讲义 §2.1 Flow Models 互动笔记。从速度场、微分同胚和 Theorem 3 的完整证明，到 Euler、Heun 数值模拟与流模型采样。">
+  <title>2.1 Flow Models（流模型） · Differential Equations Playground</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<header>
+  <a href="./#ode" class="brand"><b>∿</b> Differential Equations Playground</a>
+  <a href="./#journal" class="journal">学习手记 ↗</a>
+</header>
+<div class="book-frame">
+<aside class="bookmarks" aria-label="讲义目录">
+  <button class="book-toggle" aria-controls="book-tree" aria-expanded="false">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 2.5h12v15L10 14l-6 3.5z"/></svg>讲义目录
+  </button>
+  <div id="book-tree">
+    <div class="book-title">讲义目录</div>
+    <nav aria-label="MIT 讲义书签">
+      <details open>
+        <summary><span>2</span> Flow and Diffusion Models</summary>
+        <a href="#top" aria-current="page"><span>2.1</span> Flow Models</a>
+        <a href="diffusion.html"><span>2.2</span> Diffusion Models</a>
+      </details>
+      <details open class="fm-mark">
+        <summary><span>3</span><a href="matching.html">Flow Matching</a></summary>
+        <a href="matching.html#paths"><span>3.1</span> Conditional and Marginal Probability Path</a>
+        <a href="matching.html#fields"><span>3.2</span> Conditional and Marginal Vector Fields</a>
+      </details>
+    </nav>
+    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=7" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 7 页</a>
+  </div>
+</aside>
+<main id="top">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><a href="./#ode">微分方程探索实验室</a>　/　MIT 6.S184</div>
+      <h1>2.1 Flow Models <span>流模型</span></h1>
+      <div class="subtitle">从速度场到微分同胚</div>
+      <p>只知道每一点的瞬时速度，怎样让整个空间连续、可逆地变形？如果起点是随机的，终点会形成怎样的分布？</p>
+      <div class="jump"><a class="primary" href="#grid">进入网格实验</a><a href="#proof">阅读六步证明</a></div>
+    </div>
+    <canvas id="cover" aria-label="非线性涡旋在 t = 0.8 时的网格，金线标出一条粒子轨迹"></canvas>
+  </div>
+  <nav class="toc" aria-label="2.1 节内快捷跳转">
+    <a href="#basics">概念与符号</a><a href="#grid">动态网格</a><a href="#theorem">定理与假设</a>
+    <a href="#proof">完整证明</a><a href="#distance">双粒子实验</a><a href="#density">体积与密度</a>
+    <a href="#simulation">数值模拟</a><a href="#sampling">模型采样</a>
+  </nav>
+  <section id="basics">
+    <div class="section-title"><small>01　/　NOTATION</small><h2>先分清速度和位置</h2></div>
+    <div class="duo basics">
+      <div class="card symbols">
+        <table>
+          <thead><tr><th>符号</th><th>对象与几何含义</th></tr></thead>
+          <tbody>
+            <tr><td>\(t\in[0,1]\)</td><td>时间，指定观察的时刻。</td></tr>
+            <tr><td>\(X_0\in\mathbb R^d\)</td><td>粒子的初始位置，可以是随机向量。</td></tr>
+            <tr><td>\(X_t\in\mathbb R^d\)</td><td>同一粒子在时刻 \(t\) 的位置。</td></tr>
+            <tr><td>\(u_t(x)\)</td><td>在时刻 \(t\) 查<strong>当前位置</strong> \(x\)，得到瞬时速度向量。</td></tr>
+            <tr><td>\(\psi_t(x_0)\)</td><td>给定<strong>初始位置</strong> \(x_0\) 和时刻 \(t\)，得到粒子到达的位置。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card relation">
+        <h3>从局部速度得到整条轨迹</h3>
+        \[\begin{aligned}
+        u:\mathbb R^d\times[0,1]&\to\mathbb R^d,\quad (x,t)\mapsto u_t(x),\\
+        \psi:[0,1]\times\mathbb R^d&\to\mathbb R^d,\quad (t,x_0)\mapsto\psi_t(x_0).
+        \end{aligned}\]
+        \[\boxed{\begin{aligned}
+          X_t&=\psi_t(X_0),\\
+          \frac{d}{dt}\psi_t(x_0)&=u_t(\psi_t(x_0)),\\
+          \psi_0(x_0)&=x_0 .
+        \end{aligned}}\]
+        <p>沿轨迹读箭头，右端要代入粒子此刻所在的位置。初值条件说，出发时整个空间保持原样。</p>
+      </div>
+    </div>
+    <div class="duo view">
+      <article><h3>固定 \(x_0\)，让时间走</h3><p>\(t\mapsto\psi_t(x_0)\) 是一条轨迹。下方实验中的金色曲线记录同一个粒子走过的路。</p></article>
+      <article><h3>固定 \(t\)，遍历初始点</h3><p>\(x_0\mapsto\psi_t(x_0)\) 是一张空间映射。把每个初始点同时送到新位置，就得到一整张变形的红网。</p></article>
+    </div>
+    <div class="reading">
+      <p><strong>确定性与随机性。</strong>小写 \(x_0\) 是给定的点。若先从密度 \(p_0\) 抽取随机位置 \(X_0\)，每次抽到的样本都按同一条确定性规则运动，即 \(X_t(\omega)=\psi_t(X_0(\omega))\)。</p>
+      <p><strong>自治与非自治。</strong>自治场 \(u_t(x)=u(x)\) 在固定坐标处的箭头不变。非自治场的箭头则可能随时间改变。即使场是自治的，运动中的粒子也会读到不同的箭头。沿解使用链式法则得到</p>
+      \[\frac{d}{dt}u_t(x_t)=\underbrace{\partial_tu_t(x_t)}_{\text{固定位置处的变化}}+
+      \underbrace{D_xu_t(x_t)\,u_t(x_t)}_{\text{移动到别处带来的变化}}.\]
+      <p>例如 \(u(x,y)=(-y,x)\) 中，从 \((1,0)\) 出发的粒子到达 \((\cos t,\sin t)\)，速度为 \((-\sin t,\cos t)\)。速率恒为 1，速度方向却一直在变。</p>
+    </div>
+  </section>
+
+  <section id="grid">
+    <div class="section-title"><small>02　/　FLOW LAB</small><h2>让网格随速度场运动</h2></div>
+    <p>蓝箭头在固定坐标处采样，红线随粒子运动。点选任一红色交点，再拖动时间滑块，观察金色粒子怎样沿着当地箭头前进。</p>
+    <div class="lab-layout">
+      <div class="plot card">
+        <div class="plot-head"><strong id="field-title"></strong><span id="solver"></span></div>
+        <canvas id="mesh" tabindex="0" aria-label="可选取粒子的动态网格。点击网格交点或用方向键移动初始点"></canvas>
+        <div class="transport" id="grid-clock"></div>
+      </div>
+      <aside class="card controls">
+        <label for="field">速度场</label><select id="field"></select>
+        <label class="range"><span id="param-label"></span><output id="param-out" for="param"></output><input aria-labelledby="param-label" id="param" type="range" step="0.1"></label>
+        <div class="switches">
+          <label><input id="arrows" type="checkbox" checked> 速度箭头</label>
+          <label><input id="reference" type="checkbox"> 初始网格</label>
+        </div>
+        <div class="probe">
+          <h3>追踪粒子</h3>
+          <div>\(x_0\)<output id="origin"></output></div>
+          <div>\(x_t\)<output id="current"></output></div>
+          <div>\(u_t(x_t)\)<output id="speed"></output></div>
+          <div class="volume">局部面积倍率<output id="area"></output></div>
+          <div>局部密度倍率<output id="density-ratio"></output></div>
+          <p id="probe-note"></p>
+        </div>
+      </aside>
+    </div>
+    <div class="field-math">
+      <div class="equation" id="field-equation"></div>
+      <p><strong id="bound"></strong> <span id="hint"></span></p>
+      <details id="vortex-proof">
+        <summary>核对涡旋的空间导数界与积分方法</summary>
+        <p>令 \(r=\|q\|\)。利用乘积法则及 \(A^\top A=\tfrac{17}{16}I\)，</p>
+        \[D_xu(q)=a e^{-r^2/2} A(I-qq^\top),\]
+        \[\|D_xu(q)\|_{\rm op}=\frac{a\sqrt{17}}4 e^{-r^2/2}\max(1,|1-r^2|).\]
+        <p>径向与切向的特征值分别为 \(1-r^2\) 与 \(1\)（指 \(I-qq^\top\)）。当 \(r^2\le 2\) 时最后两个因子的积不超过 1。当 \(s=r^2>2\) 时，\((s-1)e^{-s/2}\) 在 \(s=3\) 达到最大值 \(2e^{-3/2}&lt;1\)。因此可取 \(L=a\sqrt{17}/4\)。</p>
+        <p>用经典四阶 Runge–Kutta 法积分，整步长为 \(1/80\)，不足一步的余量也做一次 RK4。由于任意平面旋转 \(Q\) 都满足 \(u(Qq)=Qu(q)\)，同一半径上的点可共用一次积分，再旋转回对应方向。倒放按递减的时刻读取同一初值问题的解。</p>
+      </details>
+    </div>
+    <div class="snapshot-heading"><h3>同一张网格的三个时刻</h3><span>点选截面定位时间</span></div>
+    <div class="snapshots">
+      <button data-time="0"><canvas aria-hidden="true"></canvas><span>t = 0</span></button>
+      <button data-time="0.5"><canvas aria-hidden="true"></canvas><span>t = 0.5</span></button>
+      <button data-time="1"><canvas aria-hidden="true"></canvas><span>t = 1</span></button>
+    </div>
+    <p class="caption-text">\(q=(x,y)^\top\)。在流的表达式里，\(q\) 表示初始点。蓝箭头只缩放显示长度以免重叠，实际速度见读数。红色区域取自有限的初始网格，视窗边缘并非空间边界。</p>
+  </section>
+
+  <section id="theorem">
+    <div class="section-title"><small>03　/　THEOREM 3</small><h2>流的存在性与唯一性</h2></div>
+    <article class="theorem card">
+      <h3>Theorem 3 — Flow Existence and Uniqueness</h3>
+      <p>设 \(u:\mathbb R^d\times[0,1]\to\mathbb R^d\) 连续可微，且导数在整个定义域上有界。对任意 \(x_0\in\mathbb R^d\)，初值问题</p>
+      \[\frac{d}{dt}\psi_t(x_0)=u_t(\psi_t(x_0)),\qquad \psi_0(x_0)=x_0\]
+      <p>在整个 \([0,1]\) 上有唯一解。此外，对任意固定的 \(t\)，映射 \(\psi_t:\mathbb R^d\to\mathbb R^d\) 是<strong>微分同胚（diffeomorphism）</strong>，即它是双射，且 \(\psi_t\) 与 \(\psi_t^{-1}\) 均连续可微。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=8" target="_blank" rel="noopener">MIT · An Introduction to Flow Matching and Diffusion Models · §2.1，讲义第 8 页</a>
+    </article>
+    <div class="reading">
+      <h3>“导数有界”约束了什么？</h3>
+      <p>在二维中，输入是 \((x,y,t)\)，输出有两个分量。完整的雅可比矩阵有两行三列。</p>
+      \[Du=\begin{pmatrix}
+      \partial_xu_1&\partial_yu_1&\partial_tu_1\\
+      \partial_xu_2&\partial_yu_2&\partial_tu_2
+      \end{pmatrix}=\big[\,D_xu_t\mid\partial_tu_t\,\big].\]
+      <p><strong>前两列</strong>描述同一时刻相邻位置之间的箭头差异。这里 \(D_x\) 中的 \(x\) 泛指整个空间向量。<strong>最后一列</strong>描述守在同一地点时，箭头如何随时间变化。</p>
+      <p>全导数有界蕴含 \(\sup_{x,t}\|D_xu_t(x)\|_{\mathrm{op}}\le L\)，其中 \(\|B\|_{\mathrm{op}}=\sup_{\|v\|=1}\|Bv\|\)。沿连接两点的线段累加局部变化，就能把局部斜率界变成<strong>全空间统一</strong>的 Lipschitz 界。</p>
+      <p>这里并未要求速度本身有界，例如 \(u(x)=x\)。下面控制粒子距离只需空间导数界。时间方向的连续性使积分有意义，证明无需使用 \(\partial_tu\) 的数值界。</p>
+    </div>
+  </section>
+  <section id="proof">
+    <div class="section-title"><small>04　/　PROOF</small><h2>从局部导数到全局可逆</h2></div>
+    <div class="proof-bar"><p>先构造轨迹，再控制两点间距，最后研究微小位移怎样传递。</p><button id="fold">全部收起</button></div>
+    <div class="steps">
+      <details open id="step1">
+        <summary><span>Step 1</span> 空间导数界推出 Lipschitz 连续</summary>
+        <div class="reason">
+          <p><b>直觉</b>把两点连起来。沿这条路，速度场的变化率处处受控，因此总变化不会超过路长的 \(L\) 倍。</p>
+          <p><b>推导</b>固定 \(t\)，令 \(\gamma(r)=y+r(x-y)\)，\(0\le r\le1\)。逐分量应用微积分基本定理和链式法则，</p>
+          \[\begin{aligned}
+            u_t(x)-u_t(y)&=\int_0^1\frac{d}{dr}u_t(\gamma(r))\,dr\\
+              &=\int_0^1 D_xu_t(\gamma(r))(x-y)\,dr .
+          \end{aligned}\]
+          <p>利用积分的三角不等式和算子范数的定义，</p>
+          \[\begin{aligned}
+            \|u_t(x)-u_t(y)\|&\le\int_0^1\|D_xu_t(\gamma(r))\|_{\rm op}\,\|x-y\|\,dr\\
+            &\le L\|x-y\|.
+          \end{aligned}\]
+          <p><b>结论</b>同一个 \(L\) 同时适用于所有位置和时刻。这一点让下一步的时间步长与粒子所在位置无关。</p>
+        </div>
+      </details>
+      <details open id="step2">
+        <summary><span>Step 2</span> 用 Picard 迭代构造整段时间上的解</summary>
+        <div class="reason">
+          <p><b>直觉</b>先猜一条轨迹，沿猜测的轨迹读取速度并积分，用得到的新轨迹修正猜测。时间段足够短时，每次修正的幅度都按几何级数缩小。</p>
+          <p><b>推导</b>本步固定一个初值，用 \(X_t\) 表示待构造的路径。对微分方程积分得</p>
+          \[X_t=x_0+\int_0^t u_s(X_s)\,ds.\]
+          <p>反过来，连续路径若满足此式，被积函数连续，求导就得到原方程和初值。为便于续接，改从任意 \(a\) 和 \(X_a=z\) 开始，选 \(h&gt;0\) 使 \(a+h\le1\)、\(q=Lh&lt;1\)。</p>
+          <p>在完备空间 \(E=C([a,a+h],\mathbb R^d)\) 上用上确界范数 \(\|X\|_\infty=\sup_s\|X_s\|\)。一致柯西列逐点收敛且极限连续，故此空间完备。定义</p>
+          \[(TX)_r=z+\int_a^r u_s(X_s)\,ds,\quad r\in[a,a+h].\]
+          <p>连续路径在闭区间上有紧像，故积分定义了连续路径，\(T:E\to E\)。对任意 \(X,Y\in E\)，</p>
+          \[\begin{aligned}
+          \|(TX)_r-(TY)_r\|&\le\int_a^r L\|X_s-Y_s\|\,ds\\
+          &\le Lh\|X-Y\|_\infty,\\
+          \|TX-TY\|_\infty&\le q\|X-Y\|_\infty .
+          \end{aligned}\]
+          <p>从常路径 \(X^{(0)}_r=z\) 出发，令 \(X^{(n+1)}=TX^{(n)}\)。反复使用压缩估计，相邻差至多为 \(q^n\|X^{(1)}-X^{(0)}\|_\infty\)。对 \(m&gt;n\) 求和，</p>
+          \[\|X^{(m)}-X^{(n)}\|_\infty
+          \le \frac{q^n}{1-q}\|X^{(1)}-X^{(0)}\|_\infty\longrightarrow0.\]
+          <p>于是极限 \(X\in E\) 存在。由 \(T\) 连续，取极限得 \(X=TX\)，即局部解。若有两个不动点，其距离至多为自身的 \(q\) 倍，只能为零。</p>
+          <p><b>结论</b>取正整数 \(N&gt;L\)，将 \([0,1]\) 等分为 \(N\) 段。每段都有 \(q=L/N&lt;1\)，即便 \(L=0\) 也可直接取一段。把上一段终点作为下一段初值，有限次便覆盖全程。接缝两侧导数都等于同一个 \(u_t(X_t)\)，拼接后仍为 \(C^1\) 解。</p>
+        </div>
+      </details>
+      <details open id="step3" class="lemma">
+        <summary><span>Step 3</span> 核心引理 · 两粒子的双侧距离界</summary>
+        <div class="reason">
+          <p><b>直觉</b>两点越近，速度差就越小。既要限制它们分开的速度，也要限制靠近的速度。研究距离的平方，就不必除以可能为零的距离。</p>
+          <p><b>推导</b>先允许 \(x_t,y_t\) 是任意两条解，分别从 \(x_0,y_0\) 出发，记为 \(x_t=\psi_t(x_0)\)、\(y_t=\psi_t(y_0)\)。设 \(D(t)=\|x_t-y_t\|^2\)，则</p>
+          \[\begin{aligned}
+          D'(t)&=2(x_t-y_t)^\top(\dot x_t-\dot y_t)\\
+          &=2(x_t-y_t)^\top\big(u_t(x_t)-u_t(y_t)\big).
+          \end{aligned}\]
+          <p>用 Cauchy–Schwarz 不等式和 Step 1 的 Lipschitz 界，</p>
+          \[\begin{aligned}
+          |D'(t)|&\le2\|x_t-y_t\|\,\|u_t(x_t)-u_t(y_t)\|\\
+          &\le2L\|x_t-y_t\|^2=2LD(t).
+          \end{aligned}\]
+          \[-2LD(t)\le D'(t)\le 2LD(t).\]
+          <div class="factor">
+            <h4>上界 · 乘以衰减的积分因子</h4>
+            \[\frac{d}{dt}\big(e^{-2Lt}D(t)\big)=e^{-2Lt}\big(D'(t)-2LD(t)\big)\le0.\]
+            <p>从 0 积分到 \(t\)，得 \(e^{-2Lt}D(t)-D(0)\le0\)，即 \(D(t)\le e^{2Lt}D(0)\)。</p>
+            <h4>下界 · 乘以增长的积分因子</h4>
+            \[\frac{d}{dt}\big(e^{2Lt}D(t)\big)=e^{2Lt}\big(D'(t)+2LD(t)\big)\ge0.\]
+            <p>同样积分，得 \(e^{2Lt}D(t)-D(0)\ge0\)，即 \(D(t)\ge e^{-2Lt}D(0)\)。</p>
+          </div>
+          <p><b>结论</b>三项非负，逐项开平方给出</p>
+          <div class="key-formula">\[\boxed{e^{-Lt}\|x_0-y_0\|\le
+          \|\psi_t(x_0)-\psi_t(y_0)\|\le e^{Lt}\|x_0-y_0\|}.\]</div>
+          <p>上界是微分形式的 Grönwall 不等式。下界来自同样的积分因子方法，使用相反方向的微分不等式。整个推导包含 \(D(0)=0\) 的情形。</p>
+          <a class="inline-link" href="#distance">在双粒子实验中检验两端取等的情形</a>
+        </div>
+      </details>
+      <details open id="step4">
+        <summary><span>Step 4</span> 唯一性与单射性各用哪一侧？</summary>
+        <div class="reason">
+          <p><b>直觉</b>从同一点出发能否分叉，与从不同点出发能否相撞，是两个不同的问题。</p>
+          <p><b>推导</b>若 \(x_0=y_0\)，上界给出 \(0\le\|x_t-y_t\|\le0\)。两条解在每一时刻都相等，故解唯一。</p>
+          <p>若 \(x_0\ne y_0\)，下界给出 \(\|x_t-y_t\|\ge e^{-Lt}\|x_0-y_0\|&gt;0\)。在所考虑的有限时间内，两个不同起点不会同时到达同一点。因此 \(\psi_t\) 单射。</p>
+          <p>对像集中的 \(p=\psi_t(x_0),q=\psi_t(y_0)\)，重排下界得到</p>
+          \[\|\psi_t^{-1}(p)-\psi_t^{-1}(q)\|=\|x_0-y_0\|\le e^{Lt}\|p-q\|.\]
+          <p><b>结论</b>正向映射由上界控制，像集上的逆映射由下界控制，两者均为 Lipschitz 连续，常数可取 \(e^{Lt}\)。还需证明像集覆盖整个空间。</p>
+        </div>
+      </details>
+      <details open id="step5">
+        <summary><span>Step 5</span> 从任意终点倒推，证明满射性</summary>
+        <div class="reason">
+          <p><b>直觉</b>选定一处终点，让时钟从 \(t\) 往回走。每一步都要反转速度，并在对应的原时刻查速度场。</p>
+          <p><b>推导</b>固定 \(t\in[0,1]\)，任取 \(y\in\mathbb R^d\)。以倒计时经过的时长 \(s\) 为新变量，解</p>
+          \[\frac{dZ_s}{ds}=-u_{t-s}(Z_s),\quad Z_0=y,\quad 0\le s\le t.\]
+          <p>新场连续，关于空间的 Lipschitz 常数仍为 \(L\)。由 Step 2 在 \([0,t]\) 上存在唯一解。令 \(x_0=Z_t\)，并设 \(Y_r=Z_{t-r}\)，则</p>
+          \[\begin{aligned}
+          Y_0&=Z_t=x_0,\qquad Y_t=Z_0=y,\\
+          \frac{dY_r}{dr}&=-Z'_{t-r}=u_{t-(t-r)}(Z_{t-r})=u_r(Y_r).
+          \end{aligned}\]
+          <p>由正向唯一性，\(Y_r=\psi_r(x_0)\)，所以 \(\psi_t(x_0)=y\)。</p>
+          <p><b>结论</b>任意终点都有原像，结合单射性，\(\psi_t\) 双射，且 \(\boxed{\psi_t^{-1}(y)=Z_t}\)。</p>
+          <p class="notice">用 \(\Phi_{b,a}\) 表示从时刻 \(a\) 到 \(b\) 的演化，则 \(\psi_t=\Phi_{t,0}\)，逆为 \(\Phi_{0,t}\)。一般非自治场不能写成 \(\psi_{-t}\)，原时间域甚至不含负时刻。例如将 \(u_t(x)=t\) 延伸到负时间后，\(\psi_{-t}(y)=y+t^2/2\)，而逆为 \(y-t^2/2\)。</p>
+        </div>
+      </details>
+      <details open id="step6">
+        <summary><span>Step 6</span> 线性化流，证明正逆映射连续可微</summary>
+        <div class="reason">
+          <p><b>直觉</b>初始位置挪动一个小向量 \(h\)，终点也会移动。要证明可微，必须找到一个线性映射，使预测误差相对于 \(\|h\|\) 趋于零。仅有距离界还不够。</p>
+          <h4>① 先构造导数的候选矩阵</h4>
+          <p><b>推导</b>固定 \(x_0\)，记 \(X_s=\psi_s(x_0)\)、\(A_s=D_xu_s(X_s)\)。先解线性矩阵积分方程</p>
+          \[J_t=I+\int_0^t A_sJ_s\,ds.\]
+          <p>\(\|A_s\|_{\rm op}\le L\)，故和 Step 2 一样，矩阵空间上的短区间算子压缩，解唯一。以下矩阵均用算子范数。由 \(\|J_t\|\le1+L\int_0^t\|J_s\|ds\) 得 \(\|J_t\|\le e^{Lt}\)。</p>
+          <p class="notice">这里反复使用积分形式的 Grönwall 估计。若 \(0\le f(t)\le b+L\int_0^t f(s)ds=:g(t)\)，则 \(g'\le Lg\)，所以 \((e^{-Lt}g)'\le0\)，从而 \(f(t)\le be^{Lt}\)。</p>
+          <h4>② 控制线性化的剩余项</h4>
+          <p>令 \(\Delta_s=\psi_s(x_0+h)-X_s\)。由距离上界，\(\sup_s\|\Delta_s\|\le e^L\|h\|\)。两条积分方程相减并沿线段展开，</p>
+          \[\begin{aligned}
+          \Delta_t&=h+\int_0^t(A_s\Delta_s+R_s)\,ds,\\
+          R_s&=\int_0^1[D_xu_s(X_s+\lambda\Delta_s)-A_s]\Delta_s\,d\lambda .
+          \end{aligned}\]
+          <p>取紧集 \(K=\{(X_s+v,s):s\in[0,1],\,\|v\|\le1\}\)。当 \(e^L\|h\|\le1\) 时，上式所有线段都在 \(K\) 中。\(D_xu\) 在 \(K\) 上一致连续，令 \(\omega(\rho)\) 为其中距离不超过 \(\rho\) 的两点间导数差范数的上确界。于是 \(\omega(\rho)\to0\) 当 \(\rho\to0\)，且</p>
+          \[\sup_s\|R_s\|\le \omega(e^L\|h\|)\,e^L\|h\|=o(\|h\|).\]
+          <p>令 \(E_t=\Delta_t-J_th\)。再减去候选矩阵方程乘以 \(h\) 的等式，利用 \(t\le1\)，</p>
+          \[\begin{aligned}
+          E_t&=\int_0^t(A_sE_s+R_s)\,ds,\\
+          \|E_t\|&\le L\int_0^t\|E_s\|\,ds+\sup_s\|R_s\|,\\
+          \sup_t\|E_t\|&\le e^L\sup_s\|R_s\|=o(\|h\|).
+          \end{aligned}\]
+          <p>这正是 Fréchet 可微的定义，故 \(J_t(x_0)=D_{x_0}\psi_t(x_0)\)。现在对候选方程按时间求导，得到<strong>变分方程</strong>。</p>
+          <div class="key-formula">\[\boxed{\frac{dJ_t}{dt}=D_xu_t(\psi_t(x_0))J_t,\qquad J_0=I.}\]</div>
+          <h4>③ 导数随初值连续变化</h4>
+          <p>令 \(\tilde x_0\to x_0\)，用波浪号表示对应量。轨迹一致收敛和上述紧集上的一致连续性给出 \(\varepsilon=\sup_s\|\tilde A_s-A_s\|\to0\)。用 \(\tilde A_s\tilde J_s-A_sJ_s=\tilde A_s(\tilde J_s-J_s)+(\tilde A_s-A_s)J_s\)，得</p>
+          \[\|\tilde J_t-J_t\|\le L\int_0^t\|\tilde J_s-J_s\|\,ds+e^L\varepsilon.\]
+          <p>再次估计，\(\sup_t\|\tilde J_t-J_t\|\le e^{2L}\varepsilon\to0\)。所以每个 \(\psi_t\) 都是 \(C^1\) 的。结合 \(J_t\) 关于时间连续，这还给出 \(J\) 对时间和初值的联合连续性。</p>
+          <h4>④ Liouville 公式与逆映射</h4>
+          <p>设 \(w(t)=\det J_t\)。行列式按元素求导的系数是相应的代数余子式，所以可用伴随矩阵 \(\operatorname{adj}J\) 写出导数。这一步对奇异矩阵也成立。</p>
+          \[\begin{aligned}
+          w'(t)&=\operatorname{tr}((\operatorname{adj}J_t)J_t')\\
+          &=\operatorname{tr}((\operatorname{adj}J_t) A_tJ_t)\\
+          &=\operatorname{tr}(J_t(\operatorname{adj}J_t) A_t)\\
+          &=w(t)\operatorname{tr} A_t .
+          \end{aligned}\]
+          <p>这里用了迹的循环性与 \(J\,\operatorname{adj}J=(\det J)I\)，无需预设 \(J\) 可逆。又 \(w(0)=1\)，\(\operatorname{tr} A_t=\nabla\cdot u_t(X_t)\)。乘上 \(\exp(-\int_0^t\operatorname{tr}A_s\,ds)\) 后乘积导数为零，因此</p>
+          <div class="key-formula">\[\boxed{\det J_t=\exp\!\left(\int_0^t\nabla\cdot u_s(\psi_s(x_0))\,ds\right)>0.}\]</div>
+          <p>由于 \(|\operatorname{tr} A_s|\le dL\)，指数有限。行列式处处为正，故 \(J_t\) 处处可逆。逆函数定理在每个像点附近给出 \(C^1\) 局部逆，而全局双射性保证所有局部逆都与唯一的全局逆相符。</p>
+          <p><b>结论</b>这些邻域覆盖整个 \(\mathbb R^d\)，故 \(\psi_t^{-1}\) 处处连续可微，且 \(D\psi_t^{-1}(\psi_t(x_0))=J_t(x_0)^{-1}\)。至此，\(\psi_t\) 为微分同胚。<span class="qed">□</span></p>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="distance">
+    <div class="section-title"><small>05　/　DISTANCE LAB</small><h2>两点能靠得多近？</h2></div>
+    <p>拖动左图中标有 \(x_0,y_0\) 的空心圆，实心点表示它们现在的位置。右图浅色带是允许的距离范围，金线从两条真实轨迹逐时计算。试着让初始点重合。</p>
+    <div class="cases" role="group" aria-label="距离实验速度场">
+      <button data-case="contract" aria-pressed="true">收缩 · 取下界</button>
+      <button data-case="expand" aria-pressed="false">膨胀 · 取上界</button>
+      <button data-case="rotate" aria-pressed="false">旋转 · 保距</button>
+      <label class="range">L <input id="rate" type="range" min="0" max="1.6" step="0.1" value="1"><output for="rate" id="rate-out">1.0</output></label>
+    </div>
+    <div class="duo pair">
+      <article class="card plot">
+        <div class="plot-head"><strong>粒子轨迹</strong><span id="pair-eq"></span></div>
+        <canvas tabindex="0" id="pair-plot" aria-label="拖动两个初始点，或按空格切换选中点并用方向键移动"></canvas>
+        <div class="pair-foot"><span id="pair-x"></span><span id="pair-y"></span></div>
+      </article>
+      <article class="card plot">
+        <div class="plot-head"><strong>距离随时间的变化</strong><span id="d0"></span></div>
+        <canvas id="chart" aria-label="随时间变化的理论距离上界、实际距离与距离下界，点击以调节时间"></canvas>
+        <div class="pair-foot legend"><span id="upper"></span><span id="actual"></span><span id="lower"></span></div>
+      </article>
+    </div>
+    <div id="pair-clock" class="transport card"></div>
+    <p class="caption-text">轨迹图的视野按所选场和 \(L\) 固定。方向键可移动选中的初始点，空格切换点。点击曲线图可定位时间。</p>
+    <div class="reading">
+      \[\begin{aligned}
+        d_0&=\|x_0-y_0\|,\\
+        d_{\mathrm{upper}}(t)&=e^{Lt}d_0,\\
+        d_{\mathrm{actual}}(t)&=\|x_t-y_t\|,\\
+        d_{\mathrm{lower}}(t)&=e^{-Lt}d_0.
+      \end{aligned}\]
+      <p id="case-explain"></p>
+      <p><strong>界是紧的（tight）。</strong>三种场的空间导数分别为 \(-LI,LI,LR\)，其中 \(R(x,y)=(-y,x)\)。它们的算子范数都恰为 \(L\)。收缩与膨胀场对任意一对初值、任意时刻分别达到下界和上界。因此只知道 \(L\) 时，两侧都不能统一改进。旋转则表明同一个 \(L\) 也允许距离完全不变。</p>
+    </div>
+  </section>
+
+  <section id="density">
+    <div class="section-title"><small>06　/　CHANGE OF VARIABLES</small><h2>网格变小，概率去了哪里？</h2></div>
+    <div class="recap">
+      <div><h3>存在性</h3>每个初始点都有走完整段时间的轨迹。</div>
+      <div><h3>唯一性</h3>同一起点不会分叉出多条解。</div>
+      <div><h3>单射性</h3>不同粒子在同一时刻不会相撞。</div>
+      <div><h3>满射性</h3>每个目标点都能倒推到一个初始点。</div>
+      <div><h3>连续可微性</h3>初始微小位移 \(h\) 在局部变成 \(J_t h\)，误差为 \(o(\|h\|)\)。</div>
+      <div><h3>雅可比行列式</h3>\(|\det J_t|\) 给出局部体积的缩放倍数。</div>
+    </div>
+    <div class="reading">
+      <p>回想<a class="inline-link" href="#grid">红色网格</a>中的一小格。它随粒子一起运动，所携带的概率质量守恒。若 \(X_0\) 的密度是 \(p_0\)，则这小格初始体积 \(dV_0\) 到达时变成 \(dV_t=|\det D\psi_t(x_0)|\,dV_0\)。将两头的概率质量相等写成 \(p_t(\psi_t(x_0))\,dV_t=p_0(x_0)\,dV_0\)，得到密度换元公式（几乎处处成立）。</p>
+      <div class="key-formula">\[\boxed{p_t(\psi_t(x_0))=\frac{p_0(x_0)}{|\det D\psi_t(x_0)|}.}\]</div>
+      <p>例如二维线性收缩把两条边都缩为原来的 \(e^{-\theta t}\) 倍，面积就缩为 \(e^{-2\theta t}\) 倍，随粒子观察的密度增为 \(e^{2\theta t}\) 倍。面积扩张时则相反。若仅仅拉长一个方向并等比例压缩另一个方向，面积不变，密度也不变。</p>
+      <details class="notice">
+        <summary>如何读懂网格实验里的面积和密度倍率？</summary>
+        <p>追踪面板显示选中点处的局部面积倍率 \(m=\det J_t\) 和密度乘数 \(1/m\)。这是无穷小邻域的倍率。有限格子各处可能有不同的倍率。旋转和剪切均有 \(m=1\)，各向异性梯度流有 \(m=e^{-(1+\beta)t}\)。</p>
+        <p>涡旋中令 \(s_t=\|x_t\|^2\)，则 \(\dot s_t=-a s_t e^{-s_t/2}/2\)。若 \(s_0&gt;0\)，直接求导可得</p>
+        \[\frac{d}{dt}\left(\log\frac{s_t}{s_0}+\frac{s_0-s_t}{2}\right)
+        =\frac{a}{4}(s_t-2)e^{-s_t/2}=\nabla\cdot u(x_t).\]
+        <p>故由 Liouville 公式，\(m=(s_t/s_0)\exp((s_0-s_t)/2)\)，其中 \(x_t\) 由 RK4 算出。原点保持静止，散度恒为 \(-a/2\)，故此处 \(m=e^{-at/2}\)。</p>
+      </details>
+      <p>这就是从粒子轨迹走向概率分布的关键。空间导数的统一界控制有限时间内的分离与靠近，连续可微性再把局部形变转化为可计算的体积变化。</p>
+    </div>
+  </section>
+
+  <section id="simulation">
+    <div class="section-title"><small>07　/　SIMULATING AN ODE</small><h2>常微分方程的数值模拟</h2></div>
+    <div class="reading">
+      <p>定理保证流存在，实际的速度场却往往复杂到写不出 \(\psi_t\) 的显式表达式。怎样只靠几次速度计算估计下一刻的位置？从精确的积分关系出发，</p>
+      \[X_{t+h}=X_t+\int_t^{t+h}u_s(X_s)\,ds.\]
+      <p>取 \(h&gt;0\) 且 \(t+h\le 1\)。下方两个框中的等号定义数值更新，右端的位移近似上式的积分。</p>
+    </div>
+    <div class="duo methods">
+      <article class="card">
+        <h3>Euler Method · 欧拉法</h3>
+        <p>只读起点的速度，把它当作整步的速度。沿切线走一步，相当于用左端点矩形公式近似积分。</p>
+        \[\boxed{X_{t+h}=X_t+h u_t(X_t)}\]
+      </article>
+      <article class="card">
+        <h3>Heun’s Method · 改进欧拉法</h3>
+        <p>先用 Euler 预测 \(X'_{t+h}=X_t+h u_t(X_t)\)，再在预测点读取新速度。取两次速度的平均值，<strong>从原起点</strong>重新走一步，相当于近似梯形公式。</p>
+        \[\boxed{X_{t+h}=X_t+\tfrac h2\big(u_t(X_t)+u_{t+h}(X'_{t+h})\big)}\]
+      </article>
+    </div>
+    <div class="step-demo card">
+      <div class="plot-head"><strong>同一个起点，两种落点</strong><span>\(u(x,y)=(-y,x)\)</span></div>
+      <div class="geometry">
+        <div class="geometry-pane">
+          <canvas id="ode-step" role="img" aria-label="单位圆轨迹、Euler 预测与 Heun 校正。起点速度指向右方，预测速度向右上，校正位移平分两箭头。"></canvas>
+          <div class="step-legend"><span>精确圆弧</span><span>Euler</span><span>预测点速度</span><span>Heun</span></div>
+        </div>
+        <div class="step-controls">
+          <label class="range" for="step-h">步长 \(h\)<output id="h-out" for="step-h"></output></label>
+          <input id="step-h" type="range" min="0.1" max="1" step="0.01" value="0.9">
+          <div class="stages" role="group" aria-label="Heun 分步演示">
+            <button data-stage="1" aria-pressed="false">1　预测</button>
+            <button data-stage="2" aria-pressed="false">2　测速</button>
+            <button data-stage="3" aria-pressed="false">3　平移</button>
+            <button data-stage="4" aria-pressed="true">4　校正</button>
+          </div>
+          <p id="stage-copy" aria-live="polite"></p>
+          <div class="step-metric"><span>Euler 一步误差</span><output id="euler-error"></output></div>
+          <div class="step-metric"><span>Heun 一步误差</span><output id="heun-error"></output></div>
+        </div>
+      </div>
+      <p class="plot-foot">从 \(X_0=(0,-1)\) 出发，精确位置为 \((\sin h,-\cos h)\)。\(v_1,v_2\) 分别是起点和预测点的速度。箭头表示速度乘以 \(h\)，视图随步长等比例缩放，方便比较方向。误差是落点到精确位置的欧氏距离。</p>
+    </div>
+    <div class="reading">
+      <table class="compare">
+        <thead><tr><th>性质</th><th>Euler</th><th>Heun</th></tr></thead>
+        <tbody>
+          <tr><td>每步速度场计算次数</td><td>1</td><td>2</td></tr>
+          <tr><td>积分近似</td><td>左端点矩形公式</td><td>近似梯形公式</td></tr>
+          <tr><td>局部截断误差</td><td>\(O(h^2)\)</td><td>\(O(h^3)\)</td></tr>
+          <tr><td>全局误差</td><td>\(O(h)\)</td><td>\(O(h^2)\)</td></tr>
+        </tbody>
+      </table>
+      <p class="caption-text">这里局部误差指从精确起点走一步的位置误差，全局误差在固定时间区间上比较。假设速度场关于空间一致 Lipschitz，且在轨迹邻域足够光滑，例如对时间和空间的二阶及以下偏导连续有界。</p>
+    </div>
+  </section>
+
+  <section id="sampling">
+    <div class="section-title"><small>08　/　FLOW MODELS</small><h2>流模型的构造与采样</h2></div>
+    <div class="reading">
+      <h3>常微分方程是确定的，怎样用它生成随机样本？</h3>
+      <p>把随机性放在起点。令神经网络用参数 \(\theta\) 表示一个速度场，初始分布则选易于采样的分布，通常是标准高斯。</p>
+      \[u^\theta:\mathbb R^d\times[0,1]\longrightarrow\mathbb R^d,\qquad p_{\mathrm{init}}=\mathcal N(0,I_d).\]
+      <div class="duo model-eq">
+        <div><h4>随机起点与确定性演化</h4>
+          \[\boxed{\begin{aligned}
+          X_0&\sim p_{\mathrm{init}},\\
+          \frac{dX_t}{dt}&=u_t^\theta(X_t).
+          \end{aligned}}\]
+        </div>
+        <div><h4>希望达到的分布</h4>
+          \[\boxed{X_1=\psi_1^\theta(X_0)\sim p_{\mathrm{data}}.}\]
+        </div>
+      </div>
+      <p class="notice"><strong>神经网络直接参数化速度场 \(u_t^\theta\)。流 \(\psi_t^\theta\) 由求解相应的 ODE 得到。</strong>固定参数和起点后，解在唯一性条件下完全确定。改变起点，才会抽到不同样本。匹配数据分布是目标，任意速度场并不自动满足它。</p>
+    </div>
+    <div class="sample-demo">
+      <div class="sample-heading"><h3>同一速度场下的 2,400 个粒子</h3><button id="resample">重新采样</button></div>
+      <p class="caption-text">教学演示使用手工构造的解析速度场，未训练神经网络。三个视图共用同一批样本和坐标范围。粒子颜色由起点的横坐标决定。点选任意粒子，金线会标出它的轨迹。</p>
+      <div class="sample-panels">
+        <article class="card plot"><div class="plot-head"><strong>初始高斯</strong><span>t = 0</span></div>
+          <canvas id="cloud-start" tabindex="0" aria-label="初始高斯样本，点选追踪粒子或用左右键切换"></canvas></article>
+        <article class="card plot"><div class="plot-head"><strong>当前分布</strong><span id="cloud-time"></span></div>
+          <canvas id="cloud-now" tabindex="0" aria-label="当前时刻粒子和轨迹，点选追踪粒子或用左右键切换"></canvas></article>
+        <article class="card plot"><div class="plot-head"><strong>生成分布</strong><span>t = 1</span></div>
+          <canvas id="cloud-end" tabindex="0" aria-label="解析流的最终样本，点选追踪粒子或用左右键切换"></canvas></article>
+      </div>
+      <div id="sample-clock" class="transport card"></div>
+      <div class="track-output">
+        <strong id="sample-id"></strong>
+        <div>\(x_0\) <output id="sample-start"></output></div>
+        <div>\(x_t\) <output id="sample-now"></output></div>
+        <div>\(x_1\) <output id="sample-end"></output></div>
+      </div>
+      <p>拖动时间再倒放，选中的粒子会沿原路返回。重置只把时间调回零。“重新采样”才会重抽整批高斯起点，速度场始终相同。</p>
+      <details class="notice">
+        <summary>展开示意速度场和解析流</summary>
+        <p>取 \(v(x)=0.7\tanh x\)，\(F(x)=1.7\sin(1.5x)\)，\(b=1.85\)。横向速度把粒子向两侧推开，纵向则让粒子靠近曲线 \(y=F(x)\)。</p>
+        \[u(x,y)=\begin{pmatrix}v(x)\\F'(x)v(x)-b(y-F(x))\end{pmatrix}.\]
+        <p>由于 \(v,F\) 及其前两阶导数有界，这个光滑场的空间导数有界。用 \((\xi,\eta)\) 表示初始点，沿轨迹有 \((\sinh x)'=0.7\sinh x\) 和 \((y-F(x))'=-b(y-F(x))\)。解得</p>
+        \[\begin{aligned} x(t)&=\operatorname{arsinh}(e^{0.7t}\sinh\xi),\\
+        y(t)&=F(x(t))+e^{-bt}(\eta-F(\xi)).\end{aligned}\]
+        <p>图上每一点都由这个解析解计算。偏离正弦曲线的距离沿竖直方向按指数缩小，有限时间后仍保留厚度，因此粒子不会塌缩到一条线上。超出固定视窗的高斯尾部样本仍参与计算。</p>
+      </details>
+    </div>
+    <div class="reading">
+      <p>真实模型通常没有上面的解析解。把单位时间分成 \(n\) 步，每一步查询一次网络给出的速度，即可用 Euler 法近似生成终点。</p>
+      <article class="algorithm" aria-labelledby="algorithm-one">
+        <h3 id="algorithm-one"><span>Algorithm 1</span> 使用 Euler 方法从流模型中采样</h3>
+        <p><strong>输入</strong>　神经网络速度场 \(u_t^\theta\)，正整数步数 \(n\)。</p>
+        <ol>
+          <li>设置 \(t=0\)</li>
+          <li>设置步长 \(h=1/n\)</li>
+          <li>采样 \(X_0\sim p_{\mathrm{init}}\)</li>
+          <li><b>for</b> \(i=1,\ldots,n\) <b>do</b></li>
+          <li class="indent">\(X_{t+h}=X_t+h u_t^\theta(X_t)\)</li>
+          <li class="indent">\(t\leftarrow t+h\)</li>
+          <li><b>end for</b></li>
+          <li><b>return</b> \(X_1\)</li>
+        </ol>
+      </article>
+      <p class="caption-text">算法中的 \(X_1\) 是数值近似。第 3 行只采样一次，第 5 行始终使用上一步算出的位置。<a class="inline-link" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=9" target="_blank" rel="noopener">对照 MIT 讲义第 9 页</a></p>
+      <div class="card try-euler">
+        <label for="euler-n" class="range">用上方选中粒子试算 Euler 采样<span>步数 \(n\) <output id="n-out" for="euler-n"></output></span></label>
+        <input id="euler-n" type="range" min="1" max="100" value="10" step="1">
+        <div class="euler-results"><span>近似终点 <output id="numerical-end"></output></span><span>与解析终点的距离 <output id="end-error"></output></span></div>
+      </div>
+      <div class="key-formula sampling-chain">
+        \[X_0\sim\mathcal N(0,I_d)\quad\xrightarrow{\text{ODE Solver}}\quad X_1\approx\psi_1^\theta(X_0).\]
+      </div>
+    </div>
+    <div class="card notes">
+      <h3>学习手记</h3>
+      <label for="note">用自己的话解释，为什么只证明距离上界还不足以保证可逆？</label>
+      <textarea id="note" placeholder="写下你的理解或还想追问的问题"></textarea>
+      <label><input type="checkbox" id="explored"> 将此概念标记为已探索</label>
+      <div id="storage" class="status"></div>
+    </div>
+    <footer><a href="./#ode">返回实验室</a><a href="#top">回到章首</a><a href="./#journal">查看学习手记</a><a href="diffusion.html">下一节 · 2.2 扩散模型</a></footer>
+  </section>
+</main>
+</div>
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script type="module" src="flow.js"></script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MIT 6.S184 第三章互动笔记。用棋盘概率路径与双峰分布，理解条件向量场、后验权重和 通量守恒与连续性方程。">
+  <title>3 Flow Matching（流匹配） · Differential Equations Playground</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="continuity.css">
+</head>
+<body>
+<header>
+  <a href="./#ode" class="brand"><b>∿</b> Differential Equations Playground</a>
+  <a href="./#journal" class="journal">学习手记 ↗</a>
+</header>
+<div class="book-frame">
+<aside class="bookmarks" aria-label="讲义目录">
+  <button class="book-toggle" aria-controls="book-tree" aria-expanded="false">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 2.5h12v15L10 14l-6 3.5z"/></svg>讲义目录
+  </button>
+  <div id="book-tree">
+    <div class="book-title">讲义目录</div>
+    <nav aria-label="MIT 讲义书签">
+      <details open>
+        <summary><span>2</span> Flow and Diffusion Models</summary>
+        <a href="flow.html"><span>2.1</span> Flow Models</a>
+        <a href="diffusion.html"><span>2.2</span> Diffusion Models</a>
+      </details>
+      <details open class="fm-mark">
+        <summary><span>3</span><a href="#top" aria-current="page">Flow Matching</a></summary>
+        <a href="#paths"><span>3.1</span> Conditional and Marginal Probability Path</a>
+        <a href="#fields"><span>3.2</span> Conditional and Marginal Vector Fields</a>
+      </details>
+    </nav>
+    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=14" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 14–19 页</a>
+  </div>
+</aside>
+
+<main id="top">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><a href="./#ode">微分方程探索实验室</a>　/　MIT 6.S184</div>
+      <h1>3 Flow Matching <span>流匹配</span></h1>
+      <div class="subtitle">从概率路径到局部速度</div>
+      <p>同一团噪声可以沿不同的轨迹抵达同一个分布。若只知道每一刻人群的样子，怎样决定每个位置该往哪走？</p>
+      <div class="jump"><a class="primary" href="#figure5">观察概率路径</a><a href="#posterior">探查局部速度</a><a href="#affine">观察密度变化</a></div>
+    </div>
+    <canvas id="cover" role="img" aria-label="高斯噪声向双峰分布演化，金色轨迹标记一个粒子"></canvas>
+  </div>
+  <nav class="toc" aria-label="第三章节内快捷跳转">
+    <a href="#paths">概率路径</a><a href="#figure5">棋盘实验</a><a href="#fields">条件向量场</a>
+    <a href="#theorem9">定理 9</a><a href="#posterior">后验权重</a><a href="#pairing">轨迹对比</a>
+    <a href="#conservation">质量守恒</a><a href="#theorem11">定理 11</a><a href="#affine">输运形变</a><a href="#proof9">通量证明</a>
+  </nav>
+  <section class="intro3">
+    <h2>我们究竟希望解决什么问题？</h2>
+    <div class="reading">
+      <p>回到<a class="inline-link" href="flow.html#sampling">流模型</a>。把初始点交给同一个速度场，目标是让终点服从数据分布。</p>
+      <div class="numbered">\[\boxed{\begin{aligned}X_0&\sim p_{\mathrm{init}},\\
+        \frac{\mathrm d X_t}{\mathrm dt}&=u_t^\theta(X_t),\\
+        \text{目标}\quad X_1&\sim p_{\mathrm{data}}.\end{aligned}}\tag{10}\]</div>
+    </div>
+    <div class="duo view">
+      <article><h3><a href="#paths">3.1　先选一条概率路径 ↓</a></h3><p>起点和终点确定了，中间每个时刻的分布应该是什么样？</p></article>
+      <article><h3><a href="#fields">3.2　再找一个速度场 ↓</a></h3><p>指定了整条概率路径，如何让一群粒子沿着它演化？</p></article>
+    </div>
+  </section>
+  <section id="paths">
+    <div class="section-title"><small>3.1　/　CONDITIONAL AND MARGINAL PROBABILITY PATH</small>
+      <h2>条件概率路径与边缘概率路径</h2></div>
+    <div class="reading">
+      <h3>把所有噪声送到一个点</h3>
+      <p>固定一个真实数据点 \(z\)。从 <strong>Dirac 分布</strong> \(\delta_z\) 抽样，总会得到 \(z\)。对任意可测区域 \(A\)，它分配的概率为 \(\delta_z(A)=\mathbf 1_{\{z\in A\}}\)。它是点质量，没有通常的概率密度。</p>
+      <p>选一族随时间连续过渡的分布 \(p_t(\cdot\mid z)\)，让它从整个初始分布收缩到这个点。这就是一条<strong>条件概率路径</strong>。</p>
+      <div class="numbered">\[\boxed{p_0(\cdot\mid z)=p_{\mathrm{init}},\qquad p_1(\cdot\mid z)=\delta_z}\tag{11}\]</div>
+      <p class="notice"><strong>粒子轨迹</strong> \(t\mapsto X_t\) 追踪空间中的一个点。<strong>概率路径</strong> \(t\mapsto p_t\) 描述分布空间里的一条曲线，它给出每一帧的整体分布，没有规定相邻两帧的粒子如何配对。</p>
+    </div>
+    <article class="card theorem">
+      <h3>Example 8 · Gaussian Conditional Probability Path</h3>
+      <p>取标准高斯作为初始分布。选两个连续可微的单调函数，\(\alpha_t\) 递增、\(\beta_t\) 递减，满足 \(\alpha_0=\beta_1=0,\ \alpha_1=\beta_0=1\)。</p>
+      <div class="numbered">\[\boxed{p_t(\cdot\mid z)=\mathcal N(\alpha_t z,\beta_t^2 I_d)}\tag{15}\]</div>
+      <p>\(\alpha_t\) 决定中心走到了哪里，\(\beta_t\) 是每个坐标的标准差，决定云团有多宽。到 \(t=1\) 时把零方差的高斯理解为 \(\delta_z\)。</p>
+    </article>
+    <div class="reading">
+      <p>本章取 \(\alpha_t=t,\ \beta_t=1-t\)。抽一次噪声 \(\epsilon\)，以后各时刻都用它做线性插值。</p>
+      <div class="key-formula">\[\boxed{X_t=(1-t)\epsilon+tz},\quad \epsilon\sim\mathcal N(0,I_d).\]</div>
+      \[X_t\mid Z=z\sim \mathcal N(tz,(1-t)^2 I_d).\]
+      <h3>把目标也交给抽样</h3>
+      <p>每个粒子独立选自己的目标，再从对应的条件分布抽一个位置。不记录目标标签，看到的就是<strong>边缘概率路径</strong>。</p>
+      <div class="numbered">\[Z\sim p_{\mathrm{data}},\quad X_t\mid Z=z\sim p_t(\cdot\mid z)\ \Longrightarrow\ X_t\sim p_t.\tag{12}\]</div>
+      <p>对任何区域 \(A\)，全概率公式给出 \(P(X_t\in A)=\int P(X_t\in A\mid Z=z)\,P_Z(\mathrm dz)\)。存在密度时，写成</p>
+      <div class="numbered">\[\boxed{p_t(x)=\int p_t(x\mid z)\,p_{\mathrm{data}}(z)\,\mathrm dz.}\tag{13}\]</div>
+      <p>若目标只有离散取值 \(z_i\)，记 \(w_i=P(Z=z_i)\)，则 \(p_t(x)=\sum_i w_i p_t(x\mid z_i)\)。<strong>边缘路径按目标的先验概率混合所有条件路径。</strong></p>
+      <p>起点处每个分量都是 \(p_{\mathrm{init}}\)，权重之和为 1。终点处 \(\int\delta_z(A)P_Z(\mathrm dz)=P_Z(A)\)。因此，作为概率分布，</p>
+      <div class="numbered">\[p_0=p_{\mathrm{init}},\qquad p_1=p_{\mathrm{data}}.\tag{14}\]</div>
+      <p>对 Example 8，只需独立抽取 \(Z\) 和 \(\epsilon\)。给定目标时是一个高斯，混合起来就可以有很多峰。</p>
+      <div class="numbered">\[\begin{gathered}Z\sim p_{\mathrm{data}},\quad \epsilon\sim\mathcal N(0,I_d),\quad Z\perp\!\!\!\perp\epsilon,\\
+      X_t=\alpha_t Z+\beta_t\epsilon=tZ+(1-t)\epsilon\sim p_t.\end{gathered}\tag{16}\]</div>
+    </div>
+    <div id="figure5" class="lab3">
+      <div class="sample-heading"><h3>实验一 · 同一批噪声，两种目标</h3>
+        <div class="switch3" role="group" aria-label="分布显示方式"><button id="heat" aria-pressed="true">密度热力图</button><button id="dots" aria-pressed="false">粒子散点</button></div>
+      </div>
+      <p>拖动上排实时图的红星，观察条件分布怎样随目标移动。下排每个粒子的目标独立抽自棋盘上八个等概率的方格，格内均匀分布。</p>
+      <div class="transport card" id="path-clock"></div>
+      <div class="frame-row card">
+        <div class="row-title"><h3>Conditional <span>共享一个目标</span></h3><span>\(X_t^{(i)}=(1-t)\epsilon^{(i)}+tz\)</span></div>
+        <div class="image-track">
+          <div class="now-view"><canvas id="cond" tabindex="0" aria-label="条件分布实时图，可拖动红星或按方向键移动目标"></canvas><span class="frame-time"></span></div>
+          <div class="film" id="cond-film"></div>
+        </div>
+        <div class="under-track"><b id="star-pos"></b><span id="center-pos"></span><span id="std"></span></div>
+      </div>
+      <div class="frame-row card">
+        <div class="row-title"><h3>Marginal <span>独立抽取目标</span></h3><span>\(X_t^{(i)}=(1-t)\epsilon^{(i)}+tz^{(i)}\)</span></div>
+        <div class="image-track">
+          <div class="now-view"><canvas id="marg" role="img" aria-label="棋盘边缘概率路径实时图"></canvas><span class="frame-time"></span></div>
+          <div class="film" id="marg-film"></div>
+        </div>
+        <div class="under-track"><span>8,192 个粒子 · 两排共用初始噪声</span><span id="color-scale">低 <i></i> 高</span></div>
+      </div>
+      <div class="row-tools"><label>随机种子 <input type="number" id="path-seed" min="0" max="4294967295" value="2026"></label>
+        <button id="path-fresh">重采噪声和目标</button><button id="star-reset">恢复红星</button>
+        <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=15" target="_blank" rel="noopener">Figure 5 · 第 15 页</a>
+      </div>
+      <p class="caption-text">点击任一截面可跳转。拖动时间时保留配对，重置回到起点，重采会更换种子。热力图按每幅图的最高格频数着色，只比较形状。视窗为 \([-4,4]^2\)，少数尾部样本可能在画外。红星标记目标，终点的点质量单独绘制。</p>
+      <p class="notice">这里直接构造了条件插值及其混合，全程没有使用神经网络。下排的每个粒子事先知道自己的终点。</p>
+    </div>
+    <div class="reading">
+      <h3>为什么能抽一个样本，却难算一个密度？</h3>
+      <p>按式（16）抽一个数据点和一个噪声向量就能得到 \(X_t\)。若反过来问某个 \(x\) 的密度，式（13）要求把<strong>所有可能目标</strong>对这里的贡献都算进去。</p>
+      <p>真实数据分布通常未知，高维积分也很难。即使把数据集当作 \(N\) 个等权点，\(\beta_t&gt;0\) 时仍有</p>
+      <div class="key-formula">\[\hat p_t(x)=\frac1N\sum_{i=1}^N \mathcal N(x;\alpha_t z_i,\beta_t^2 I_d).\]</div>
+      <p>这个和式可以写出来，但朴素求值每次都要遍历整个数据集。<strong>能高效采样，不代表能高效计算密度。</strong></p>
+    </div>
+  </section>
+  <section id="fields">
+    <div class="section-title"><small>3.2　/　CONDITIONAL AND MARGINAL VECTOR FIELDS</small>
+      <h2>条件向量场与边缘向量场</h2></div>
+    <div class="reading">
+      <p>概率路径已经给出了希望看到的每一帧。怎样让粒子仅凭当前位置和时间走出这些分布？先考虑目标已知时的情形。</p>
+      <p>固定 \(z\)，只要一个向量场能使下列关系成立，就称它为这条路径的<strong>条件向量场</strong>。</p>
+      <div class="numbered">\[\boxed{\begin{aligned}
+        X_0&\sim p_{\mathrm{init}},\\
+        \frac{\mathrm dX_t}{\mathrm dt}&=u_t^{\mathrm{target}}(X_t\mid z)
+        \end{aligned}\ \Longrightarrow\ X_t\sim p_t(\cdot\mid z)}\tag{17}\]</div>
+      <h3 id="example10">Example 10 · 从高斯条件流提取速度场</h3>
+      <p>给定 \(z\)，希望从 \(X_0\sim\mathcal N(0,I_d)\) 出发，让式（17）在每个时刻都给出</p>
+      \[p_t(\cdot\mid z)=\mathcal N(\alpha_t z,\beta_t^2 I_d).\]
+      <p>高斯分布的均值和尺度都已知。把每个初始点按 \(\beta_t\) 缩放，再平移 \(\alpha_t z\)，就有了一条可以求导的轨迹。先写讲义的构造式（21），再推回式（20）。</p>
+      <div class="numbered">\[\boxed{x_t=\psi_t(x_0\mid z)=\alpha_t z+\beta_t x_0}\tag{21}\]</div>
+      <p>当 \(\alpha_0=0,\ \beta_0=1\) 时，流从恒等映射出发。把确定的标签 \(x_0\) 换成随机初值 \(X_0\)，由高斯的仿射变换可知</p>
+      \[X_t=\alpha_t z+\beta_t X_0\sim\mathcal N(\alpha_t z,\beta_t^2 I_d).\]
+      <h3>现在站在 \(x_t\) 的粒子，速度是多少？</h3>
+      <p>固定 <strong class="gold3">初始位置 \(x_0\)</strong> 和目标 \(z\)，沿这一个粒子的轨迹对时间求导。</p>
+      \[\frac{\mathrm dx_t}{\mathrm dt}=\dot\alpha_t z+\dot\beta_t{\color{#ffc775}x_0}.\]
+      <p>右边还需要出发点。速度场必须能用<strong class="left3">当前位置 \(x_t\)</strong>、时间和目标直接回答这个问题。当 \(\beta_t\ne0\) 时，逆映射恰好给出了缺少的信息。</p>
+      \[{\color{#ffc775}x_0}=\psi_t^{-1}(x_t\mid z)=\frac{{\color{#88baff}x_t}-\alpha_t z}{\beta_t}.\]
+      \[\begin{aligned}
+        u_t(x_t\mid z)&=\dot\alpha_t z+\dot\beta_t x_0\\
+        &=\dot\alpha_t z+\dot\beta_t\frac{x_t-\alpha_t z}{\beta_t}\\
+        &=\left(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\right)z
+          +\frac{\dot\beta_t}{\beta_t}x_t .
+      \end{aligned}\]
+      <p>任取当前空间位置 \(x\)，得到讲义中的目标条件向量场。</p>
+      <div class="numbered">\[\boxed{u_t^{\mathrm{target}}(x\mid z)=
+        \left(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\right)z+
+        \frac{\dot\beta_t}{\beta_t}x}\tag{20}\]</div>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=17" target="_blank" rel="noopener">MIT · Example 10 · 第 17 页</a>
+      <h3>从可逆流恢复速度场</h3>
+      <p>一般地，沿着初始标签不变的轨迹有 \(\partial_t\psi_t(x_0)=u_t(\psi_t(x_0))\)。将 \(x_0=\psi_t^{-1}(x)\) 代入，得到</p>
+      <div class="key-formula">\[\boxed{u_t(x)=(\partial_t\psi_t)(\psi_t^{-1}(x))}\]
+        \[\boxed{u_t=(\partial_t\psi_t)\circ\psi_t^{-1}}.\]</div>
+      <p>回到<a class="inline-link" href="flow.html#grid">第二章的红色网格</a>。先找出此刻经过 \(x\) 的网格点起初在哪里，再跟着同一个点测出瞬时速度，最后把这支蓝色箭头画在 \(x\) 上。求导时要固定初始标签。若对整个 \(\psi_t(\psi_t^{-1}(x))=x\) 求导，只会得到零。</p>
+      <table class="compare"><thead><tr><th>已知</th><th>求什么</th><th>怎么求</th></tr></thead><tbody>
+        <tr><td>速度场 \(u_t\)</td><td>流 \(\psi_t\)</td><td>从初值求解 ODE</td></tr>
+        <tr><td>可逆流 \(\psi_t\)</td><td>速度场 \(u_t\)</td><td>时间导数与逆映射复合</td></tr>
+        <tr><td>概率路径 \(p_t\)</td><td>一个可行的速度场</td><td>先构造流，或利用连续性方程</td></tr>
+      </tbody></table>
+      <p>给定概率路径通常不能唯一确定速度场。每一帧的人群分布都已知，仍可能有不同的粒子运动方式。</p>
+      <h3>特例 · 还剩多远，还剩多久？</h3>
+      <p>取前面棋盘实验中的 \(\alpha_t=t,\ \beta_t=1-t\)，用 \(\epsilon\) 记初始噪声。代入式（20），立刻找回直线插值的速度。</p>
+      \[X_t=(1-t)\epsilon+tz,\qquad \dot X_t=z-\epsilon.\]
+      <div class="key-formula">\[\boxed{u_t^{\mathrm{target}}(x\mid z)=\frac{z-x}{1-t}},\qquad 0\le t&lt;1.\]</div>
+      <p>箭头指向目标，速度等于剩余位移除以剩余时间。沿这条直线，分子和分母一起缩小，粒子以恒定速度 \(z-\epsilon\) 前进。</p>
+      <details class="notice"><summary>所有粒子都抵达同一点，会违反 Theorem 3 吗？</summary>
+        \[D_x u_t(x\mid z)=-\frac{I_d}{1-t}.\]
+        <p>对每个 \(T&lt;1\)，映射 \(x_0\mapsto(1-T)x_0+Tz\) 都可逆。但空间导数在 \(t\uparrow1\) 时无界，<a class="inline-link" href="flow.html#theorem">Theorem 3</a> 的全区间假设不成立。终点是极限，不能向速度公式直接代入 1。</p>
+      </details>
+      <h3>把两个速度各取一半，会发生什么？</h3>
+      <p>下文简写 \(u_t^{\mathrm{target}}\) 为 \(u_t\)。设 \(P(Z=-3)=P(Z=3)=1/2\)。两群粒子的目标分别在左、右两侧。</p>
+      \[u_t(x\mid-3)=\frac{-3-x}{1-t},\qquad u_t(x\mid3)=\frac{3-x}{1-t}.\]
+      <div class="card wrong">
+        <h3>试算 · 在所有位置都使用先验</h3>
+        \[\tilde u_t(x)=\frac12u_t(x\mid-3)+\frac12u_t(x\mid3)=-\frac{x}{1-t}.\]
+        <p>解为 \(X_t=(1-t)X_0\)。两个峰消失了，所有粒子都奔向原点。</p>
+      </div>
+      <p>两群粒子在出发时人数相同。过了一会儿，在右峰附近看到一个粒子，它属于左右两群的可能性还相等吗？</p>
+      <p><strong>先验</strong>是观察位置前的总体占比，<strong>后验</strong>是知道 \(X_t=x\) 后的局部占比。贝叶斯公式把它们联系起来。</p>
+      <div class="key-formula">\[\boxed{p_t(z\mid x)=\frac{p_t(x\mid z)\,p_{\mathrm{data}}(z)}{p_t(x)}}\]</div>
+      <p>连续目标用后验密度，离散目标则用后验概率。两种情况都只在 \(p_t(x)&gt;0\) 处讨论。</p>
+    </div>
+    <article id="theorem9" class="card theorem lab3">
+      <h3>Theorem 9 — Marginalization Trick</h3>
+      <p>设每个条件向量场都实现了式（17）的条件路径。在可交换微分与积分、相应演化适定的条件下，按当前位置的后验加权，得到<strong>边缘向量场</strong>。</p>
+      <div class="numbered">\[\boxed{u_t^{\mathrm{target}}(x)=\int u_t^{\mathrm{target}}(x\mid z)
+        \underbrace{\color{#ffc775}{\frac{p_t(x\mid z)\,p_{\mathrm{data}}(z)}{p_t(x)}}}_{\color{#ffc775}{p_t(z\mid x)\ \text{后验概率密度}}}\,\mathrm dz}\tag{18}\]</div>
+      <p>等价地，对已经到达 \(x\) 的粒子，取条件速度的平均。</p>
+      \[\boxed{u_t^{\mathrm{target}}(x)=\mathbb E\!\left[u_t^{\mathrm{target}}(x\mid Z)\mid X_t=x\right]}\]
+      <p>用这个统一的场驱动所有粒子，就能实现边缘概率路径。</p>
+      <div class="numbered">\[\boxed{\begin{aligned}
+        X_0&\sim p_{\mathrm{init}},\\
+        \frac{\mathrm dX_t}{\mathrm dt}&=u_t^{\mathrm{target}}(X_t)
+        \end{aligned}\ \Longrightarrow\ X_t\sim p_t}\tag{19}\]</div>
+      <p>特别地，\(X_1\sim p_{\mathrm{data}}\)。若终点奇异，以上动力学在 \(t&lt;1\) 上讨论，终点按分布极限理解。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=16" target="_blank" rel="noopener">MIT · Theorem 9 · 第 16 页</a>
+    </article>
+    <div class="reading">
+      <h3>两群粒子穿过同一个截面</h3>
+      <p>想象在一条细管中画一个截面，向右为正。每秒穿过这里的净数量由当地密度与速度的乘积决定。先用两个群体算一次。</p>
+      <div class="card flux-card">
+        <table class="compare"><thead><tr><th>群体</th><th>局部数量密度</th><th>速度</th><th>净通量</th></tr></thead>
+        <tbody><tr><td class="left3">A</td><td>80</td><td class="left3">→　+3</td><td>+240</td></tr>
+        <tr><td class="right3">B</td><td>20</td><td class="right3">←　−2</td><td>−40</td></tr>
+        <tr><td>合并</td><td>100</td><td class="mint3">→　+2</td><td>+200</td></tr></tbody></table>
+        \[\begin{aligned}J&=80\times3+20\times(-2)=200,\\
+          (80+20)u&=200.\end{aligned}\]
+        \[u=\frac{80}{100}\cdot3+\frac{20}{100}\cdot(-2)=2.\]
+      </div>
+      <p>统一速度后，原来往左的粒子也可以往右走。保持不变的是这里的<strong>净通量</strong>，决定权重的是这个位置的密度占比。</p>
+      <p class="takeaway">先用下面两个实验观察后验和轨迹，再从质量守恒出发，证明保留通量为什么能保留整条概率路径。</p>
+    </div>
+    <div class="lab3" id="posterior">
+      <div class="sample-heading"><h3>实验二 · 到达这里的粒子来自哪一群？</h3><button id="symmetric">恢复对称双峰</button></div>
+      <p>拖动密度图上的竖线，观察局部占比和三支速度箭头。下列目标与先验同时用于后面的轨迹对比。</p>
+      <div class="card knobs">
+        <label class="left3">左目标 z₋<output id="left-val"></output><input id="left" type="range" aria-label="左目标" min="-4" max="-1" step=".1" value="-3"></label>
+        <label class="right3">右目标 z₊<output id="right-val"></output><input id="right" type="range" aria-label="右目标" min="1" max="4" step=".1" value="3"></label>
+        <label>左群先验<output id="prior-val"></output><input id="prior" type="range" aria-label="左群先验" min="5" max="95" value="50"></label>
+      </div>
+      <div class="transport card" id="loc-clock"></div>
+      <div class="card plot">
+        <div class="curve-key"><span class="left3">左群 · π₋ p₋</span><span class="right3">右群 · π₊ p₊</span><span class="mint3">边缘密度 pₜ</span></div>
+        <canvas id="pdf-plot" tabindex="0" aria-label="局部密度图，拖动或按左右键移动探针"></canvas>
+        <div class="probe-line"><label>位置 x <output id="x-val"></output><input id="probe" type="range" aria-label="探针位置" min="-6" max="6" step=".001" value=".75"></label>
+          <div class="switch3"><button id="left-center">左峰中心</button><button id="origin">原点</button><button id="right-center">右峰中心</button></div>
+        </div>
+        <div class="split-bar" aria-hidden="true"><div></div></div>
+        <div class="weights-label"><strong id="share-l" class="left3"></strong><strong id="share-r" class="right3"></strong></div>
+        <canvas id="speed-plot" role="img" aria-label="同一位置出发的两支条件速度与边缘速度，三行共用速度刻度"></canvas>
+        <div class="plot-foot" id="speed-note"></div>
+      </div>
+      <table class="compare probability">
+        <thead><tr><th>当前位置的量</th><th class="left3">左群</th><th class="right3">右群</th></tr></thead>
+        <tbody>
+          <tr><td>条件密度 \(p_i=p_t(x\mid z_i)\)</td><td id="pl"></td><td id="pr"></td></tr>
+          <tr><td>先验 \(\pi_i\)</td><td id="wl"></td><td id="wr"></td></tr>
+          <tr><td>加权密度 \(\pi_i p_i\)</td><td id="al"></td><td id="ar"></td></tr>
+          <tr><td>后验 \(P(Z=z_i\mid X_t=x)\)</td><td id="ql"></td><td id="qr"></td></tr>
+          <tr><td>条件速度 \(u_t(x\mid z_i)\)</td><td id="ul"></td><td id="ur"></td></tr>
+        </tbody>
+      </table>
+      <div class="key-formula live-eq">
+        \[\begin{aligned}u_t(x)={}&\underbrace{P(Z=z_-\mid X_t=x)}_{\text{局部左群体占比}}\,u_t(x\mid z_-)\\[4pt]
+         &+\underbrace{P(Z=z_+\mid X_t=x)}_{\text{局部右群体占比}}\,u_t(x\mid z_+)\end{aligned}\]
+        <div class="calculation"><span id="term-l" class="left3"></span> + <span id="term-r" class="right3"></span> ≈ <strong id="local-u" class="mint3"></strong></div>
+      </div>
+      <p id="diagnosis" class="notice"></p>
+      <p class="caption-text">按“重置”到 \(t=0\)，比较先验和后验。播放后试试两个峰的中心。在对称且等权时选原点，两支条件速度恰好抵消。为避免奇点，速度只展示到 \(t=0.99\)。极小的密度和概率用科学记数法表示，运算保留未舍入的值。</p>
+      <details class="notice"><summary>两个密度都接近 0 时，为什么还能比较？</summary>
+        <p>记 \(\mu_i=tz_i,\ s=1-t\)。先在对数域计算右群与左群的后验比，再用稳定的归一化计算两侧的权重。</p>
+        \[\begin{aligned}\log\frac{q_+}{q_-}&=\log\frac{\pi_+}{\pi_-}\\
+         &+\frac{(\mu_+-\mu_-)(x-(\mu_++\mu_-)/2)}{s^2}.\end{aligned}\]
+        <p>这样即使在双峰之间的低密度区域，也不必用两个几乎为零的数字相除。</p>
+      </details>
+    </div>
+    <div class="lab3" id="pairing">
+      <div class="sample-heading"><h3>实验三 · 同一批起点，不同的配对</h3><a href="#posterior" id="params-link" class="inline-link"></a></div>
+      <p>两边共用 1,024 个标准高斯起点。金线追踪编号相同的粒子。上图横轴是时间，纵轴是位置。下图是当前截面，横轴是位置，纵轴是每格的概率质量。</p>
+      <div class="transport card" id="pair-clock"></div>
+      <div class="duo pair-fig">
+        <article class="card plot">
+          <div class="plot-head"><strong class="left3">条件场 · 预先分配目标</strong><span id="point-c"></span></div>
+          <canvas id="c-lines" aria-label="条件速度场驱动的直线轨迹" role="img"></canvas>
+          <canvas id="c-bars" aria-label="条件轨迹的经验分布与理论分箱概率" role="img"></canvas>
+          <div class="plot-foot">分箱总变差 <output id="err-c"></output></div>
+        </article>
+        <article class="card plot">
+          <div class="plot-head"><strong class="mint3">边缘场 · 只看位置和时间</strong><span id="point-m"></span></div>
+          <canvas id="m-lines" aria-label="共同边缘速度场驱动的轨迹" role="img"></canvas>
+          <canvas id="m-bars" aria-label="边缘轨迹的经验分布与理论分箱概率" role="img"></canvas>
+          <div class="plot-foot">分箱总变差 <output id="err-m"></output></div>
+        </article>
+      </div>
+      <div class="pair-key"><span>柱形 · 经验概率</span><span>白线 · 理论概率</span><span class="gold3">金点 · 被跟踪粒子</span></div>
+      <div class="row-tools">
+        <label>粒子编号 <input type="number" min="1" max="1024" id="trace" value="1"></label>
+        <button id="another">找一对不同终点</button>
+        <label>随机种子 <input type="number" id="pair-seed" min="0" max="4294967295" value="184"></label>
+        <button id="pair-fresh">重新采样</button>
+      </div>
+      <p id="trace-note" class="notice"></p>
+      <p id="accuracy" class="caption-text"></p>
+      <details class="notice"><summary>如何读误差，如何处理最后一步？</summary>
+        <p>两图共用刻度，轨迹只画部分样本，柱形使用全部样本。理论值由混合分布的累积分布函数 \(F_t\) 在格子边界作差得到，边缘两格包含尾部。终点直接统计两个点质量。</p>
+        <p>分箱总变差是 \(\frac12\sum_j|\hat P_j-P_j|\)。它比较有限样本与理论概率，受抽样波动、分箱和数值误差影响。两边没有强行配平人数。</p>
+        <p>左图用直线解析解。右图令 \(s=-\log(1-t)\)，用四阶 Runge–Kutta 积分 \(\mathrm dx/\mathrm ds=\mathbb E[Z\mid X_t=x]-x\)，直到 \(t=0.995\)。计算速度只用 \(x,t\) 和分布参数。</p>
+        <p>一维中，\(t&lt;1\) 时轨迹不交叉，故分位数保持不变。用 \(\max_i|F_t(x_t^{(i)})-\Phi(x_0^{(i)})|\) 检查边缘积分，\(\Phi\) 是标准正态分布函数。这个残差也包含浮点和分布函数近似误差。</p>
+        <p>在 \(t=1\) 按分位数的极限取值。低于左群先验的分位数趋向左目标，高于它的趋向右目标。恰在分界的起点概率为零。这里没有计算含 \(1/(1-t)\) 的终点速度。</p>
+      </details>
+      <p class="takeaway">两边理论上每个时刻的分布都相同。左侧的直线可以交叉，右侧的一维边缘流在终点前保持顺序。即使跟踪同一个起点，它也可能抵达不同的目标。</p>
+    </div>
+    <div class="reading bridge32" id="conservation">
+      <h3>怎样检验一个候选速度场？</h3>
+      <p><a class="inline-link" href="#example10">Example 10</a> 给出了每群粒子的速度。<a class="inline-link" href="#theorem9">Theorem 9</a> 把它们合成同一个场。展开后验权重，候选速度是</p>
+      \[u_t(x)=\int u_t(x\mid z)\,\frac{p_t(x\mid z)p_{\mathrm{data}}(z)}{p_t(x)}\,\mathrm dz.\]
+      <p>刚才的两幅图只检验了有限个样本。即使无法显式求出边缘流，能否直接判断这个 \(u_t\) 会产生指定的 \(p_t\)？先把视线从单个粒子移到一段<a class="inline-link" href="#region">固定的区间</a>，看看里面的概率怎样改变。</p>
+      <h3>截取一段管道</h3>
+      <div class="pipe32" aria-label="每秒进入 100 个粒子，离开 70 个，管内净增 30 个">
+        <div class="left3">流入 100<span>⟶</span></div><strong>每秒 +30</strong><div class="right3">流出 70<span>⟶</span></div>
+      </div>
+      <p>左端每秒进入 100 个粒子，右端离开 70 个。如果管中没有产生或消失的粒子，内部每秒就会多 30 个。</p>
+      <div class="key-formula">\[\boxed{\text{内部质量变化率}=\text{流入率}-\text{流出率}}\]</div>
+      <p>把总质量归一化为 1。记 \(p_t(x)\) 为单位长度上的概率质量，\(u_t(x)\) 为向右取正的速度。在很短的 \(\Delta t\) 内，经过截面的粒子来自长度约为 \(|u_t(x)|\Delta t\) 的细条。乘上密度，再除以时间并计入方向，得到<strong>概率通量</strong>。</p>
+      <div class="key-formula">\[\boxed{J_t(x)=p_t(x)u_t(x)}\]</div>
+      <h3>从两个端点的收支到一点的变化</h3>
+      <p>固定区间 \([a,b]\)，将曲线下的面积记为 \(M(t)\)。左端向右是流入，右端向右是流出。粒子向左走时，通量自带负号，同一公式仍然适用。</p>
+      \[M(t)=\int_a^b p_t(x)\,\mathrm dx,\qquad M'(t)=J_t(a)-J_t(b).\]
+      <p>边界固定，所以可以把时间导数移入积分。对右边使用微积分基本定理。</p>
+      \[\begin{aligned}
+      \int_a^b\partial_t p_t(x)\,\mathrm dx
+         &= -\big[J_t(b)-J_t(a)\big]\\
+         &= -\int_a^b\partial_x J_t(x)\,\mathrm dx.
+      \end{aligned}\]
+      <p>对任意区间，两边被积函数之差的积分都是零。若这个差连续且在某点非零，就能找到一段同号的小区间，使积分非零，产生矛盾。因此逐点有</p>
+      <div class="key-formula">\[\boxed{\partial_t p_t(x)=-\partial_xJ_t(x)}\]
+        \[\boxed{\partial_t p_t(x)=-\partial_x(p_t(x)u_t(x))}.\]</div>
+      <details class="notice"><summary>把区间缩到一点，负号从哪里来？</summary>
+        \[\frac{1}{\Delta x}\int_x^{x+\Delta x}\partial_t p_t(s)\,\mathrm ds
+        =-\frac{J_t(x+\Delta x)-J_t(x)}{\Delta x}.\]
+        <p>令 \(\Delta x\downarrow0\)，左边趋于局部密度变化率。右边若沿正方向通量越来越大，小区间就会失去质量，因此密度下降。</p>
+      </details>
+    </div>
+    <div class="lab3" id="region">
+      <div class="sample-heading"><h3>实验四 · 固定区间内的质量守恒</h3><button id="mirror32">反转流向</button></div>
+      <p>拖动蓝色和橙色边界，松手后让它们固定。播放时对照阴影面积与两端通量。切换预设可恢复对称区间。</p>
+      <div class="switch3" id="region-modes" role="group" aria-label="区间收支预设">
+        <button>流入更多</button><button>流入等于流出</button><button>流出更多</button>
+      </div>
+      <div class="transport card" id="region-clock"></div>
+      <div class="card plot chart32">
+        <div class="under-track"><span class="mint3">阴影面积 · 区间质量</span><span id="region-speed"></span></div>
+        <canvas id="region-plot" role="img" aria-label="上方为平移密度与区间阴影，下方为同一分布的粒子和速度。可拖动两端或使用下方滑块"></canvas>
+        <div class="knobs">
+          <label class="left3">左界 a <output id="edge-a-val"></output><input type="range" id="edge-a" aria-label="左界 a" min="-5" max="5" step=".05" value="-1"></label>
+          <label class="right3">右界 b <output id="edge-b-val"></output><input type="range" id="edge-b" aria-label="右界 b" min="-5" max="5" step=".05" value="1"></label>
+        </div>
+        <div class="balance32">
+          <div class="mint3">\(M(t)\)<output id="region-m"></output></div>
+          <div class="left3">\(J_t(a)\)<output id="flux-a"></output></div>
+          <div class="right3">\(J_t(b)\)<output id="flux-b"></output></div>
+          <div>\(M'=J_t(a)-J_t(b)\)<output id="region-rate"></output></div>
+        </div>
+      </div>
+      <p class="caption-text" id="region-note"></p>
+      <details class="notice"><summary>为什么收支平衡时，粒子还在运动？</summary>
+        <p>三个预设都是匀速平移，取 \(u_t(x)=c\)，令 \(y=x-\mu_0-ct\)。两侧为高斯尾的密度有精确的归一化常数。</p>
+        \[p_t(x)=\frac{\exp[-\tfrac12(\max\{|y|-r,0\})^2]}{2r+\sqrt{2\pi}}.\]
+        <p>增减预设取 \(r=0\)，即标准差为 1 的高斯。平衡预设取 \(r=2\)，两端始终处在等高的平台上，通量相等且非零。移动边界离开平台就可能打破平衡。反转流向会把初始密度、速度和区间一起镜像。</p>
+        <p>粒子按等概率分位点排列，纵向错开只为方便观察。阴影面积用两端的累积分布函数之差计算。拖动是在另选一个固定区间，读数不包含边界移动产生的项。</p>
+      </details>
+    </div>
+    <div class="reading">
+      <h3>从一条线到一个小矩形</h3>
+      <p>在平面上，粒子还会从上、下边穿过。把速度和通量分别写成列向量。</p>
+      \[u_t=\begin{pmatrix}u_1\\u_2\end{pmatrix},\qquad
+        J_t=\begin{pmatrix}p_tu_1\\p_tu_2\end{pmatrix}.\]
+      <p>宽为 \(\Delta x\)、高为 \(\Delta y\) 的小矩形，左右净流入近似为左右通量之差乘以边长 \(\Delta y\)。除以面积后，只剩沿 \(x\) 的负差商。上下两边同理。让两条边长趋于零。</p>
+      \[\begin{aligned}
+      \partial_t p_t
+        &=\underbrace{-\partial_x(p_tu_1)}_{\text{左右净流入}}
+          \underbrace{-\partial_y(p_tu_2)}_{\text{上下净流入}}\\
+        &=-\left(\frac{\partial(p_tu_1)}{\partial x}+
+        \frac{\partial(p_tu_2)}{\partial y}\right).
+      \end{aligned}\]
+      <p>将各方向的净<strong>流出</strong>率按单位体积相加，得到向量场的散度（divergence）。</p>
+      <div class="numbered">\[\boxed{\operatorname{div}(v_t)(x)=\nabla\cdot v_t(x)
+        =\sum_{i=1}^d\frac{\partial v_t^i(x)}{\partial x_i}}\tag{22}\]</div>
+      <p>对 \(p_tu_t\) 取散度，计算单位体积流出的净概率。对 \(u_t\) 取散度，计算随流运动的小体积的相对膨胀率。这两个量稍后会同时出现。</p>
+    </div>
+    <article class="card theorem lab3" id="theorem11">
+      <h3>Theorem 11 — Continuity Equation</h3>
+      <p>令 \(X_0\sim p_0=p_{\mathrm{init}}\)，解 \(\dot X_t=u_t(X_t)\)。在流存在唯一、密度足够光滑且连续性方程的初值问题适定时，以下两件事等价，其中方程对所有 \(x\in\mathbb R^d\) 和每个时刻成立。</p>
+      \[X_t\sim p_t\quad\text{对所有 }t\in[0,1]\quad\Longleftrightarrow\]
+      <div class="numbered">\[\boxed{\partial_t p_t(x)=-\operatorname{div}(p_tu_t)(x)}\tag{23}\]</div>
+      <p>同一个初始分布很关键。只要候选密度满足式（23）并从正确的初值出发，就可以确认它是 ODE 产生的密度。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=18" target="_blank" rel="noopener">MIT · Theorem 11 · 第 18 页</a>
+    </article>
+    <div class="reading">
+      <details class="notice"><summary>为什么是当且仅当？从区域守恒到解的唯一性</summary>
+        <p>这里给出一组充分条件。在所考察的闭时间段上，取 \(C^1\) 且导数有界的速度场和 \(C^1\) 的候选密度。由第二章的 Theorem 3，流是微分同胚。若端点奇异，先限制到任意 \([0,T]\)，其中 \(T&lt;1\)。</p>
+        <p><strong>必要性。</strong>任取固定的有界光滑区域 \(\Omega\)，令 \(n\) 为外法向量。边界上的法向速度 \(u_t\cdot n\) 乘密度就是向外通量。用散度定理把边界积分搬回区域内部。</p>
+        \[\begin{aligned}
+          \int_\Omega\partial_t p_t\,\mathrm dx
+          &=\frac{\mathrm d}{\mathrm dt}\int_\Omega p_t\,\mathrm dx\\
+          &=-\int_{\partial\Omega}p_tu_t\cdot n\,\mathrm dS\\
+          &=-\int_\Omega\nabla\cdot(p_tu_t)\,\mathrm dx.
+        \end{aligned}\]
+        <p>由于区域任意，被积函数连续，得到式（23）。</p>
+        <p><strong>充分性。</strong>反向需要同一初值的 PDE 解唯一。直接沿任意特征线 \(x_t=\psi_t(x_0)\) 验证。若 \(q_t\) 解式（23），乘积法则与链式法则给出</p>
+        \[\frac{\mathrm d}{\mathrm dt}q_t(x_t)=-q_t(x_t)\nabla\cdot u_t(x_t).\]
+        <p>记 \(A_t=|\det D\psi_t(x_0)|\)。第二章的 Liouville 公式给出 \(A'_t=A_t\nabla\cdot u_t(x_t)\)。两个导数相消，从而</p>
+        \[\frac{\mathrm d}{\mathrm dt}[q_t(x_t)A_t]=0,\qquad q_t(x_t)=p_0(x_0)/A_t.\]
+        <p>每个位置恰好对应一个出发点，所以上式唯一确定密度。由换元公式，它正是 \(\psi_t(X_0)\) 的密度。下面把这一消去过程拆开观察。</p>
+      </details>
+      <details class="notice"><summary>保持相同的通量是必要条件吗？</summary>
+        <p>它是充分条件。决定密度变化的是通量的散度。在相同的初始与边界条件下，给通量加上一个散度为零、且不改变边界通量的旋流，密度仍可保持相同。例如二维中绕原点旋转一团各向同性的高斯，和让它静止，得到的每一帧分布都一样。</p>
+      </details>
+      <h3>密度的变化由哪两部分组成？</h3>
+      <p>把式（23）右侧的乘积展开。给两项都带上各自的符号，方便与实验中的柱形图逐一对照。</p>
+      <div class="key-formula">\[\boxed{\partial_t p_t=
+        \underbrace{\color{#88baff}{-u_t^\top\nabla p_t}}_{\color{#88baff}{\text{输运}}}
+        +\underbrace{\color{#ffab72}{(-p_t\nabla\cdot u_t)}}_{\color{#ffab72}{\text{压缩与膨胀}}}}\]</div>
+      <h3 class="left3">输运 · 密度曲线经过固定位置</h3>
+      <p>一维中令 \(u_t(x)=c\)，则 \(\partial_xu_t=0\)。由 \(\partial_t p_t=-c\,\partial_x p_t\) 得</p>
+      \[\boxed{p_t(x)=p_0(x-ct)}.\]
+      <p>整条曲线平移，形状不变。若波峰从左边移来，固定位置的密度先升后降。向右平移时，曲线越陡，读数变化越快。</p>
+      <h3 class="right3">压缩与膨胀 · 相邻粒子的间隔改变</h3>
+      <p>回到第二章 Example 4，取 \(u_t(x)=-\theta x\)。从 \(X_0\sim\mathcal N(0,1)\) 出发，</p>
+      \[\psi_t(x_0)=e^{-\theta t}x_0,\qquad X_t\sim\mathcal N(0,e^{-2\theta t}).\]
+      <p>\(\theta&gt;0\) 时空间压缩，分布变窄、变高。若 \(\theta&lt;0\)，空间膨胀，分布变宽、变低。若 \(\theta=0\)，所有粒子静止。</p>
+      <p class="takeaway">收缩时，远离中心的固定位置也可能变得更稀。此处粒子向中心流走，输运项仍可能非零。跟着粒子一起走，会看到什么？</p>
+    </div>
+    <div class="lab3" id="affine">
+      <div class="sample-heading"><h3>实验五 · 平移、压缩与膨胀</h3></div>
+      <p>把两种机制放进同一个速度场 \(\boxed{u_t(x)=c+kx}\)。先选纯平移，观察两条历史曲线。再选纯收缩，把蓝线从中心拖到尾部，看看哪一项改变了总变化率的符号。</p>
+      <details class="notice"><summary>解析流与高斯分布的参数</summary>
+        \[\psi_t(x_0)=\begin{cases}
+          e^{kt}x_0+\dfrac{c}{k}(e^{kt}-1),&amp;k\ne0,\\[5pt]
+          x_0+ct,&amp;k=0.
+        \end{cases}\]
+        <p>从标准高斯出发，均值是原点的像，标准差是相邻点距离的放大倍数。</p>
+        \[X_t\sim\mathcal N(\mu_t,e^{2kt}),\]
+        \[\mu_t=\begin{cases}\dfrac{c}{k}(e^{kt}-1),&amp;k\ne0,\\[5pt]ct,&amp;k=0.\end{cases}\]
+        \[p_t(x)=e^{-kt}p_0\!\left(e^{-kt}(x-\mu_t)\right),\]
+        \[\partial_xp_t(x)=-\frac{x-\mu_t}{e^{2kt}}p_t(x).\]
+        <p>相邻网格线初始间隔为 0.5，每个时刻都用同一解析流更新。坐标轴固定，图窗外的高斯尾部仍保留在分布中。底部箭头在同一组参数下共用长度比例，切换参数时按最大速度调整，便于看清方向。</p>
+      </details>
+      <div class="switch3" id="affine-modes" role="group" aria-label="速度场预设">
+        <button>纯平移</button><button>纯收缩</button><button>纯膨胀</button><button>平移与形变</button>
+      </div>
+      <div class="card knobs affine-knobs">
+        <label>平移 c <output id="drift-val"></output><input id="drift" aria-label="平移速度 c" type="range" min="-1.6" max="1.6" step=".05" value="1.4"></label>
+        <label>形变 k <output id="dilation-val"></output><input id="dilation" aria-label="形变强度 k" type="range" min="-.9" max=".9" step=".05" value="-.65"></label>
+        <label class="left3">固定点 x* <output id="fixed-val"></output><input id="fixed" aria-label="固定观察点" type="range" min="-6" max="6" step=".05" value="-.55"></label>
+        <label class="gold3">粒子起点 x₀ <output id="tracer-val"></output><input id="tracer" aria-label="跟随粒子起点" type="range" min="-1.7" max="1.7" step=".05" value="-.55"></label>
+      </div>
+      <div class="transport card" id="affine-clock"></div>
+      <div class="card plot chart32">
+        <div class="under-track"><div class="curve-key"><span>┄ 初始密度</span><span class="mint3">━ 当前密度</span></div><span id="affine-law"></span></div>
+        <canvas id="affine-plot" role="img" aria-label="高斯密度、仿射流粒子、网格和速度。拖动蓝色观察线或使用固定观察点滑块"></canvas>
+        <div class="under-track"><span class="left3" id="probe32"></span><span class="gold3" id="particle32"></span><span id="mesh32"></span></div>
+      </div>
+      <div class="readouts32">
+        <div class="card">
+          <h3>固定点的密度变化率</h3>
+          <div class="bar32 left3">输运 <span><i></i></span><output id="term-t"></output></div>
+          <div class="bar32 right3">形变 <span><i></i></span><output id="term-k"></output></div>
+          <div class="bar32 mint3">总计 <span><i></i></span><output id="term-s"></output></div>
+          <div class="caption-text">中线为零，左负右正。三行共用刻度，随读数调整。</div>
+        </div>
+        <div class="card">
+          <h3>两处密度的时间曲线</h3>
+          <div class="under-track"><span class="left3">固定 <output id="fixed-p"></output></span><span class="gold3">随行 <output id="tracer-p"></output></span></div>
+          <canvas id="history32" role="img" aria-label="固定点与随行点处的密度随时间变化曲线，实线表示截至当前的历史，虚线表示后续"></canvas>
+        </div>
+      </div>
+      <p class="caption-text" id="affine-insight"></p>
+      \[\underbrace{\partial_t p_t(x^*)}_{\text{总计}}=
+        {\color{#88baff}{-u_t(x^*)\partial_xp_t(x^*)}}
+        {\color{#ffab72}{-p_t(x^*)\partial_xu_t(x^*)}}.\]
+    </div>
+    <div class="reading">
+      <h3>站在岸上，还是跟着粒子走？</h3>
+      <table class="compare"><thead><tr><th>视角</th><th class="left3">欧拉 Eulerian</th><th class="gold3">拉格朗日 Lagrangian</th></tr></thead><tbody>
+        <tr><td>观察方式</td><td>蓝线固定在 \(x^*\)</td><td>金点随 \(X_t\) 移动</td></tr>
+        <tr><td>密度变化率</td><td>\(\partial_t p_t(x^*)\)</td><td>\(\frac{\mathrm d}{\mathrm dt}p_t(X_t)\)</td></tr>
+      </tbody></table>
+      <p>随行时，观察点也在移动。链式法则多出一项，恰好抵消了固定位置看到的输运项。</p>
+      \[\begin{aligned}
+        \frac{\mathrm d}{\mathrm dt}p_t(X_t)
+        &=\partial_t p_t(X_t)+{\color{#88baff}{\nabla p_t(X_t)^\top u_t(X_t)}}\\
+        &={\color{#88baff}{-u_t^\top\nabla p_t}}-p_t\nabla\cdot u_t
+           +{\color{#88baff}{\nabla p_t^\top u_t}} \quad\text{在 }X_t\text{ 处}.
+      \end{aligned}\]
+      <div class="key-formula">\[\boxed{\frac{\mathrm d}{\mathrm dt}p_t(X_t)=-p_t(X_t)\operatorname{div}u_t(X_t)}\]</div>
+      <p>在 \(p_t(X_t)&gt;0\) 处，除以密度就得到沿轨迹的相对变化率。</p>
+      <div class="key-formula">\[\boxed{\frac{\mathrm d}{\mathrm dt}\log p_t(X_t)=-\operatorname{div}u_t(X_t)}.\]</div>
+      <table class="compare"><thead><tr><th>速度场散度</th><th>网格的局部变化</th><th>随行密度</th></tr></thead><tbody>
+        <tr><td>\(\operatorname{div}u_t&gt;0\)</td><td>膨胀</td><td>下降</td></tr>
+        <tr><td>\(\operatorname{div}u_t&lt;0\)</td><td>压缩</td><td>上升</td></tr>
+        <tr><td>\(\operatorname{div}u_t=0\)</td><td>局部体积不变</td><td>不变</td></tr>
+      </tbody></table>
+      <p>在上面的仿射实验中，散度就是 \(k\)。格距变为原来的 \(e^{kt}\) 倍，金点的密度变为原来的 \(e^{-kt}\) 倍。这正是<a class="inline-link" href="flow.html#density">第二章的体积与密度</a>在一维的表现。</p>
+      \[p_t(\psi_t(x_0))\,|\det D\psi_t(x_0)|=p_0(x_0).\]
+      <p>在任何维度，小网格的体积与其中的密度反向变化，两者相乘所表示的概率质量守恒。</p>
+    </div>
+    <div class="reading bridge32" id="proof9">
+      <h3>回到 Theorem 9 · 为什么后验加权恰好有效？</h3>
+      <p>现在有了<a class="inline-link" href="#theorem11">式（23）</a>，只需检查候选边缘场能否让指定的密度满足连续性方程。回想管道里局部密度为 80 和 20 的两群粒子。每群都以自己的速度穿过同一个截面，能够直接相加的是它们的通量。</p>
+      <div class="key-formula">\[\boxed{
+        \underbrace{p_t(x)u_t(x)}_{\text{边缘概率通量}}=
+        \underbrace{\int p_t(x\mid z)u_t(x\mid z)p_{\mathrm{data}}(z)\,\mathrm dz}_{\text{所有条件群体的总概率通量}}
+      }\]</div>
+      <p>标签落在 \(\mathrm dz\) 中的群体贡献了 \(p_t(x\mid z)p_{\rm data}(z)\,\mathrm dz\) 的局部密度。将上式两边除以 \(p_t(x)&gt;0\)，每个速度前的系数自然变成该群体在这里的占比，也就是式（18）的后验权重。</p>
+      <details class="notice" id="proof9-full"><summary>展开完整证明 · 将条件连续性方程逐项相加</summary>
+        <p>固定 \(z\)，式（17）与 Theorem 11 的必要性给出</p>
+        \[\partial_t p_t(x\mid z)=-\nabla_x\cdot[p_t(x\mid z)u_t(x\mid z)].\]
+        <p>假设各条件群体共享初始密度 \(p_{\rm init}\)。在考虑的时间段内，假设相关量足够光滑，条件密度的时间导数和条件通量的空间导数在每个时空紧集上有对 \(p_{\rm data}\) 可积的控制函数，且相应的 ODE 与连续性方程适定。</p>
+        <div class="lines32">
+          <div>\[\partial_t p_t(x)=\partial_t\int p_t(x\mid z)p_{\rm data}(z)\,\mathrm dz\]<p>从边缘密度的定义出发。</p></div>
+          <div>\[=\int\partial_t p_t(x\mid z)p_{\rm data}(z)\,\mathrm dz\]<p>交换时间微分与积分。先验与时间无关。</p></div>
+          <div>\[=-\int\nabla_x\cdot[p_t(x\mid z)u_t(x\mid z)]p_{\rm data}(z)\,\mathrm dz\]<p>每群分别满足连续性方程。</p></div>
+          <div>\[=-\nabla_x\cdot\left[\int p_t(x\mid z)u_t(x\mid z)p_{\rm data}(z)\,\mathrm dz\right]\]<p>散度只对 \(x\) 求导，可以提到积分外。</p></div>
+          <div>\[=-\nabla_x\cdot\left[p_t(x)\int u_t(x\mid z)
+          {\color{#ffc775}{\frac{p_t(x\mid z)p_{\rm data}(z)}{p_t(x)}}}\,\mathrm dz\right]\]<p>在 \(p_t(x)&gt;0\) 处乘回并除以同一个密度，认出后验。</p></div>
+          <div>\[=-\nabla_x\cdot[p_t(x)u_t(x)].\]<p>代入式（18），得到边缘连续性方程。</p></div>
+        </div>
+        <p>离散目标用求和代替积分。在 \(p_t(x)=0\) 处不做除法。由非负性，几乎所有条件群体在这里的密度都为零，总通量为零。若有这样的点，选取满足适定性条件的场的延拓，按通量等式理解散度。</p>
+        <p>最后，\(\int p_0(x\mid z)p_{\rm data}(z)\,\mathrm dz=p_{\rm init}(x)\)。初值相同，利用 Theorem 11 的充分性，边缘 ODE 的解在每个时刻都服从指定的 \(p_t\)。</p>
+      </details>
+      <p>边缘密度与候选场满足式（23），初始分布也一致。由 Theorem 11，式（19）成立，取路径终点就得到目标分布。</p>
+      <div class="key-formula">\[\boxed{X_t\sim p_t,\qquad X_1\sim p_{\mathrm{data}}}.\]</div>
+      <p class="caption-text">若条件路径在终点收缩为点质量，证明先对任意 \(t&lt;1\) 成立，终点结论按 \(p_t\Rightarrow p_{\mathrm{data}}\) 的分布极限理解。这里无需给终点的奇异速度赋值。</p>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=18" target="_blank" rel="noopener">MIT · Theorem 9 的证明 · 第 18–19 页</a>
+    </div>
+    <div class="reading">
+      <h3>两次边缘化，为什么权重不同？</h3>
+      <div class="duo summary-pair">
+        <article class="card"><h3>概率路径 · 先验</h3>
+          \[\boxed{p_t(x)=\mathbb E_{Z\sim p_{\rm data}}\!\left[p_t(x\mid Z)\right]}\]
+          <p>从总体出发，把每群对这里的密度贡献加起来。</p></article>
+        <article class="card"><h3>向量场 · 后验</h3>
+          \[\boxed{u_t(x)=\mathbb E_{Z\mid X_t=x}\!\left[u_t(x\mid Z)\right]}\]
+          <p>从当前位置出发，问已经到达这里的粒子平均往哪里走。</p></article>
+      </div>
+    </div>
+    <div class="reading">
+      <h3>从一个粒子到整团概率</h3>
+      <div class="card triangle32" role="group" aria-label="流、速度场与概率路径的关系图">
+        <div class="node32 left3"><strong>流 \(\psi_t\)</strong>从起点出发，到达哪里？</div>
+        <div class="link32">\(\partial_t\psi_t=u_t\circ\psi_t\)<span class="edge32">⟷</span></div>
+        <div class="node32 right3"><strong>速度场 \(u_t\)</strong>在当前位置，怎样运动？</div>
+        <div class="link32 left3"><span class="edge32">↘</span>体积换元
+          \[p_t(\psi_t(x_0))\,|\det D\psi_t(x_0)|=p_0(x_0)\]</div>
+        <div class="link32 right3"><span class="edge32">↙</span>连续性方程
+          \[\partial_t p_t=-\nabla\cdot(p_tu_t)\]</div>
+        <div class="node32 mint3"><strong>概率路径 \(p_t\)</strong>整群粒子的分布如何演化？</div>
+      </div>
+      <p class="takeaway">ODE 从微观层面描述单个粒子如何运动，连续性方程从宏观层面描述整个概率分布如何演化，两者通过概率质量守恒联系起来。</p>
+    </div>
+    <div class="card notes">
+      <h3>学习手记 · 留下一个问题</h3>
+      <label for="note">边缘速度场仍需要计算困难的积分。能否直接利用容易获得的条件速度场训练神经网络，使它最终学会边缘速度场？</label>
+      <textarea id="note" placeholder="写下你的猜想"></textarea>
+      <label><input type="checkbox" id="explored"> 将此概念标记为已探索</label>
+      <div id="storage" class="status"></div>
+    </div>
+    <footer><a href="diffusion.html">上一节 · 2.2 扩散模型</a><a href="#top">回到章首</a><a href="./#journal">查看学习手记</a></footer>
+  </section>
+</main>
+</div>
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script type="module" src="matching.js"></script>
+</body>
+</html>

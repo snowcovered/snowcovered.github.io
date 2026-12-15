@@ -1,0 +1,87 @@
+/* Local chapter links and §3.2 experiments. */
+.jump{flex-wrap:wrap}
+.toc a{padding-inline:clamp(3px,.55vw,10px);font-size:clamp(13px,1.16vw,15px)}
+.bridge32{border-top:1px solid var(--line);margin-top:48px;padding-top:32px}
+.bridge32>h3:first-child,#affine .sample-heading h3,#region .sample-heading h3{font-size:clamp(19px,2.1vw,24px)}
+.pipe32{display:flex;justify-content:center;align-items:center;text-align:center;gap:5%;padding:20px 0;background:#0b1324;border-radius:9px;font-weight:600}
+.pipe32 span{display:block;font-size:32px;line-height:1.05}
+.pipe32 strong{border-inline:2px dashed var(--mint);background:#78f0cd14;color:var(--mint);padding:20px 6%}
+#affine .notice,#region .notice{margin:14px auto}
+#affine .card,#region .card{margin-top:10px}
+#affine,#region{font-variant-numeric:tabular-nums}
+@media screen and (min-width:761px) and (min-height:620px){
+  #affine-clock,#region-clock{position:sticky;top:52px;z-index:3}
+}
+.chart32 .knobs,.chart32 .under-track{padding:10px 18px}
+.chart32 .curve-key{padding:0;gap:14px}
+.chart32 .curve-key span:before{display:none}
+.chart32 canvas{height:322px;cursor:ew-resize;touch-action:pan-y}
+#affine-plot{height:305px}
+.balance32{display:grid;grid-template-columns:repeat(3,1fr) 1.45fr;text-align:center;border-top:1px solid var(--line)}
+.balance32>div{padding:12px 5px;font-size:15px}
+.balance32>div+div{border-left:1px solid var(--line)}
+.balance32 output,.bar32 output,.readouts32 output{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.balance32 output{display:block;font-size:20px;margin-top:4px;font-weight:600}
+.readouts32{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.readouts32 .card{min-width:0;padding:15px 18px}
+.readouts32 .under-track{justify-content:flex-start;gap:20px}
+.readouts32 .card h3{font-size:16px;margin:0 0 9px}
+#history32{height:105px;border-radius:6px;margin-top:6px;touch-action:pan-y}
+.bar32{display:grid;grid-template-columns:36px 1fr 79px;align-items:center;gap:8px;margin-block:12px;font-size:15px}
+.bar32 span{position:relative;background:#0b1324;border-radius:4px;height:20px}
+.bar32 span::before,.bar32 i{position:absolute;inset:3px auto 3px 50%;background:currentColor;border-radius:2px}
+.bar32 span::before{content:"";width:1px;top:-2px;bottom:-2px;background:#9fadbf}
+.bar32 output{text-align:right;font-size:14px}
+.readouts32 .caption-text{color:var(--muted);font-size:13px}
+.lines32>div{display:grid;grid-template-columns:minmax(0,1fr) 25%;gap:15px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.lines32 .katex-display{margin:0;font-size:clamp(.92rem,1.34vw,1.12rem)}
+.lines32 .katex-display>.katex{text-align:left}
+.lines32>div p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.lines32>div:last-child .katex-display{color:var(--mint)}
+.triangle32{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:14px;text-align:center;font-size:14px;padding:24px 16px}
+.node32,.link32{grid-column:span 2;line-height:1.8}
+.node32{padding:11px 4px;border-radius:8px;border:1px solid var(--line);background:#0b1324}
+.node32 strong{display:block;font-size:18px;margin-bottom:4px}
+.node32:last-child{grid-column:2/6}
+.link32 .edge32{display:block;font-size:28px;line-height:1.35}
+.link32:nth-child(n+4){grid-column:span 3}
+.triangle32 .katex-display{font-size:.98rem;margin:4px 0}
+@media(max-width:1080px){
+  .toc a{padding-inline:3px;font-size:13px}
+  .lines32>div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media(max-width:760px){
+  .toc{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .toc a{padding:7px 0;font-size:clamp(11px,3.1vw,14px)}
+  .jump{gap:7px}
+  .jump a{font-size:13px;padding:9px 10px}
+  #region .knobs label:last-child,#affine .knobs label:last-child{grid-column:auto}
+  .chart32 .knobs,.chart32 .under-track,.readouts32 .card{padding:10px 12px}
+  .chart32 canvas,#affine-plot{height:285px}
+  .balance32{grid-template-columns:1fr 1fr}
+  .balance32>div{font-size:14px;padding-block:8px}
+  .balance32>div:nth-child(3){border-left:0}
+  .balance32>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .balance32 output{font-size:17px}
+  .readouts32{grid-template-columns:minmax(0,1fr);gap:0}
+  .bar32{margin-block:8px}
+  .triangle32{gap:9px;font-size:13px;padding:14px 8px}
+  .triangle32 .node32{grid-column:span 3;grid-row:1}
+  .triangle32 .node32:last-child{grid-row:auto;grid-column:1/-1}
+  .triangle32 .link32{grid-column:1/-1}
+  .link32:nth-child(4):before{content:'流 → 概率路径 · '}
+  .link32:nth-child(5):before{content:'速度场 → 概率路径 · '}
+  .link32:nth-child(n+4){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+  .link32:nth-child(n+4) .edge32{display:none}
+  .triangle32 .link32 .katex-display{width:100%;font-size:clamp(.8rem,3.7vw,1rem)}
+  #region .switch3 button,#affine .switch3 button{font-size:13px;padding:8px 9px}
+}
+@media(max-width:440px){
+  #region .notice .katex-display,#affine .notice .katex-display{font-size:clamp(.8rem,3.6vw,1rem)}
+  .pipe32{font-size:14px}
+  .chart32 .under-track{gap:5px 10px}
+  .jump a{font-size:12px;padding:8px 7px}
+  #affine-modes{display:grid;grid-template-columns:1fr 1fr}
+  #region-modes button{flex:1;padding-inline:2px}
+}
+@media print{.toc{display:none}.chart32,.readouts32,.triangle32{break-inside:avoid}}
