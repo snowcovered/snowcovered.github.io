@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="flow.css">
   <link rel="stylesheet" href="matching.css">
   <link rel="stylesheet" href="continuity.css">
+  <link rel="stylesheet" href="learning.css">
 </head>
 <body>
 <header>
@@ -33,9 +34,10 @@
         <summary><span>3</span><a href="#top" aria-current="page">Flow Matching</a></summary>
         <a href="#paths"><span>3.1</span> Conditional and Marginal Probability Path</a>
         <a href="#fields"><span>3.2</span> Conditional and Marginal Vector Fields</a>
+        <a href="#learning"><span>3.3</span> Learning the Marginal Vector Field</a>
       </details>
     </nav>
-    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=14" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 14–19 页</a>
+    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=14" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 14–23 页</a>
   </div>
 </aside>
 
@@ -44,12 +46,13 @@
     <div class="hero-copy">
       <div class="eyebrow"><a href="./#ode">微分方程探索实验室</a>　/　MIT 6.S184</div>
       <h1>3 Flow Matching <span>流匹配</span></h1>
-      <div class="subtitle">从概率路径到局部速度</div>
+      <div class="subtitle">从概率路径到速度回归</div>
       <p>同一团噪声可以沿不同的轨迹抵达同一个分布。若只知道每一刻人群的样子，怎样决定每个位置该往哪走？</p>
-      <div class="jump"><a class="primary" href="#figure5">观察概率路径</a><a href="#posterior">探查局部速度</a><a href="#affine">观察密度变化</a></div>
+      <div class="jump"><a class="primary" href="#figure5">观察概率路径</a><a href="#posterior">探查局部速度</a><a href="#affine">观察密度变化</a><a href="#learning">学习边缘场</a></div>
     </div>
     <canvas id="cover" role="img" aria-label="高斯噪声向双峰分布演化，金色轨迹标记一个粒子"></canvas>
   </div>
+  <div class="before33">
   <nav class="toc" aria-label="第三章节内快捷跳转">
     <a href="#paths">概率路径</a><a href="#figure5">棋盘实验</a><a href="#fields">条件向量场</a>
     <a href="#theorem9">定理 9</a><a href="#posterior">后验权重</a><a href="#pairing">轨迹对比</a>
@@ -562,9 +565,331 @@
       </div>
       <p class="takeaway">ODE 从微观层面描述单个粒子如何运动，连续性方程从宏观层面描述整个概率分布如何演化，两者通过概率质量守恒联系起来。</p>
     </div>
+    <div class="reading"><p class="takeaway">式（18）给出了边缘速度，但每次求值都要考虑所有可能的目标。<a class="inline-link" href="#learning">接下来，只用一个目标训练。</a></p></div>
+  </section>
+  </div>
+  <nav class="toc learn-nav" aria-label="3.3 节内快捷跳转">
+    <a href="#learning">学习目标</a><a href="#mean33">条件期望</a><a href="#theorem12">定理 12</a><a href="#sgd">随机梯度</a>
+    <a href="#example13">高斯路径</a><a href="#algorithm3">训练与采样</a><a href="#figure7">棋盘生成</a><a href="#summary14">本章总结</a>
+  </nav>
+  <section id="learning">
+    <div class="section-title"><small>3.3　/　LEARNING THE MARGINAL VECTOR FIELD</small>
+      <h2>学习边缘向量场</h2></div>
+    <div class="reading">
+      <h3>每次只看一个目标，能学会所有方向的平均吗？</h3>
+      <p><a class="inline-link" href="#theorem9">Theorem 9</a> 已经告诉我们该学什么。在 \(p_t(x)&gt;0\) 处，局部通量相加给出第一行，贝叶斯公式把权重写成了后验。</p>
+      <div class="key-formula">
+        \[\boxed{u_t^{\rm target}(x)=\int u_t^{\rm target}(x\mid z)
+        \frac{p_t(x\mid z)p_{\rm data}(z)}{p_t(x)}\,\mathrm dz}\]
+        \[\boxed{u_t^{\rm target}(x)=\mathbb E[u_t^{\rm target}(x\mid Z)\mid X_t=x]}\]
+      </div>
+      <p>若能学到这个场，就能从初始分布出发，用 ODE 沿着指定的概率路径生成样本。最直接的办法是在沿途比较预测速度与边缘速度。以下 \(t\sim\mathrm{Unif}[0,1]\)，与抽样的目标和噪声独立。</p>
+      <div class="numbered">\[\boxed{\mathcal L_{\rm FM}(\theta)=
+        \mathbb E_{\substack{t\sim\mathrm{Unif}\\x\sim p_t}}
+        \|u_t^\theta(x)-u_t^{\rm target}(x)\|^2}\tag{24}\]</div>
+      <p>按 <a class="inline-link" href="#paths">3.1 的混合公式</a>，先抽 \(Z\sim p_{\rm data}\)，再抽 \(X_t\sim p_t(\cdot\mid Z)\)，就得到同样的边缘样本。</p>
+      <div class="numbered">\[\mathcal L_{\rm FM}(\theta)=
+        \mathbb E_{t,Z,X_t}\|u_t^\theta(X_t)-u_t^{\rm target}(X_t)\|^2.\tag{25}\]</div>
+      <p>式（25）解决了怎样抽取输入。标签仍是一个通常算不动的积分。对抽到的这一个 \(Z\)，我们却能算出条件速度。把它用作标签，网络会学到什么？</p>
+    </div>
+    <article class="card theorem lab3" id="mean33">
+      <h3>平方损失的最优预测是条件期望</h3>
+      <p>先放下 ODE。给定输入 \(X\) 和平方可积的向量标签 \(Y\)，允许 \(f\) 遍历所有使 \(f(X)\) 平方可积的可测函数。</p>
+      <div class="key-formula">\[\boxed{f^*(x)=\mathbb E[Y\mid X=x]}\]
+      \[ f^*\in\arg\min_f\mathbb E\|f(X)-Y\|^2.\]</div>
+      <p>对同一个输入，模型只能报出一个预测值。若标签会变化，最好的折中就是它们的条件均值。这个解在输入分布下几乎处处唯一。</p>
+    </article>
+    <div class="reading">
+      <h3>为什么偏离均值一定要付出代价？</h3>
+      <p>记 \(m=m(X)=\mathbb E[Y\mid X]\)。在预测和标签之间插入均值。</p>
+      \[ f(X)-Y=
+        \underbrace{f(X)-m}_{\text{预测偏差}}+
+        \underbrace{m-Y}_{\text{随机残差}}.\]
+      <details class="notice"><summary>展开平方 · 交叉项为什么恰好为零？</summary>
+        \[\begin{aligned}
+          \mathbb E\|f(X)-Y\|^2
+          &=\mathbb E\|f(X)-m\|^2\\
+          &\quad+\mathbb E\|Y-m\|^2\\
+          &\quad+2\mathbb E[(f(X)-m)^\top(m-Y)].
+        \end{aligned}\]
+        <p>固定 \(X\) 后，\(f(X)-m\) 已知，而 \(\mathbb E[m-Y\mid X]=m-m=0\)。先对标签平均，再对输入平均。</p>
+        \[\begin{aligned}
+          &\mathbb E[(f(X)-m)^\top(m-Y)]\\
+          &=\mathbb E[(f(X)-m)^\top\mathbb E[m-Y\mid X]]=0 .
+        \end{aligned}\]
+      </details>
+      <p>给定 \(X\) 后，残差的条件均值为零，因此它与预测偏差正交。平方距离满足勾股定理。</p>
+      <div class="key-formula">\[\boxed{\begin{aligned}
+        \mathbb E\|f(X)-Y\|^2
+        &=\underbrace{\mathbb E\|f(X)-m\|^2}_{\text{可优化部分}}\\
+        &\quad+\underbrace{\mathbb E\|Y-m\|^2}_{\text{与 }f\text{ 无关的常数}}
+      \end{aligned}}\]</div>
+      <p>第一项非负，且仅当 \(f(X)=m(X)\) 几乎处处成立时取零。几何上，\(m\) 是 \(Y\) 在所有只依赖 \(X\) 的平方可积函数构成的闭子空间上的<strong>正交投影</strong>，和最小二乘的道理一样。</p>
+    </div>
+    <div class="lab3" id="mse">
+      <div class="sample-heading"><h3>实验六 · 四条抛物线，一个最优预测</h3><button id="reset-labels">恢复示例</button></div>
+      <p>固定一个输入，标签以 80% 的概率取 3，以 20% 的概率取 −2。用 CFM 表示对随机标签的平均损失，用 FM 表示对均值的损失。默认示例中，均值是 2，方差是 4。</p>
+      \[\begin{aligned}
+        L_{\rm CFM}(v)&=0.8(v-3)^2+0.2(v+2)^2\\
+        &=(v-2)^2+4=L_{\rm FM}(v)+4 .
+      \end{aligned}\]
+      <div class="card knobs knobs33">
+        <label class="left3">标签 A <output id="a33-val"></output><input aria-label="标签 A" type="range" id="a33" min="-4" max="4" step=".1" value="3"></label>
+        <label class="right3">标签 B <output id="b33-val"></output><input aria-label="标签 B" type="range" id="b33" min="-4" max="4" step=".1" value="-2"></label>
+        <label>概率 A / B <output id="p33-val"></output><input aria-label="标签 A 的概率" type="range" id="p33" min="0" max="100" step="1" value="80"></label>
+      </div>
+      <div class="card plot mse33">
+        <div class="curve-key"><span class="left3" id="formula-a"></span><span class="right3" id="formula-b"></span><span class="gold3">CFM · 加权平均</span><span class="mint3">FM · 均值标签</span></div>
+        <canvas id="loss33" role="img" aria-label="两条单标签损失、CFM 和 FM 的抛物线。拖动竖线或使用下方滑块改变预测"></canvas>
+        <div class="probe-line"><label>预测 v <output id="v33-val"></output><input type="range" aria-label="当前预测值" id="v33" min="-5" max="5" step=".001" value=".6"></label>
+          <label class="check33"><input id="tangents" type="checkbox" checked> 显示切线</label>
+          <button id="best33">移到均值</button></div>
+        <div class="metrics33">
+          <div>条件均值<output id="mu33"></output></div><div>条件方差<output id="var33"></output></div>
+          <div class="gold3">CFM 损失<output id="cfm33"></output></div><div class="mint3">FM 损失<output id="fm33"></output></div>
+          <div>共同梯度<output id="grad33"></output></div>
+        </div>
+      </div>
+      <div class="takeaway gap33"><span>\(L_{\rm CFM}(v)=L_{\rm FM}(v)+\) <output id="gap33"></output></span><span>共同最优解 \(\,v^*=\) <output id="bestval33"></output></span><span id="coincide33"></span></div>
+      <p>拖动白线看两条切线。任意 \(v\) 处的斜率都是 \(2(v-m)\)。把预测移到均值，FM 变为零，CFM 留下标签方差。把两个标签调成相同的值，两条总体曲线就会重合。</p>
+    </div>
+    <div class="reading">
+      <h3>把回归问题换回速度场</h3>
+      <p>让网络只看时间和位置。给定 \(t,X_t\) 后，产生这个位置的目标 \(Z\) 仍可能有很多个。每个目标都能给出一支速度箭头。</p>
+      <table class="compare map33"><thead><tr><th>一般回归</th><th>Flow Matching</th></tr></thead><tbody>
+        <tr><td>输入 \(X\)</td><td>\((t,X_t)\)</td></tr>
+        <tr><td>随机标签 \(Y\)</td><td>\(u_t^{\rm target}(X_t\mid Z)\)</td></tr>
+        <tr><td>预测 \(f(X)\)</td><td>\(u_t^\theta(X_t)\)</td></tr>
+        <tr><td>条件期望 \(\mathbb E[Y\mid X]\)</td><td class="mint3">\(u_t^{\rm target}(X_t)\)</td></tr>
+      </tbody></table>
+      <p><strong>Theorem 9</strong> 把最后一行认作所需的边缘速度。<strong>MSE 投影</strong> 恰好能从第二行学出最后一行。于是，把式（25）的标签换成抽到的条件速度。</p>
+      <div class="numbered">\[\boxed{\mathcal L_{\rm CFM}(\theta)=\mathbb E_{t,Z,X_t}
+        \|u_t^\theta(X_t)-u_t^{\rm target}(X_t\mid Z)\|^2}\tag{26}\]</div>
+    </div>
+    <article class="card theorem lab3" id="theorem12">
+      <h3>Theorem 12 · 两种总体损失只差一个常数</h3>
+      <p>设目标和预测平方可积，抽样路径及目标速度不依赖 \(\theta\)。存在与 \(\theta\) 无关的常数 \(C\)，使得</p>
+      \[\boxed{\mathcal L_{\rm FM}(\theta)=\mathcal L_{\rm CFM}(\theta)+C}.\]
+      <p>因此二者具有相同的最优参数集合。在损失可微处，</p>
+      \[\boxed{\nabla_\theta\mathcal L_{\rm FM}(\theta)=\nabla_\theta\mathcal L_{\rm CFM}(\theta)}.\]
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=20" target="_blank" rel="noopener">MIT · Theorem 12 · 第 20–21 页</a>
+    </article>
+    <div class="reading">
+      <h3>证明 · 先对经过同一点的标签求平均</h3>
+      <p>令 \(U=u_t^{\rm target}(X_t\mid Z)\)。由 Theorem 9，\(\mathbb E[U\mid t,X_t]=u_t^{\rm target}(X_t)\)。把这两个量代入上面的勾股分解，得到</p>
+      <div class="key-formula">\[\boxed{\begin{aligned}
+        \mathcal L_{\rm CFM}(\theta)&=\mathcal L_{\rm FM}(\theta)\\
+        &\quad+\underbrace{\mathbb E\|u_t^{\rm target}(X_t\mid Z)
+          -u_t^{\rm target}(X_t)\|^2}_{K\ \ge 0}.
+      \end{aligned}}\]</div>
+      <p>\(K=\mathbb E[\operatorname{tr}\operatorname{Cov}(U\mid t,X_t)]\) 是各速度分量不可约方差之和的期望。它与网络无关。讲义把 FM 写在左边，所以 <strong>\(C=-K\)</strong>。上面的默认示例中 \(K=4\)，\(C=-4\)。</p>
+      <details class="notice" id="proof12"><summary>讲义的直接证明 · 展开平方、交换积分、重新配方</summary>
+        <p>简写 \(a=u_t^\theta(x)\)，\(b=u_t^{\rm target}(x)\)，\(w_z=u_t^{\rm target}(x\mid z)\)。记 \(\mathbb E_{t,x}\) 使用边缘路径，\(\mathbb E_{t,z,x}\) 使用式（25）的联合采样。</p>
+        \[\mathcal L_{\rm FM}=\mathbb E_{t,x}\|a\|^2
+          -2\mathbb E_{t,x}[a^\top b]+\mathbb E_{t,x}\|b\|^2.\]
+        <p>关键是中间一项。用式（18）乘回 \(p_t(x)\) 得到通量，再将 \(x,z\) 的积分换序。平方可积保证乘积可积。</p>
+        \[\begin{aligned}
+          &\mathbb E_{t,x}[a^\top b]=\mathbb E_t\int a^\top b\,p_t(x)\,\mathrm dx\\
+          &=\mathbb E_t\int a^\top\!\left[\int w_z\,p_t(x\mid z)p_{\rm data}(z)\,\mathrm dz\right]\mathrm dx\\
+          &=\mathbb E_t\int p_{\rm data}(z)\!\int a^\top w_z\,p_t(x\mid z)\,\mathrm dx\,\mathrm dz\\
+          &=\mathbb E_{t,z,x}[a^\top w_z].
+        \end{aligned}\]
+        <p>第一项只依赖 \(t,x\)，改用联合采样不改变期望。加上再减去 \(\mathbb E_{t,z,x}\|w_z\|^2\) 配成平方。</p>
+        \[\begin{aligned}
+          \mathcal L_{\rm FM}
+          &=\mathbb E_{t,z,x}[\|a\|^2-2a^\top w_z+\|w_z\|^2]\\
+          &\quad+\mathbb E_{t,x}\|b\|^2-\mathbb E_{t,z,x}\|w_z\|^2\\
+          &=\mathcal L_{\rm CFM}+C .
+        \end{aligned}\]
+        <p>同样取 \(a=b\) 可知 \(\mathbb E_{t,z,x}[b^\top w_z]=\mathbb E_{t,x}\|b\|^2\)，故 \(C=-\mathbb E_{t,z,x}\|w_z-b\|^2\)。</p>
+      </details>
+      <p class="notice">损失相差常数对受限网络也成立。要精确恢复目标场，还需模型能够表示它并达到总体最优，且相等性是对输入分布几乎处处而言。有限样本和有限训练仍会留下误差。</p>
+    </div>
+    <div class="reading bridge32" id="sgd">
+      <h3>一次更新，为什么可能走反方向？</h3>
+      <p>固定 \(t,x\)，记 \(v_\theta=u_t^\theta(x)\)，\(v_Z=u_t^{\rm target}(x\mid Z)\)，\(\bar v=\mathbb E[v_Z\mid t,X_t=x]\)。设 \(J_\theta=D_\theta v_\theta\)，对单个平方损失求导。</p>
+      \[\begin{aligned}
+        \nabla_\theta\ell_{\rm CFM}&=2J_\theta^\top(v_\theta-v_Z),\\
+        \nabla_\theta\ell_{\rm FM}&=2J_\theta^\top(v_\theta-\bar v).
+      \end{aligned}\]
+      <p>给定模型参数与输入，雅可比矩阵不随抽到的 \(Z\) 改变。条件速度无偏，随机梯度也无偏。</p>
+      <div class="key-formula">\[\boxed{\mathbb E[\nabla_\theta\ell_{\rm CFM}\mid t,X_t=x]
+        =\nabla_\theta\ell_{\rm FM}}.\]</div>
+      <p>在默认双标签例中，若 \(v=1\)，总体梯度为 −2，应该增大预测。偶尔抽到 −2 时，样本梯度却是 +6，会让预测减小。平均方向相同，单步方差可以不同。</p>
+    </div>
+    <div class="lab3" id="sgd-lab">
+      <div class="sample-heading"><h3>实验七 · 从同一起点跑三条梯度轨迹</h3><button id="sgd-default">恢复示例</button></div>
+      <p>这里直接优化标量 \(v\)，所以 \(J=1\)。每步更新 \(v\leftarrow v-2\eta(v-\widehat m)\)，三条线分别取一个标签、批内均值和真实均值。<a href="#mse" class="inline-link">调整上方标签</a>会同步这里的分布。</p>
+      <div class="card knobs knobs33">
+        <label>初始预测 <output id="start33-val"></output><input id="start33" aria-label="初始预测值" type="range" min="-5" max="5" step=".1" value="1"></label>
+        <label>学习率 η <output id="lr33-val"></output><input id="lr33" aria-label="学习率" type="range" min=".01" max=".48" step=".01" value=".14"></label>
+        <label>批大小 B <output id="batch33-val"></output><input id="batch33" aria-label="批大小" type="range" min="1" max="64" step="1" value="16"></label>
+      </div>
+      <div class="row-tools"><label>种子 <input type="number" min="0" max="4294967295" value="1234" id="sgd-seed"></label>
+        <button id="sgd-fresh">换一批标签</button><span id="sgd-info"></span></div>
+      <div class="transport card" id="sgd-clock"></div>
+      <div class="card plot">
+        <div class="curve-key"><span class="right3">单样本 SGD</span><span class="left3">Mini-batch SGD</span><span class="mint3">真实均值 GD</span></div>
+        <canvas id="traces33" role="img" aria-label="单样本、小批量、精确均值的预测值随迭代次数的轨迹"></canvas>
+        <div class="under-track step33"><button id="sgd-back">上一步</button><span id="sgd-stage"></span><button id="sgd-next">下一步</button></div>
+        <table class="compare sgd-table"><thead><tr><th>方法</th><th>本步标签均值</th><th>更新前梯度</th><th>当前预测</th></tr></thead><tbody id="steps33"></tbody></table>
+      </div>
+      <p class="caption-text" id="sgd-comment"></p>
+      <p>三条线使用相同学习率。每批的第一项也用于单样本更新。在同一 \(v\) 处，独立抽取 \(B\) 个标签使梯度方差从 \(4K\) 降到 \(4K/B\)。学习率固定、标签有噪声时，SGD 可以一直在最优点附近波动。</p>
+    </div>
+    <div class="reading">
+      <h3>需要先算后验，才能抽到正确的标签吗？</h3>
+      <div class="key-formula">\[\boxed{p_t(x\mid z)p_{\rm data}(z)=p_t(z\mid x)p_t(x)}.\]</div>
+      <p>两边描述同一个联合分布。实际用左边的顺序，先抽数据 \(z\)，再生成 \(x\mid z\)。如果回头只看经过 \(x\) 的样本，目标占比自动服从右边的后验。无需单独计算或抽取后验，也无需在连续空间中收集位置完全重复的样本。</p>
+      <p>学到统一的速度场后，生成时就能丢开标签，让新噪声沿模型的 ODE 运动。</p>
+      <div class="numbered">\[\mathrm dX_t=u_t^\theta(X_t)\,\mathrm dt,\qquad X_0\sim p_{\rm init}.\tag{27}\]</div>
+    </div>
+    <div class="reading bridge32" id="example13">
+      <h3>Example 13 · 高斯路径上的速度回归</h3>
+      <p>还剩一个问题，怎样一次抽出输入和标签？沿用 <a class="inline-link" href="#example10">Example 10</a> 的条件流，独立抽取 \(Z=z\) 和 \(\epsilon\sim\mathcal N(0,I_d)\)。</p>
+      <div class="numbered">\[x_t=\alpha_tz+\beta_t\epsilon
+        \sim\mathcal N(\alpha_tz,\beta_t^2 I_d)\quad\text{给定 }z.\tag{28}\]</div>
+      <p>在 \(\beta_t\ne0\) 时，已知的条件速度场是</p>
+      <div class="numbered">\[u_t^{\rm target}(x\mid z)=
+        \left(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\right)z+
+        \frac{\dot\beta_t}{\beta_t}x.\tag{29}\]</div>
+      <details class="notice"><summary>把式（29）代入损失 · 式（30）</summary>
+        <p>期望按式（25）的顺序抽取 \(t,z,x\)，其中 \(x\mid z,t\sim\mathcal N(\alpha_t z,\beta_t^2 I_d)\)。</p>
+        <div class="numbered">\[\begin{aligned}
+         &\mathcal L_{\rm CFM}(\theta)\\
+         &=\mathbb E\left\|u_t^\theta(x)-\left[
+          \left(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\right)z+
+          \frac{\dot\beta_t}{\beta_t}x\right]\right\|^2 .
+        \end{aligned}\tag{30}\]</div>
+      </details>
+      <p>但我们刚刚亲手抽出了 \(\epsilon\)，可以直接代入 \(x_t\)。两项抵消后，标签正是这条条件轨迹的时间导数。</p>
+      \[\begin{aligned}
+        u_t^{\rm target}(x_t\mid z)
+        &=\left(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\right)z\\
+        &\quad+\frac{\dot\beta_t}{\beta_t}(\alpha_tz+\beta_t\epsilon)\\
+        &=\dot\alpha_tz+\dot\beta_t\epsilon.
+      \end{aligned}\]
+      <div class="numbered">\[\boxed{\mathcal L_{\rm CFM}(\theta)=
+        \mathbb E_{t,z,\epsilon}\left\|u_t^\theta(\alpha_tz+\beta_t\epsilon)
+        -(\dot\alpha_tz+\dot\beta_t\epsilon)\right\|^2}\tag{31}\]</div>
+      <p>选直线路径 \(\alpha_t=t,\ \beta_t=1-t\)，于是 \(\dot\alpha_t=1,\ \dot\beta_t=-1\)。一次训练只剩一个向量回归问题。</p>
+      <div class="key-formula">\[\boxed{\mathcal L_{\rm CFM}(\theta)=\mathbb E\left\|
+        u_t^\theta(tz+(1-t)\epsilon)-(z-\epsilon)\right\|^2}\]</div>
+      <table class="compare"><thead><tr><th>网络看见什么</th><th>网络输出什么</th><th>用什么监督</th></tr></thead><tbody>
+        <tr><td>\((x_t,t)\)</td><td>\(u_t^\theta(x_t)\)</td><td class="gold3">\(z-\epsilon\)</td></tr>
+      </tbody></table>
+      <p>其中 \(x_t=tz+(1-t)\epsilon\)。网络看不到 \(z\) 和 \(\epsilon\) 各自的值。训练时直接用差向量，避免了接近 \(t=1\) 时除以很小的 \(1-t\)。端点本身被连续均匀采样命中的概率为零。</p>
+    </div>
+    <div class="lab3" id="algorithm3">
+      <div class="sample-heading"><h3>Algorithm 3 · 训练速度场，再用它生成样本</h3></div>
+      <div class="duo code33">
+        <article class="card"><h3 class="mint3">训练 · 每个样本抽一个时刻</h3>
+          <p>输入数据集与神经网络。每个批次内，给每个样本独立抽取时间和噪声。</p>
+          <pre><code><b>for</b> z <b>in</b> dataloader:
+    t = sample_uniform()
+    eps = sample_gaussian()
+    x_t = t * z + (1 - t) * eps
+    <em>target = z - eps</em>
+    prediction = model(x_t, t)
+    loss = mse(prediction, target)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()</code></pre>
+        </article>
+        <article class="card"><h3 class="left3">推理 · 沿时间走完一条轨迹</h3>
+          <p>固定网络参数，取新噪声。按 <a class="inline-link" href="flow.html#sampling">Algorithm 1</a> 用 \(n\) 步 Euler 近似式（27）。</p>
+          <pre><code>x = sample_gaussian()
+h = 1 / n
+<b>for</b> i <b>in</b> range(n):
+    t = i * h
+    <em>x = x + h * model(x, t)</em>
+<b>return</b> x</code></pre>
+          \[X_0\sim\mathcal N(0,I_d),\quad \dot X_t=u_t^\theta(X_t).\]
+        </article>
+      </div>
+      <div class="traits33"><div><b>Simulation-Free</b>训练直接构造中间点，无需求解完整 ODE。</div><div><b>Supervised Regression</b>预测速度，对差向量做平方损失回归。</div><div><b>Scalable</b>按批次取平均，用常规优化器更新参数。</div></div>
+    </div>
+    <div class="lab3" id="figure7">
+      <div class="sample-heading"><h3>实验八 · Figure 7 从高斯噪声到棋盘</h3>
+        <div class="switch3" id="mode7"><button aria-pressed="true">密度图</button><button aria-pressed="false">散点图</button></div>
+      </div>
+      <p>上排按公式抽取真实路径样本。下排使用实际训练的二维 MLP，只输入当前位置和时间。两排共用 2,048 个高斯起点。先看终点，再把检查点切到初始化。</p>
+      <div class="card controls7">
+        <label>训练检查点<select id="checkpoint7" aria-label="训练检查点">
+          <option value="0">初始化 · 0 步</option><option value="1">200 步</option><option value="2">1,500 步</option><option value="3">6,000 步</option><option value="4" selected>20,000 步</option></select></label>
+        <label>ODE 求解器<select id="method7" aria-label="ODE 求解器"><option value="euler">Euler</option><option value="heun" selected>Heun</option></select></label>
+        <label>求解步数 n<select id="count7" aria-label="ODE 求解步数"><option>4</option><option>8</option><option>12</option><option selected>24</option><option>48</option><option>96</option></select></label>
+        <button id="default7">恢复示例</button>
+      </div>
+      <div class="transport card" id="net-clock"></div>
+      <div id="status7" role="status">正在加载神经网络权重…</div>
+      <div id="panels7">
+        <div class="frame-row card">
+          <div class="row-title"><h3>真实路径 <span>Ground truth</span></h3><span>\(X_t=tZ+(1-t)\epsilon\)</span></div>
+          <div class="image-track">
+            <div class="now-view"><canvas id="real7" role="img" aria-label="真实边缘路径当前分布"></canvas><span class="frame-time stamp7"></span></div>
+            <div id="real7-film" class="film"></div>
+          </div>
+        </div>
+        <div class="frame-row card">
+          <div class="row-title"><h3>学习路径 <span>Learned</span></h3><span>\(\mathrm dX_t=u_t^\theta(X_t)\,\mathrm dt\)</span></div>
+          <div class="image-track">
+            <div class="now-view"><canvas id="learn7" role="img" aria-label="神经网络求解 ODE 所得当前分布"></canvas><span class="frame-time stamp7"></span></div>
+            <div id="learn7-film" class="film"></div>
+          </div>
+        </div>
+        <div class="card metrics33 scores7">
+          <div>验证 CFM 损失<output id="risk7"></output></div><div>终点落入目标格<output id="hit7"></output></div>
+          <div>终点分箱总变差<output id="tv7"></output></div><div>终点积分偏差<output id="delta7"></output></div>
+        </div>
+      </div>
+      <p class="caption-text">点击截面跳转，时间只取求解器的实际节点。左图随时间更新，右侧五帧固定。下方指标始终比较训练或终点。先固定求解器换检查点，再固定权重，把 Euler 的 4 步增至 48 步。</p>
+      <details class="notice"><summary>模型怎样训练？怎样区分训练误差和数值误差？</summary>
+        <p>沿用 3.1 的 4 × 4 棋盘，8 个目标方格等概率，边长 1.6。按 Algorithm 3 在线独立抽取样本，种子 3162026。输入 \((x,y,t)\) 经固定的位置和时间编码得到 21 维特征，MLP 有两层各 40 个 Leaky ReLU 单元，输出二维速度。Adam 每批 256 个样本，保存初始化和 4 组指数移动平均权重。横轴所说的训练步数指参数更新次数。</p>
+        <p><strong>验证损失</strong>用固定的 16,384 组独立样本计算速度误差的平方范数均值，包含不可约方差。<strong>目标格占比</strong>只看有没有落入正确区域。<strong>分箱总变差</strong>把 8 个方格和所有其余位置分成 9 类，计算经验频率与 \((1/8,\ldots,1/8,0)\) 之差的绝对值之和的一半，仍看不到格子内部的误差。</p>
+        <p><strong>积分偏差</strong>固定同一模型及前 128 个起点，将终点与 Heun 192 步参考解比较，给出欧氏距离的均方根。这是数值误差的估计，参考解也有误差。训练越久或步数越多，有限样本的指标都未必逐次改善。</p>
+        <p>两排只比较分布，无需逐点配对。图窗固定为 \([-4,4]^2\)，密度图用 40 × 40 个计数格、相同的平方根色标，超过 12 个样本显示最亮色。统计使用所有点。<a class="inline-link" href="train-figure7.mjs" download>训练脚本</a> 与 <a class="inline-link" href="figure7-math.js" download>网络计算</a>、<a class="inline-link" href="matching-math.js" download>采样工具</a> 放在同一目录，可用 Node 24 运行 <code>node train-figure7.mjs</code> 重新生成权重。</p>
+      </details>
+      <a class="source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=23" target="_blank" rel="noopener">MIT · Figure 7 与 Summary 14 · 第 23 页</a>
+    </div>
+    <div class="reading bridge32" id="summary14">
+      <h3>Summary 14 · 用六步回顾 Flow Matching</h3>
+      <ol class="road33">
+        <li><a href="#paths">设计条件概率路径</a>　每个目标 \(z\) 都从同一个噪声分布出发。
+          \[p_0(\cdot\mid z)=p_{\rm init},\qquad p_1(\cdot\mid z)=\delta_z.\]</li>
+        <li><a href="#example10">构造条件速度场</a>　对可逆条件流求导，用连续性方程检查路径。
+          \[\partial_t p_t(x\mid z)=-\nabla_x\cdot[p_t(x\mid z)u_t(x\mid z)].\]</li>
+        <li><a href="#theorem9">Theorem 9 · 合并局部通量</a>　以下省略目标场的上标。由贝叶斯公式得到后验均值。
+          <div class="numbered">\[\boxed{\begin{aligned}
+            u_t(x)&=\int u_t(x\mid z)\frac{p_t(x\mid z)p_{\rm data}(z)}{p_t(x)}\,\mathrm dz\\
+            &=\mathbb E[u_t(x\mid Z)\mid X_t=x].
+          \end{aligned}}\tag{32}\]</div>
+          <div class="numbered">\[X_0\sim p_{\rm init},\quad \dot X_t=u_t(X_t)\quad\Longrightarrow\quad X_t\sim p_t.\tag{33}\]</div></li>
+        <li><a href="#theorem12">Theorem 12 · 换成可计算的标签</a>　条件速度围绕边缘速度的波动只增加一个常数。
+          \[\boxed{\mathcal L_{\rm CFM}=\mathcal L_{\rm FM}+K},\qquad K\ge0.\]
+          <div class="numbered">\[\mathcal L_{\rm CFM}(\theta)=\mathbb E_{t,Z,X_t}
+            \|u_t^\theta(X_t)-u_t(X_t\mid Z)\|^2.\tag{34}\]</div></li>
+        <li><a href="#algorithm3">训练神经网络</a>　对直线高斯路径，给网络一个中间点和时刻，回归整段位移。
+          \[\boxed{\min_\theta\mathbb E\|u_t^\theta(tz+(1-t)\epsilon)-(z-\epsilon)\|^2}.\]</li>
+        <li><a href="#figure7">用 ODE 生成新样本</a>　从新噪声出发，终点分布受学习和求解两种误差影响。
+          \[\boxed{\begin{aligned}
+            X_0&\sim p_{\rm init},\qquad \mathrm dX_t=u_t^\theta(X_t)\,\mathrm dt\\
+            &\Longrightarrow\quad \operatorname{Law}(X_1)\approx p_{\rm data}.
+          \end{aligned}}\]</li>
+      </ol>
+      <div class="duo summary-pair final33">
+        <article class="card"><h3>Theorem 9 · 要学什么？</h3>
+          \[\boxed{u_t(x)=\mathbb E[u_t(x\mid Z)\mid X_t=x]}\]
+          <p>给定位置和时刻，取条件速度的后验平均。</p></article>
+        <article class="card"><h3>MSE · 怎样学到它？</h3>
+          \[\boxed{f^*(X)=\mathbb E[Y\mid X]}\]
+          <p>让 \(f^*\) 最小化 \(\mathbb E\|f(X)-Y\|^2\)，即可在几乎处处意义下学到条件期望。</p></article>
+      </div>
+      <p class="takeaway">Flow Matching 的关键在于，生成所需的边缘速度恰好是条件期望，而平方损失回归恰好能从一个个容易计算的条件速度中学到这个期望。</p>
+    </div>
     <div class="card notes">
       <h3>学习手记 · 留下一个问题</h3>
-      <label for="note">边缘速度场仍需要计算困难的积分。能否直接利用容易获得的条件速度场训练神经网络，使它最终学会边缘速度场？</label>
+      <label for="note">为什么只看一个条件速度标签就能学到边缘速度？即使网络已经最优，CFM 损失还会大于零吗？</label>
       <textarea id="note" placeholder="写下你的猜想"></textarea>
       <label><input type="checkbox" id="explored"> 将此概念标记为已探索</label>
       <div id="storage" class="status"></div>

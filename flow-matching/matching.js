@@ -1,3 +1,6 @@
+import {risks,descent} from './learning-math.js';
+import {checkpoints} from './figure7-weights.js';
+import {evaluateNet} from './figure7-run.js';
 import {regions,profile,ranks32,balance,observe,figureSamples,positions,localState,steps,binCount,binWidth,binOf,masses,targetMasses,binError,pairedSamples} from './matching-math.js';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -46,7 +49,7 @@ function seedInput(prefix,replace){
 }
 
 // The playback cursor is an integer grid index. No random draw is made by this clock.
-function timeline(id,name,draw){
+function timeline(id,name,draw,label=(k,n)=>'t = '+fmt(k/steps,3)){
   const bar=$(id+'-clock');
   bar.innerHTML='<label class="timeline"><output class="time"></output><input type="range" min="0" max="1" step="1" aria-label="'+name+'"></label>'+
     '<div class="actions"><button class="primary">播放</button><button>倒放</button><button>重置</button>'+
@@ -60,7 +63,7 @@ function timeline(id,name,draw){
   function show(i){
     k=clamp(Math.round(i),0,max);
     slider.value=k;
-    time.value='t = '+fmt(k/steps,3);
+    time.value=label(k,max);slider.setAttribute('aria-valuetext',time.value);
     draw(k);
   }
   function seek(i){stop();show(i)}
@@ -174,7 +177,7 @@ function tile(canvas,t,z){
 function movie(k){
   const t=k/steps;
   tile($('cond'),t,star);tile($('marg'),t,null);
-  all('.frame-time').forEach(el=>el.textContent='t = '+fmt(t,3));
+  all('#figure5 .frame-time').forEach(el=>el.textContent='t = '+fmt(t,3));
   films.forEach(o=>o.btn.setAttribute('aria-pressed',String(t===o.t)));
   const pair=p=>'('+p.map(a=>fmt(a,3)).join(', ')+')';
   write('star-pos','★  z = '+pair(star));
@@ -641,9 +644,193 @@ for(const id of sliders32)$(id).oninput=refreshAffine;
 dragOn($('affine-plot'),(px,py,w)=>{$('fixed').value=coord32(px,w,7);refreshAffine()});
 select32('affine-modes',3);affineClock.set(steps,.6);
 
+
+// §3.3 · Both regression experiments use the same two-point conditional law.
+const values33=()=>[readNum('a33'),readNum('b33'),readNum('p33')/100];
+const square33=z=>'(v '+(z<0?'+':'−')+' '+fmt(Math.abs(z),1)+')²';
+function axes33(id,min,max,low,high,xt,yt,title,xlabel){
+  const f=frame($(id));if(!f)return;
+  const {c,w,h}=f,l=37,r=w-19,top=27,b=h-34;
+  const X=x=>l+(r-l)*(x-min)/(max-min),Y=y=>b-(b-top)*(y-low)/(high-low);
+  for(const x of xt){
+    line(c,[[X(x),top],[X(x),b]],'#24344f');
+    textAt(c,String(x),X(x),b+16,pale,'center',12);
+  }
+  for(const y of yt){
+    line(c,[[l,Y(y)],[r,Y(y)]],y===0?'#667c99':'#2a3c59');
+    textAt(c,String(y),l-7,Y(y),pale,'right',12);
+  }
+  textAt(c,title,l,13,pale);textAt(c,xlabel,r,13,pale,'right');
+  return {c,X,Y,l,r,top,b,w};
+}
+function drawMSE(){
+  const [a,b,p]=values33(),v=readNum('v33'),s=risks(a,b,p,v);
+  const {m,K,fm,cfm,g}=s;
+  write('a33-val',fmt(a,1));write('b33-val',fmt(b,1));write('p33-val',percent0(p)+' / '+percent0(1-p));
+  write('v33-val',fmt(v));write('formula-a','A · '+square33(a));write('formula-b','B · '+square33(b));
+  for(const [id,value] of Object.entries({mu33:m,var33:K,cfm33:cfm,fm33:fm,grad33:g}))write(id,fmt(value,4));
+  write('gap33',fmt(K,4));write('bestval33',fmt(m));
+  write('coincide33',K<1e-10?'两条总体曲线重合':'');
+  const interval=Math.ceil(((5+Math.abs(m))**2+K)/5),hi=interval*5;
+  const plot=axes33('loss33',-5,5,-hi*.06,hi*1.04,[-5,-4,-3,-2,-1,0,1,2,3,4,5],Array.from({length:6},(_,i)=>i*interval),'平方损失','预测 v');
+  if(!plot)return;
+  const {c,X,Y,l,r,top,b:bottom,w}=plot;
+  c.save();c.beginPath();c.rect(l,top,r-l,bottom-top);c.clip();
+  const curve=(u,k,col,width,dash=[])=>line(c,Array.from({length:361},(_,j)=>{
+    const x=-5+10*j/360;return [X(x),Y((x-u)**2+k)];
+  }),col,width,dash);
+  curve(a,0,blue+'b7',1.65,[6,4]);curve(b,0,orange+'bf',1.65,[6,4]);
+  line(c,[[X(m),top],[X(m),Y(0)]],mint+'ac',1.4,[3,5]);
+  curve(m,K,gold,3.2);curve(m,0,mint,2.6,K===0?[7,7]:[]);
+  line(c,[[X(v),top],[X(v),bottom]],white+'b0',1.4);
+  if($('tangents').checked){
+    for(const [loss,col] of [[cfm,gold],[fm,mint]]){
+      line(c,[[X(v-2.5),Y(loss-2.5*g)],[X(v+2.5),Y(loss+2.5*g)]],col,1.8,[9,3]);
+    }
+  }
+  c.restore();
+  const midX=clamp(X(m),l+22,r-22);
+  textAt(c,'m = '+fmt(m,2),midX,top+9,mint,'center',12);
+  for(const [y,col] of [[0,mint],[K,gold]])dot(c,[X(m),Y(y)],4,ink,col);
+  for(const [y,col] of [[fm,mint],[cfm,gold]])dot(c,[X(v),Y(y)],5,col,ink);
+  if(Y(fm)-Y(cfm)>16){
+    const d=X(v)>r-70?-1:1,q=X(v)+d*12;
+    line(c,[[q-4*d,Y(cfm)],[q,Y(cfm)],[q,Y(fm)],[q-4*d,Y(fm)]],white,1.3);
+    textAt(c,'K',q+6*d,Y(fm+K/2),white,d===1?'left':'right',13);
+  }
+}
+const percent0=p=>Math.round(100*p)+'%';
+dragOn($('loss33'),(x,y,w)=>{$('v33').value=(x-37)/(w-56)*10-5;drawMSE()});
+$('best33').onclick=()=>{$('v33').value=risks(...values33(),0).m;drawMSE()};
+$('v33').oninput=$('tangents').onchange=drawMSE;
+let sim33;
+const sgdLabels=['单样本','小批量','均值 GD'],sgdColors=[orange,blue,mint];
+function drawSGD(k){
+  const {path,m,K}=sim33,s=path[k],B=readNum('batch33');
+  const [a,b,p]=values33();
+  write('sgd-info','A = '+fmt(a,1)+' ('+percent0(p)+')　B = '+fmt(b,1)+' ('+percent0(1-p)+')　均值 '+fmt(m));
+  write('sgd-stage','第 '+k+' / 80 步');
+  $('sgd-next').disabled=k===80;$('sgd-back').disabled=!k;
+  $('steps33').innerHTML=sgdLabels.map((name,i)=>'<tr><td style="color:'+sgdColors[i]+'">'+name+
+    '</td><td>'+(k?fmt(s.labels[i]):'—')+'</td><td>'+(k?sign(s.g[i]):'—')+'</td><td>'+fmt(s.v[i])+'</td></tr>').join('');
+  const info=k===0?'三种方法从同一点出发。按「下一步」抽取第一批标签。':
+    '在单样本更新前的位置，期望梯度为 '+sign(s.expected)+'，抽样梯度为 '+sign(s.g[0])+
+      (Math.abs(s.expected)<1e-10?'，期望更新已近零。':s.expected*s.g[0]<0?'，这一步走向了相反方向。':'。');
+  write('sgd-comment',info+' 单样本与批均值的理论梯度方差分别为 '+fmt(4*K)+' 和 '+fmt(4*K/B)+'。');
+  const plot=axes33('traces33',0,80,-5.25,5.25,[0,10,20,30,40,50,60,70,80],[-4,-2,0,2,4],'预测 v','迭代步数');
+  if(!plot)return;
+  const {c,X,Y,l,r,top,b:bottom}=plot;
+  line(c,[[l,Y(m)],[r,Y(m)]],mint+'aa',1.5,[5,5]);
+  line(c,[[X(k),top],[X(k),bottom]],white+'72',1);
+  for(let i=0;i<3;i++){
+    const xy=path.slice(0,k+1).map((entry,j)=>[X(j),Y(entry.v[i])]);
+    line(c,xy,sgdColors[i],i===0?1.65:2.5,i===1&&B===1?[3,4]:[]);
+    dot(c,xy.at(-1),6-i*1.25,sgdColors[i],ink,1);
+  }
+}
+const sgdClock=timeline('sgd','梯度下降步数',drawSGD,(k,n)=>'k = '+k);
+function buildSGD(k=0){
+  const args=['start33','lr33','batch33'].map(readNum);
+  args.forEach((v,i)=>write(['start33-val','lr33-val','batch33-val'][i],fmt(v,[1,2,0][i])));
+  sim33=descent(...values33(),...args,integer('sgd-seed'));
+  sgdClock.set(80,k/80);
+}
+function resetLaw(){
+  $('a33').value=3;$('b33').value=-2;$('p33').value=80;$('v33').value=.6;$('tangents').checked=true;
+  drawMSE();
+}
+$('reset-labels').onclick=()=>{resetLaw();buildSGD()};
+$('sgd-default').onclick=()=>{
+  resetLaw();$('start33').value=1;$('lr33').value=.14;$('batch33').value=16;$('sgd-seed').value=1234;buildSGD();
+};
+for(const id of ['a33','b33','p33'])$(id).oninput=()=>{drawMSE();buildSGD(sgdClock.index)};
+for(const id of ['start33','lr33','batch33'])$(id).oninput=()=>buildSGD(sgdClock.index);
+seedInput('sgd',()=>buildSGD(sgdClock.index));
+$('sgd-back').onclick=()=>sgdClock.seek(sgdClock.index-1);
+$('sgd-next').onclick=()=>sgdClock.seek(sgdClock.index+1);
+buildSGD(36);
+
+// Figure 7. Only the top row sees the paired targets. Send just noise to the solver.
+const data7=figureSamples(7357,2048),initial7=positions(data7,0),frames7=[];
+let job7=0,worker7,result7,heat7=true;
+const time7=(k,n)=>'t = '+fmt(k/n,3);
+const clock7=timeline('net','生成路径时间',draw7,time7);
+function density7(canvas,points){
+  const f=frame(canvas);if(!f)return;
+  const {c,w,h}=f;
+  c.fillStyle=heat7?palette[0]:ink;c.fillRect(0,0,w,h);
+  const size=40,counts=new Uint16Array(size*size),radius=Math.max(1,w*.007);
+  c.fillStyle='#78f0cda6';
+  for(let j=0;j<points.length;j+=2){
+    const x=.5+points[j]/8,y=.5-points[j+1]/8;
+    if(x<0||x>=1||y<0||y>=1)continue;
+    if(heat7)counts[Math.floor(y*size)*size+Math.floor(x*size)]++;
+    else c.fillRect(x*w-radius/2,y*h-radius/2,radius,radius);
+  }
+  if(heat7)counts.forEach((v,i)=>{
+    if(!v)return;
+    c.fillStyle=palette[Math.round(256*Math.sqrt(Math.min(1,v/12)))];
+    c.fillRect(i%size*w/size,Math.floor(i/size)*h/size,w/size+.4,h/size+.4);
+  });
+}
+function draw7(k){
+  if(!result7)return;
+  const n=result7.frames.length-1;
+  density7($('real7'),positions(data7,k/n));density7($('learn7'),result7.frames[k]);
+  all('.stamp7').forEach(span=>span.textContent=time7(k,n));
+  for(const f of frames7)f.btn.setAttribute('aria-pressed',String(k===n*f.t));
+}
+function stills7(){
+  if(!result7)return;
+  const n=result7.frames.length-1;
+  for(const f of frames7)density7(f.canvas,f.real?positions(data7,f.t):result7.frames[n*f.t]);
+}
+for(const id of ['real7','learn7'])for(const t of times){
+  const btn=document.createElement('button'),canvas=document.createElement('canvas'),real=id==='real7';
+  btn.setAttribute('aria-label',(real?'真实路径':'学习路径')+'截面 t = '+t);
+  btn.append(canvas,'t='+fmt(t,2));$(id+'-film').append(btn);
+  btn.onclick=()=>clock7.seek(t*readNum('count7'));frames7.push({btn,canvas,t,real});
+}
+function mode7(on){
+  heat7=on;select32('mode7',on?0:1);stills7();clock7.refresh();
+}
+all('#mode7 button').forEach((b,i)=>b.onclick=()=>mode7(i===0));
+function run7(t=clock7.fraction){
+  const job=++job7,cp=checkpoints[readNum('checkpoint7')],n=readNum('count7'),method=$('method7').value;
+  const request={params:cp.params,step:cp.step,initial:initial7,n,method};
+  clock7.stop();worker7?.terminate();
+  $('panels7').setAttribute('aria-busy','true');$('panels7').inert=true;$('net-clock').inert=true;
+  write('status7','正在用选定的权重求解 ODE…');
+  function ready(res){
+    if(job!==job7)return;
+    result7=res;worker7?.terminate();worker7=null;
+    $('panels7').setAttribute('aria-busy','false');$('panels7').inert=false;$('net-clock').inert=false;
+    write('status7',(cp.step?cp.step.toLocaleString('en-US')+' 次训练更新':'初始化权重')+' · '+
+      (method==='heun'?'Heun':'Euler')+' '+n+' 步 · 每条轨迹计算 '+n*(method==='heun'?2:1)+' 次速度');
+    write('risk7',fmt(cp.loss,4));write('hit7',fmt(res.fraction*100,2)+'%');
+    write('tv7',fmt(res.tv,4));write('delta7',fmt(res.delta,5));
+    clock7.set(n,t);stills7();
+  }
+  function fallback(){
+    if(job===job7)setTimeout(()=>{if(job===job7)ready(evaluateNet(request))},0);
+  }
+  if(location.protocol==='file:'||document.getElementById('offline-note')||!window.Worker){fallback();return}
+  try{
+    worker7=new Worker('./figure7-worker.js',{type:'module'});
+    worker7.onmessage=e=>ready(e.data);
+    worker7.onerror=e=>{e.preventDefault();fallback()};
+    worker7.postMessage(request);
+  }catch{fallback()}
+}
+for(const id of ['checkpoint7','count7','method7'])$(id).onchange=()=>run7();
+$('default7').onclick=()=>{
+  $('checkpoint7').value=4;$('count7').value=24;$('method7').value='heun';mode7(true);run7(.75);
+};
+run7(.75);
+
 function redraw(){
   cover();stills();pathClock.refresh();localClock.refresh();pairClock.refresh();
-  regionClock.refresh();affineClock.refresh();markSection();
+  regionClock.refresh();affineClock.refresh();drawMSE();sgdClock.refresh();stills7();clock7.refresh();markSection();
 }
 const observer=new ResizeObserver(redraw);
 all('canvas').forEach(canvas=>observer.observe(canvas));

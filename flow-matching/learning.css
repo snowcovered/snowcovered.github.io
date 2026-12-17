@@ -1,0 +1,94 @@
+/* §3.3 shares the chapter's sticky navigation, cards and KaTeX styles. */
+.before33{padding-bottom:34px}
+.learn-nav{z-index:6}
+#learning .caption-text,#learning .notice{line-height:1.8}
+#learning .section-title{margin-top:0}
+#learning .bridge32>h3:first-child,#learning .sample-heading h3{font-size:clamp(19px,2.1vw,24px)}
+#mean33 h3,#theorem12 h3{color:var(--mint)}
+#learning :is(.knobs33,.transport,.row-tools,.curve-key,.step33){margin:12px 0}
+#learning .curve-key{padding:0 12px}
+#learning .knobs33 label{min-width:0}
+#learning .knobs33 output{font-weight:600;font-family:Consolas,monospace}
+#loss33,#traces33{height:clamp(295px,30vw,380px);touch-action:pan-y}
+#loss33{cursor:ew-resize}
+#traces33{height:270px}
+#learning .probe-line{padding:10px 16px}
+#learning .probe-line .check33{display:flex;align-items:center;gap:7px;min-width:max-content;flex:0 1 auto}
+#tangents{width:16px;margin:0;accent-color:var(--mint)}
+.metrics33{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.metrics33>div{padding:13px 5px;min-width:0}
+.metrics33>div+div{border-left:1px solid var(--line)}
+.metrics33 output{display:block;font:600 18px/1.5 Consolas,monospace;color:var(--ink);margin-top:4px}
+.metrics33 :is(.mint3,.gold3) output{color:inherit}
+#gap33{font-size:16px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.step33{padding:0 16px;gap:5px}
+.step33 button,.controls7 button{margin:0}
+.sgd-table{margin:0;font-variant-numeric:tabular-nums}
+.sgd-table td,.sgd-table th{text-align:center}
+#learning .sample-heading{flex-wrap:wrap;gap:12px}
+.code33>.card{display:flex;flex-direction:column;gap:12px;padding:18px}
+.code33 h3,.code33 p,.code33 pre{margin:0}
+.code33 p{font-size:15px;line-height:1.75}
+.code33 pre{overflow:auto;flex:1;padding:16px;background:#0b1324;border-radius:8px;color:#d7e4fa;font:15px/1.82 Consolas,monospace;tab-size:4}
+.code33 b,.traits33 b{color:var(--mint)}
+.code33 em{color:var(--gold);font-style:normal}
+.traits33{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;color:var(--muted);margin:20px 0;font-size:15px;line-height:1.7}
+.traits33 b{display:block;font-size:16px;margin-bottom:4px}
+.controls7{display:flex;gap:15px;align-items:end;flex-wrap:wrap}
+.controls7 label{flex:1;color:var(--muted);font-size:14px}
+.controls7 select{display:block;margin-top:6px;min-width:112px;width:100%}
+#status7{color:var(--mint);font-size:14px;font-variant-numeric:tabular-nums}
+#panels7[aria-busy=true]{opacity:.25}
+.scores7{margin-top:12px;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.scores7 output{color:var(--mint)}
+#figure7 .row-title>span{font-size:15px}
+#figure7 .now-view canvas{touch-action:pan-y;cursor:default}
+.road33{margin:22px 0 26px;list-style:none;padding:0;counter-reset:stage}
+.road33 li{position:relative;counter-increment:stage;border-left:1px solid #35576a;margin-left:16px;padding:1px 0 12px 32px;color:var(--copy);line-height:1.8}
+.road33 li:last-child{border-color:transparent}
+.road33 li:before{content:counter(stage);display:grid;place-items:center;position:absolute;left:-17px;top:-1px;width:32px;height:32px;border-radius:50%;font-weight:bold;color:var(--mint);background:#142d36;border:1px solid #397464}
+.road33 li>a{font-weight:700;color:var(--mint);text-decoration:underline;text-decoration-color:#487774;text-underline-offset:4px}
+.final33 .card{padding:15px}
+.final33 .katex-display{font-size:1rem}
+@media(min-width:1000px){
+  #figure7 .image-track{grid-template-columns:minmax(0,1.62fr) minmax(0,5fr)}
+  #figure7 .frame-row{padding-block:10px}
+  #figure7 .image-track{margin:8px 0 0}
+  #figure7 .film button{font-size:14px}
+}
+@media(max-width:880px){
+  .code33 pre{padding:11px;font-size:14px}
+  .code33>.card{padding:12px}
+  .traits33{gap:12px}
+}
+@media(max-width:760px){
+  .learn-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #learning .knobs33 label{font-size:14px}
+  .metrics33{grid-template-columns:1fr 1fr}
+  .metrics33>div{padding:9px 4px}
+  .metrics33>div:nth-child(odd){border-left:none}
+  .metrics33>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .metrics33 output{font-size:16px}
+  .mse33 .metrics33>div:last-child{grid-column:1/-1}
+  #learning .probe-line label:first-child{flex-basis:100%}
+  #learning .probe-line{justify-content:space-between}
+  .sgd-table td,.sgd-table th{padding-inline:2px}
+  #learning .compare th{overflow-wrap:anywhere}
+  .traits33,.code33,.final33{grid-template-columns:minmax(0,1fr)}
+  .traits33 b{display:inline;margin-right:8px}
+  .road33 li{margin-left:12px;padding-left:21px}
+  .road33 li:before{height:25px;width:25px;left:-13px;top:2px}
+  .controls7{padding:12px;gap:10px;display:grid;grid-template-columns:1fr 1fr}
+  .controls7 select{min-width:0;padding-left:7px}
+  #figure7 .row-title>span,#sgd-info{font-size:13px}
+  #figure7 .image-track{gap:8px}
+  #figure7 .now-view{width:min(100%,235px);justify-self:center}
+  #figure7 .film button{font-size:12px}
+  #learning .key-formula{padding-inline:5px}
+  #learning .katex-display{font-size:clamp(.87rem,3.78vw,1rem)}
+}
+@media print{#panels7,.code33{break-inside:avoid}}
+#learning .gap33{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:baseline}
+#learning .gap33>span:empty{display:none}
+#learning .gap33 .katex{font-size:1.04em}
+#learning .gap33 output{font-variant-numeric:tabular-nums}
