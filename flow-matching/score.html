@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MIT 6.S184 互动笔记 4.1–4.2。探查得分函数、后验均值与速度的关系，对照 ODE、加噪与得分修正的 SDE。">
+  <title>4 Score Functions and Score Matching（得分函数与得分匹配） · Differential Equations Playground</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="score.css">
+</head>
+<body>
+<header>
+  <a href="./#ode" class="brand"><b>∿</b> Differential Equations Playground</a>
+  <a href="./#journal" class="journal">学习手记 ↗</a>
+</header>
+<div class="book-frame">
+<aside class="bookmarks" aria-label="讲义目录">
+  <button class="book-toggle" aria-controls="book-tree" aria-expanded="false">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 2.5h12v15L10 14l-6 3.5z"/></svg>讲义目录
+  </button>
+  <div id="book-tree">
+    <div class="book-title">讲义目录</div>
+    <nav aria-label="MIT 讲义书签">
+      <details open>
+        <summary><span>2</span> Flow and Diffusion Models</summary>
+        <a href="flow.html"><span>2.1</span> Flow Models</a>
+        <a href="diffusion.html"><span>2.2</span> Diffusion Models</a>
+      </details>
+      <details open class="fm-mark">
+        <summary><span>3</span><a href="matching.html">Flow Matching</a></summary>
+        <a href="matching.html#paths"><span>3.1</span> Conditional and Marginal Probability Path</a>
+        <a href="matching.html#fields"><span>3.2</span> Conditional and Marginal Vector Fields</a>
+        <a href="matching.html#learning"><span>3.3</span> Learning the Marginal Vector Field</a>
+      </details>
+      <details open class="fm-mark score-mark">
+        <summary><span>4</span><a href="#top" aria-current="page">Score Functions and Score Matching</a></summary>
+        <a href="#scores"><span>4.1</span> Conditional and Marginal Score Functions</a>
+        <a href="#sampling"><span>4.2</span> Sampling with SDEs</a>
+      </details>
+    </nav>
+    <a class="book-source" href="https://diffusion.csail.mit.edu/2026/docs/lecture_notes.pdf#page=25" target="_blank" rel="noopener">MIT 6.S184 · 讲义第 25–30 页</a>
+  </div>
+</aside>
+<main id="top">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><a href="./#ode">微分方程探索实验室</a>　/　MIT 6.S184</div>
+      <h1>4 Score Functions<br>and Score Matching <span>得分函数与得分匹配</span></h1>
+      <div class="subtitle">同一条概率路径，多少种走法？</div>
+      <p>一群粒子从一团噪声走向两个簇。只看每个时刻的分布，你能分辨它们走的是光滑曲线，还是随机轨迹吗？</p>
+      <div class="jump"><a class="primary" href="#experiment">比较三种动力学</a><a href="#probe">探查得分</a><a href="#ou">观察平稳性</a></div>
+    </div>
+    <div><canvas id="cover" width="900" height="580" role="img" aria-label="横轴是时间，纵轴是粒子的第一坐标。薄荷色为 ODE，蓝色为修正 SDE，金线跟踪一个粒子。"></canvas><div class="caption-text hero-key">横轴为时间，纵轴为第一坐标。白线与金线从同一点出发，分别沿 ODE 和修正 SDE 演化。</div></div>
+  </div>
+  <nav class="toc" aria-label="章内快捷跳转">
+    <a href="#scores">得分函数</a><a href="#equivalence">三种参数化</a><a href="#sampling">随机扩散</a><a href="#balance">通量抵消</a><a href="#experiment">三组对照</a><a href="#ou">朗之万动力学</a>
+  </nav>
+  <section id="scores">
+    <div class="section-title"><small>4.1　/　CONDITIONAL AND MARGINAL SCORE FUNCTIONS</small>
+      <h2>条件得分与边缘得分</h2></div>
+    <div class="reading">
+      <p><a class="inline-link" href="matching.html#fields">上一章的速度场</a>告诉粒子此刻该往哪走。现在把时间按停，换一个问题。如果从当前位置挪一小步，朝哪个方向走，周围的概率密度增长得最快？</p>
+      <h3>为什么先取对数？</h3>
+      <p>从 0.01 增至 0.02 和从 1 增至 1.01，绝对增量相同。前者翻了一倍，后者只涨了 1%。在 \(p_t(x)>0\) 处，得分函数刻画的正是这种相对变化。</p>
+      \[\boxed{s_t(x)=\nabla_x\log p_t(x)=\frac{\nabla_xp_t(x)}{p_t(x)}}\]
+      <p>沿单位方向 \(e\) 走一小步 \(h\)，密度的相对增量约为 \(h\,s_t(x)^\top e\)。即使只知道未归一化的密度 \(p_t(x)=q_t(x)/C_t\)，对数里的 \(-\log C_t\) 对位置求导也会消失。到了 4.2，这个分母还会帮我们把概率通量换成速度。</p>
+    </div>
+    <div class="card lab3" id="probe">
+      <div class="heading"><h3>同一张密度图，两种梯度</h3>
+        <div class="switch3"><button id="absolute" aria-pressed="false">∇p　绝对变化</button><button id="relative" aria-pressed="true">∇log p　相对变化</button></div>
+      </div>
+      <div class="inspect">
+        <canvas id="field" width="960" height="600" tabindex="0" aria-label="二维双峰高斯混合的密度和梯度。点击或用方向键移动探针。"></canvas>
+        <div class="controls">
+          <label>路径时刻 t <output id="atValue"></output><input id="at" type="range" min=".05" max="1" step=".01" value=".8"></label>
+          <div class="switch3"><button id="tail">低密度处</button><button id="ridge">峰的侧面</button><button id="axis">对称轴</button></div>
+          <div class="probe">
+            <div>位置 x <output id="xy"></output></div><div>密度 p <output id="prob"></output></div>
+            <div>‖∇p‖ <output id="normP"></output></div><div>‖∇log p‖ <output id="normS"></output></div>
+          </div>
+          <p id="scale"></p>
+        </div>
+      </div>
+      <p class="caption-text">点击或拖动金色探针。背景越亮，密度越高。这里和 4.2 共用一条从标准高斯到双峰的路径，\(\alpha_t=t,\ \beta_t=1-t\)。两种场各有一把线性标尺，箭头没有逐支归一化。比较同一幅图的峰侧和尾部，再看数值。</p>
+    </div>
+    <div class="reading">
+      <h3>式（38） · 谁更可能产生眼前这个点？</h3>
+      <p>一个位置可以来自不同的干净样本 \(Z\)。知道 \(X_t=x\) 以后，应当按各个来源的后验概率加权。假设可以交换求导与积分，展开混合密度就能看见这些权重。</p>
+      \[\begin{aligned}
+      s_t(x)&=\frac{\int \nabla_x p_t(x\mid z)\,p_{\rm data}(\mathrm dz)}{p_t(x)}\\
+      &=\int s_t(x\mid z)\,\underbrace{\frac{p_t(x\mid z)}{p_t(x)}p_{\rm data}(\mathrm dz)}_{\text{给定 }x\text{ 后的分布}} .
+      \end{aligned}\]
+      <p>与 <a class="inline-link" href="matching.html#theorem9">Theorem 9</a> 并排看，两边用的是同一个后验，平均的对象不同。</p>
+    </div>
+    <div class="duo view">
+      <article><h3>Score · 式（38）</h3>\[s_t(x)=\mathbb E[s_t(x\mid Z)\mid X_t=x]\]</article>
+      <article><h3>Velocity · Theorem 9</h3>\[u_t(x)=\mathbb E[u_t(x\mid Z)\mid X_t=x]\]</article>
+    </div>
+    <div class="reading" id="equivalence">
+      <h3>Proposition 1 · 从得分恢复速度</h3>
+      <p>固定 \(t\)，考虑独立噪声 \(\epsilon\sim\mathcal N(0,I)\) 构成的高斯概率路径 \(X_t=\alpha_t Z+\beta_t\epsilon\)。给定 \(Z=z\)，取对数后与 \(x\) 有关的只剩一个二次项。</p>
+      \[\begin{aligned}
+      \log p_t(x\mid z)&=C(t)-\frac{\|x-\alpha_t z\|^2}{2\beta_t^2},\\
+      s_t(x\mid z)&=\frac{\alpha_t z-x}{\beta_t^2}.
+      \end{aligned}\]
+      <p>沿条件路径求时间导数，用 \(\epsilon=(x-\alpha_tz)/\beta_t\) 消去噪声，就回到了上一章的条件速度。</p>
+      \[u_t(x\mid z)=\dot\alpha_tz+\frac{\dot\beta_t}{\beta_t}(x-\alpha_t z).\]
+      <p>现在把 \(\alpha_t z=x+\beta_t^2s_t(x\mid z)\) 代入。由于系数只依赖时间，对等式两边取后验平均后，仿射关系原样保留。</p>
+      <article class="card theorem">
+        \[\boxed{u_t(x)=a_ts_t(x)+b_tx}\]
+        \[b_t=\frac{\dot\alpha_t}{\alpha_t},\qquad a_t=\beta_t^2 b_t-\dot\beta_t\beta_t.\]
+        <p>固定 \(x,t\) 且 \(a_t\ne0\) 时，反过来减掉 \(b_tx\) 再除以 \(a_t\)，也能由速度恢复得分。</p>
+      </article>
+      <h3>Remark 16 · 三种表达，共用一个后验均值</h3>
+      <p>条件得分和条件速度都只对 \(z\) 做仿射运算。因此，取平均只需把 \(z\) 换成一个向量。这个向量就是平方误差意义下的最优去噪器。</p>
+    </div>
+    <div class="relations">
+      <article class="card relation"><h3>Denoiser · 去噪器</h3>\[\boxed{D_t(x)=\mathbb E[Z\mid X_t=x]}\]<output id="den"></output></article>
+      <div class="duo">
+        <article class="card"><h3>Score · 得分</h3>\[s_t(x)=\frac{\alpha_tD_t(x)-x}{\beta_t^2}\]<output id="scoreValue"></output></article>
+        <article class="card"><h3>Velocity · 速度</h3>\[u_t(x)=\Big(\dot\alpha_t-\frac{\dot\beta_t}{\beta_t}\alpha_t\Big)D_t(x)+\frac{\dot\beta_t}{\beta_t}x\]<output id="velocity"></output></article>
+      </div>
+      <p class="caption-text" id="readback"></p>
+    </div>
+    <div class="reading">
+      <p>当 \(\alpha_t,\beta_t,a_t\) 都非零时，沿图中任意一条连线都能反推。端点要单独处理。例如 \(\alpha_t=t,\ \beta_t=1-t\) 在起点有 \(\alpha_0=0\)，终点有 \(\beta_1=0\)。此时不能直接相除，即使边缘场本身有良好的极限。</p>
+      <h3>去噪器一定能给出一个真实样本吗？</h3>
+      <p>设 \(Z\) 只取 \(-1\) 和 \(1\)。如果看到 \(x\) 后两者各占一半，最优猜测就是 \(D_t(x)=0\)。它使平均平方误差最小，却不属于数据的取值集合。</p>
+      <p>回到<a href="#probe" class="inline-link">双峰图的对称轴</a>。两个分量关于纵轴镜像，水平速度恰好相消。对这里光滑且解唯一的 ODE，从轴上出发的粒子会一直留在轴上。连续初始分布给这条线的概率为零，因此整体分布仍可以完全正确。</p>
+      <p class="takeaway">确定性输运已经足够。更有趣的问题是，如果允许单个粒子随机改变方向，能否保留每一帧的分布？</p>
+    </div>
+  </section>
+  <section id="sampling">
+    <div class="section-title"><small>4.2　/　SAMPLING WITH SDES</small>
+      <h2>给粒子加噪声，如何让概率路径保持不变？</h2></div>
+    <div class="reading">
+      <h3>先试一次直接加噪</h3>
+      <p>在<a class="inline-link" href="matching.html#conservation">连续性方程</a>中，一小块区域内的质量变化取决于流入和流出。速度场搬运粒子，压缩让密度升高，膨胀让密度下降。</p>
+      \[\mathrm dX_t=u_t(X_t)\,\mathrm dt
+      \quad\Longrightarrow\quad\partial_t p_t=-\operatorname{div}(p_tu_t).\]
+      <p>现在保留速度，给每一步加上独立的布朗增量。以下 \(\sigma_t\) 是只随时间变化的标量，\(W_t\) 是标准布朗运动。</p>
+      \[\mathrm dX_t=u_t(X_t)\,\mathrm dt+\sigma_t\,\mathrm dW_t.\]
+      <p>增量的均值是零，似乎左右相抵。但从拥挤的地方向外走的粒子，平均比从稀疏处走回来的更多。每个粒子都没有偏向，人群却会摊开。</p>
+      <h3>一维随机游走 · 为什么出现二阶导数和一半？</h3>
+      <p>先关掉输运。把时间步记为 \(h\)，让粒子等概率向左或向右跳 \(\delta=\sigma_t\sqrt h\)，使位移方差等于 \(\sigma_t^2h\)。下一刻 \(x\) 处的密度是两侧密度的平均。</p>
+      \[\begin{aligned}
+        p_{t+h}(x)&=\tfrac12[p_t(x-\delta)+p_t(x+\delta)]\\
+        &=p_t(x)+\tfrac{\delta^2}{2}p_t''(x)+o(\delta^2).
+      \end{aligned}\]
+      <p>一阶项抵消，二阶项相加，泰勒展开中的 \(1/2\) 留了下来。减去原密度再除以 \(h\)，便得到 \(\sigma_t^2p_t''/2\)。在弯曲向下的峰顶，附近平均值更低，峰会下降。在弯曲向上的谷底则相反。这正是<a class="inline-link" href="./#heat">热传导</a>的平滑作用。</p>
+      <p>各坐标的噪声独立，混合二阶项的平均贡献为零。把各方向的二阶导数相加，就是拉普拉斯算子。</p>
+      \[\Delta p=\operatorname{div}(\nabla p)=\sum_i\frac{\partial^2p}{\partial x_i^2}.\]
+      <article class="card theorem">
+        <h3>Theorem 19 · Fokker–Planck 方程</h3>
+        <p>把输运也放回来。漂移贡献一阶导数，布朗增量贡献二阶导数。对足够光滑的实际密度 \(p_t\)，两项在同一个时间尺度上起作用。</p>
+        \[\boxed{\partial_t p_t=\underbrace{-\operatorname{div}(p_tu_t)}_{\text{输运}}+
+        \underbrace{\frac{\sigma_t^2}{2}\Delta p_t}_{\text{扩散}}}\]
+      </article>
+      <p>这解释了直接加噪的后果。即便起点完全一样，额外的扩散项一般也会让实际密度偏离原来的目标路径。</p>
+      <h3 id="balance">保留随机性，抵消它带来的净通量</h3>
+      <p>以下 \(p_t\) 重新表示想保持的<strong>目标密度</strong>。我们不去撤销每一次随机跳动，只在漂移中加入一个速度 \(v_t\)。要让目标路径继续满足新方程，需要</p>
+      \[-\operatorname{div}(p_tv_t)+\frac{\sigma_t^2}{2}\Delta p_t=0.\]
+      <div class="duo view">
+        <article><h3>向外扩散</h3>\[J_{\rm diff}=-\frac{\sigma_t^2}{2}\nabla p_t\]<p>沿着密度降低的方向流动。</p></article>
+        <article><h3>向内补偿</h3>\[J_{\rm extra}=p_tv_t\]<p>单位面积上的质量流量等于密度乘速度。</p></article>
+      </div>
+      <p>最简单的办法是让两股额外通量处处相反。在多维空间中，还能叠加符合边界条件的无散度通量，因此这种选择通常不唯一。</p>
+      \[p_tv_t=\frac{\sigma_t^2}{2}\nabla p_t
+        \quad\Longrightarrow\quad\boxed{v_t=\frac{\sigma_t^2}{2}\nabla\log p_t}.\]
+      <p class="takeaway">这就是对数梯度再次出现的原因。扩散给我们的是与 \(\nabla p_t\) 成正比的通量，粒子需要的是速度。除以当地密度，得到的恰好是得分。</p>
+      <article class="card theorem">
+        <h3>Theorem 17 · 同一概率路径的 SDE</h3>
+        <p>设原 ODE 实现路径 \(p_t\)。从同样的初始分布出发，在密度为正、系数足够正则且对应方程解唯一等条件下，下列过程在每个时刻仍有 \(X_t\sim p_t\)。</p>
+        \[\boxed{\begin{aligned}
+        \mathrm dX_t={}&\underbrace{u_t(X_t)\,\mathrm dt}_{\text{原始输运}}
+        +\underbrace{\frac{\sigma_t^2}{2}\nabla\log p_t(X_t)\,\mathrm dt}_{\text{得分修正}}\\
+        &+\underbrace{\sigma_t\,\mathrm dW_t}_{\text{随机扩散}}.
+        \end{aligned}}\]
+        <p>代回 Theorem 19，用 \(p_t\nabla\log p_t=\nabla p_t\) 直接核对。</p>
+        \[\begin{aligned}
+        \partial_t p_t&=-\operatorname{div}(p_tu_t)
+        -\tfrac{\sigma_t^2}{2}\operatorname{div}(\nabla p_t)
+        +\tfrac{\sigma_t^2}{2}\Delta p_t\\
+        &=-\operatorname{div}(p_tu_t).
+        \end{aligned}\]
+      </article>
+    </div>
+    <div class="lab3" id="experiment">
+      <small>参考 FIGURES 6 &amp; 9　/　同一组粒子的三种走法</small>
+      <h3>微观轨迹不同，宏观分布还能相同吗？</h3>
+      <p>先看金色粒子的轨迹，再切到概率密度，比较三列与白色理论等高线的贴合程度。调到 \(\sigma=0\) 时，三列应逐点重合。</p>
+      <div class="card simulator">
+        <div class="settings">
+          <div class="switch3"><button id="paths" aria-pressed="true">粒子轨迹</button><button id="density" aria-pressed="false">概率密度</button></div>
+          <label>扩散系数 σ　<output id="strength">1.20</output><input type="range" min="0" max="2" step=".05" value="1.2" id="sigma"></label>
+        </div>
+        <div class="transport" id="trio"></div>
+        <div class="three">
+          <article><h4>原始 ODE</h4><div>仅输运</div><canvas id="ode" width="560" height="480" aria-label="原始 ODE 粒子及理论等高线"></canvas><output id="m0"></output></article>
+          <article><h4>直接加噪 SDE</h4><div>输运 ＋ 布朗运动</div><canvas id="noisy" width="560" height="480" aria-label="直接加噪 SDE 粒子及理论等高线"></canvas><output id="m1"></output></article>
+          <article><h4>修正 SDE</h4><div>输运 ＋ 得分修正 ＋ 布朗运动</div><canvas id="corrected" width="560" height="480" aria-label="得分修正 SDE 粒子及理论等高线"></canvas><output id="m2"></output></article>
+        </div>
+        <div class="plot-foot"><div class="key"><span>┄　目标密度等高线</span><span id="viewKey"></span><strong id="target"></strong></div>
+          <p id="compare" role="status"></p></div>
+      </div>
+      <p class="caption-text">以标准高斯为起点，三组共享 4,096 个初始粒子，后两组逐粒子共用同一串布朗增量。ODE 用 Euler，SDE 用 Euler–Maruyama，共 240 步，每两步显示一帧。热图使用相同的网格、平滑核和色标。图窗外的粒子也参与统计。</p>
+      <details class="card"><summary>核对解析目标、速度场和误差</summary>
+        <p>本页两组双峰实验都取 \(\alpha_t=t,\ \beta_t=1-t\)。数据 \(Z\) 等概率来自中心为 \(\pm M e_1\)、协方差为 \(R^2 I\) 的两个高斯，\(M=1.65,\ R=0.48\)。因此目标密度始终是两个高斯的平均。</p>
+        \[m=tM,\qquad V=(1-t)^2+t^2R^2.\]
+        \[p_t=\tfrac12\mathcal N(-me_1,VI)+\tfrac12\mathcal N(me_1,VI).\]
+        <p>用两个分量的密度比求得右峰与左峰的后验概率之差 \(d=\tanh(mx_1/V)\)。令 \(r=x-md e_1\)，把两个分量的平移和缩放速度按后验平均，可得</p>
+        \[s_t=-r/V,\qquad u_t=Md e_1+\frac{tR^2-(1-t)}{V}r.\]
+        <p>白线取理论峰值的 60% 与 15% 附近的等密度线。两峰只在横向分开，故纵向的目标均方根恰为 \(\sqrt V\)，可以独立检验扩散是否被抵消。这个统计量只检查一个维度。</p>
+      </details>
+      <p class="takeaway">定理保证连续时间下各时刻的边缘分布相等。有限粒子会有抽样波动，有限步长会有离散误差，热图还做了平滑。即使宏观分布一致，同一个初始点的去向也可以不同。</p>
+    </div>
+    <div class="reading">
+      <h3>Example 18 · 只知道得分，能采样吗？</h3>
+      <p>在 Proposition 1 的系数有定义时，把 \(u_t=a_ts_t+b_tx\) 代入修正 SDE，得到</p>
+      \[\begin{aligned}
+        \mathrm dX_t={}&\left[\left(a_t+\tfrac{\sigma_t^2}{2}\right)\nabla\log p_t(X_t)+b_tX_t\right]\mathrm dt\\
+          &+\sigma_t\,\mathrm dW_t.
+      \end{aligned}\]
+      <p>对给定的高斯概率路径，学到得分后便可以恢复速度，在采样时再选扩散强度。取零就回到 ODE。实际的得分估计和求解都存在误差，因此不同选择仍会影响样本质量。</p>
+      <h3 id="ou">Remark 20 · 分布不动，粒子还可以动吗？</h3>
+      <p>让 \(p_t=p\) 在所有时刻保持不变，原始输运取 \(u_t^{\rm target}=0\)。只留下刚才相互抵消的两项，就得到朗之万动力学。</p>
+      \[\boxed{\mathrm dX_t=\tfrac{\sigma_t^2}{2}\nabla\log p(X_t)\,\mathrm dt+\sigma_t\,\mathrm dW_t}\]
+      <div class="duo view">
+        <article><h3>Stationarity · 平稳性</h3>\[X_0\sim p\ \Longrightarrow\ X_t\sim p.\]<p>起点已经正确，之后每一帧都正确。</p></article>
+        <article><h3>Convergence · 收敛性</h3>\[p'_t\longrightarrow p\quad(t\to\infty).\]<p>从别的分布出发也会靠近目标。这还需要遍历性等额外条件。若扩散恒为零，粒子原地不动就能平稳，却不能纠正错误的初始分布。</p></article>
+      </div>
+      <p>取 \(p=\mathcal N(0,I)\) 与 \(\sigma=\sqrt2\)。此时得分是 \(-x\)，得到 Ornstein–Uhlenbeck 过程，简称 OU 过程。</p>
+      \[\mathrm dX_t=-X_t\,\mathrm dt+\sqrt2\,\mathrm dW_t.\]
+    </div>
+    <div class="card simulator" id="ouLab">
+      <div class="settings"><h3>同一股回复力，两种初始分布</h3><div class="switch3"><button id="stationary" aria-pressed="true">从目标分布出发</button><button id="far" aria-pressed="false">远离原点</button></div></div>
+      <div class="transport" id="langevin"></div>
+      <div class="duo">
+        <article><h4>单个粒子 · 二维轨迹</h4><canvas id="walker" width="680" height="420" aria-label="OU 单粒子轨迹"></canvas><output id="single"></output></article>
+        <article><h4>粒子群 · 经验密度</h4><canvas id="population" width="680" height="420" aria-label="OU 粒子群热图与标准高斯等高线"></canvas><output id="group"></output></article>
+      </div>
+      <div class="plot-foot"><p id="ouRead"></p>白色虚线是标准高斯的等高线。两图中金点代表同一个粒子，统计包含全部 4,096 个粒子。</div>
+    </div>
+    <div class="reading">
+      <p>这个实验使用精确转移式，每步取独立的 \(\xi\sim\mathcal N(0,I)\)。</p>
+      \[X_{t+h}=e^{-h}X_t+\sqrt{1-e^{-2h}}\,\xi.\]
+      <p>若已服从标准高斯，两个独立高斯的方差相加始终为 1。若从 \(\mathcal N((3.5,0),0.15^2I)\) 出发，初始偏移按 \(e^{-t}\) 衰减，噪声逐渐补足方差。这分别解释了平稳性和收敛性。</p>
+      <p class="caption-text">Remark 21 · GLASS Flows 还可以通过随机采样与 ODE 求解相结合来实现随机转移。</p>
+      <h3>把这条线索连起来</h3>
+      \[\underbrace{\partial_t p=-\operatorname{div}(pu)}_{\text{连续性方程}}\]
+      \[\underbrace{\partial_t p=-\operatorname{div}(pu)+\tfrac{\sigma^2}{2}\Delta p}_{\text{Fokker–Planck 方程}}\]
+      <div class="field-math">\[\boxed{\Delta p=\operatorname{div}(p\nabla\log p)}\]</div>
+      <ol>
+        <li>在本章非退化的高斯路径上，速度、得分和去噪器都能由同一个后验均值表示，也能相互转换。</li>
+        <li>同一条概率路径允许不同的微观动力学。得分修正让我们可以主动加入随机性，精确保持宏观概率路径。</li>
+        <li>目标路径恒定、原始输运为零时，同一个构造就给出朗之万动力学。</li>
+      </ol>
+    </div>
+    <div class="card notes">
+      <h3>学习手记 · 留下一个问题</h3>
+      <label for="note">粒子一直在运动，为什么密度可以不变？</label>
+      <textarea id="note" placeholder="写下你的理解"></textarea>
+      <label><input type="checkbox" id="explored"> 将此概念标记为已探索</label>
+      <div id="storage" class="status"></div>
+    </div>
+    <footer><a href="matching.html">上一章 · 3 流匹配</a><a href="#top">回到章首</a><a href="./#journal">查看学习手记</a></footer>
+  </section>
+</main>
+</div>
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script type="module" src="score.js"></script>
+</body>
+</html>

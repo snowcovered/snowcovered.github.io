@@ -315,9 +315,9 @@ function route(){
   $('content').innerHTML='<section class="card notes"><h2>学习手记</h2><div id="storage" class="status"></div><h3>已探索的概念</h3><div id="concepts"></div><label>尚未理解的问题<textarea id="unknown"></textarea></label><label>重要发现<textarea id="discoveries"></textarea></label><label>我总结的数学直觉<textarea id="intuition"></textarea></label><h3>各实验室笔记</h3><div id="allNotes"></div></section>';
   $('storage').textContent=storageMessage();
   for(const prop of ['unknown','discoveries','intuition'])bindText(prop,record,prop);
-  for(const [lab,[title,english]] of Object.entries({...meta,flow:['2.1 流模型','Flow Models'],diffusion:['2.2 扩散模型','Diffusion Models'],matching:['3 流匹配','Flow Matching']})){
+  for(const [lab,[title,english]] of Object.entries({...meta,flow:['2.1 流模型','Flow Models'],diffusion:['2.2 扩散模型','Diffusion Models'],matching:['3 流匹配','Flow Matching'],score:['4 得分函数与得分匹配','Score Functions and Score Matching']})){
    const row=document.createElement('p'), link=document.createElement('a'), note=document.createElement('p');
-   link.href=['flow','diffusion','matching'].includes(lab)?lab+'.html':'#'+lab;link.textContent=title+' · '+english;
+   link.href=['flow','diffusion','matching','score'].includes(lab)?lab+'.html':'#'+lab;link.textContent=title+' · '+english;
    row.append(link,'　'+(data[lab]?.explored?'已标记探索':'待探索'));$('concepts').append(row);
    const heading=document.createElement('h3');heading.textContent=title;
    note.textContent=data[lab]?.note||'暂无笔记';note.style.whiteSpace='pre-wrap';

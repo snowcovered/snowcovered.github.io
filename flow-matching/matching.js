@@ -11,7 +11,7 @@ renderMathInElement(document.querySelector('main'),{
   delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],
   throwOnError:true,errorCallback:(message,error)=>{throw error}
 });
-const links=all('.toc a'),marks=all('.fm-mark a');
+const links=all('.toc a'),marks=all('.fm-mark a[href^="#"]');
 function markSection(){
   const atEnd=innerHeight+scrollY>=document.documentElement.scrollHeight-2;
   const track=(anchors)=>{
