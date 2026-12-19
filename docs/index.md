@@ -32,6 +32,7 @@
       <a href="/flow-matching/flow.html">流模型</a>
       <a href="/flow-matching/diffusion.html">扩散模型</a>
       <a href="/flow-matching/matching.html">流匹配</a>
+      <a href="/flow-matching/score.html">得分函数</a>
     </div>
   </section>
   <section>

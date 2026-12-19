@@ -1,0 +1,77 @@
+.hero h1{font-size:clamp(30px,3.35vw,48px)}
+.hero h1 span{display:block;margin:6px 0;font-size:.68em}
+.jump{flex-wrap:wrap}
+#cover{aspect-ratio:900/580}
+.hero-key{max-width:30em;margin:0 auto;padding-left:5%;line-height:1.7}
+@media(max-width:740px){.hero-key{font-size:12px;padding:0}}
+#field{aspect-ratio:8/5;cursor:crosshair}
+.inspect{display:grid;grid-template-columns:minmax(0,1fr) 310px;align-items:center;gap:12px}
+.inspect .controls{padding:0 8px}
+.inspect .switch3 button{padding:7px 9px}
+.inspect .probe{padding:0;margin:12px 0}
+.inspect .probe div{font-size:14px;margin:10px 0}
+#scale,.caption-text{font-size:14px;color:var(--muted)}
+.relations{text-align:center;margin:25px auto}
+.relations .relation{width:min(480px,96%);margin:auto}
+.relations .duo{position:relative;padding-top:52px}
+.relations .duo:before{content:"";position:absolute;height:24px;top:0;left:50%;border-left:2px solid #4a8b87}
+.relations .duo:after{content:"";position:absolute;top:24px;left:25%;right:25%;height:20px;border:2px solid #4a8b87;border-bottom:none}
+.relations .duo article{position:relative;display:grid;align-items:center;grid-template-rows:auto 1fr auto}
+.relations .duo article:before{content:"↕";position:absolute;top:-37px;left:calc(50% - 10px);color:var(--mint);background:var(--bg);width:20px;font-size:23px}
+.relations output,.simulator output{font-variant-numeric:tabular-nums;color:var(--gold)}
+.relations h3,.settings h3{margin:0}
+.relations .katex-display{min-width:0}
+.simulator{padding:0;overflow:hidden}
+.simulator canvas{touch-action:pan-y}
+.simulator .settings,.key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.settings{padding:14px 16px}
+.settings label{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px}
+.settings input{width:clamp(110px,18vw,230px);margin:0}
+.settings output{min-width:36px}
+.transport{border-block:1px solid var(--line);background:#10182a}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.simulator article{text-align:center;min-width:0}
+.simulator article+article{border-left:1px solid var(--line)}
+.simulator article div,.simulator article output{display:block;font-size:14px;color:var(--muted);padding:0 5px 12px}
+.simulator article output{padding:11px 3px;color:var(--copy)}
+.simulator h4{margin:14px 0 7px;color:var(--mint)}
+.three article:nth-child(2) h4{color:var(--coral)}
+.three article:last-child h4{color:var(--blue)}
+.key strong{color:var(--mint)}
+.key span:nth-child(2){color:var(--gold)}
+.plot-foot{font-size:14px;padding:15px 18px;font-variant-numeric:tabular-nums}
+.plot-foot p{margin:6px 0 0}
+#ouLab .duo{gap:0}
+#ouLab .plot-foot p{margin:0 0 4px}
+#experiment .card summary{padding:0}
+#experiment h3{margin:8px 0}
+#sampling li{color:var(--copy);line-height:1.75}
+#sampling ol{padding-left:22px}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:900px){
+  .inspect{grid-template-columns:1fr}
+  .inspect .probe{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+}
+@media(max-width:740px){
+  .relations .duo{grid-template-columns:1fr;gap:32px;padding-top:32px}
+  .relations .duo:before,.relations .duo:after{display:none}
+  .relations .duo article:before{top:-33px}
+  .relations .relation{width:100%}
+  .simulator .settings,.simulator .transport,.plot-foot{padding:10px}
+  .simulator .switch3 button{font-size:13px;padding:8px}
+  .settings label{flex:1}
+  .settings input{flex:1}
+  .three article div{display:none}
+  .three article h4,.three article output{font-size:clamp(11px,2.8vw,14px);margin:8px 0}
+  .three article output{padding:0 6px;text-wrap:balance}
+  .three article canvas{aspect-ratio:560/480}
+  .inspect .probe{display:block}
+  .jump a{padding:8px 10px}
+  #ouLab .duo{grid-template-columns:1fr}
+  #ouLab .duo article+article{border-left:0;border-top:1px solid var(--line)}
+  .inspect .controls{padding:0}
+  .key{gap:4px 10px}
+  .katex-display{font-size:.96rem}
+  .timeline{min-width:0}
+  .hero-copy .subtitle{font-size:18px}
+}
