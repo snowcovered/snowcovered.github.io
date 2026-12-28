@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巴西的 B3 阿拉比卡咖啡期货市场 · 履约市场调研</title><meta name="description" content="交割通知前再调仓一次，认证库存交货。需求移动折点，同质库存假设下，折扣和报价只改卖方边际水平。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%B7%B4%E8%A5%BF%E7%9A%84%20B3%20%E9%98%BF%E6%8B%89%E6%AF%94%E5%8D%A1%E5%92%96%E5%95%A1%E6%9C%9F%E8%B4%A7%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 18 <span>/</span> 咖啡 <span>/</span> 巴西</p><h1>巴西的 B3 阿拉比卡咖啡期货市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·恒定</span></a></div><p>需求移动折点，同质库存假设下，折扣和报价只改卖方边际水平。</p></div><p>ICF 以巴西产 4/5 级或更优的阿拉比卡生豆交割，每手 100 袋，每袋 60 公斤，美元/袋报价。取 2026 年 12 月合约，<span class="tex">T</span> 为 11 月 27 日常规连续撮合收市，随后还有盘后及后续交易日，可平仓或调整数量。卖方须在 12 月 1–17 日登记交货通知，截止时间为当地 17 日 18 时，合约最后交易日为 18 日，交割与交易存在重叠。<a href="https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/vencimentos/calendario-de-vencimentos-de-contratos-agropecuarios/" target="_blank" rel="noopener noreferrer">B3 2026 年交割日历</a> <a href="https://www.b3.com.br/en_us/solutions/platforms/puma-trading-system/for-members-and-traders/trading-hours/derivatives/commodities/" target="_blank" rel="noopener noreferrer">ICF 时段</a> <a href="https://www.b3.com.br/data/files/15/26/D9/13/2C360A105BF9020AAC094EA8/B3%20Trading%20Procedures%20Manual.pdf#page=34" target="_blank" rel="noopener noreferrer">交易手册 2026-07-01 第34–36页</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>中央订单簿按对手最优价执行市价单，普通同价单按时间排序。烘焙厂买入、出口商卖出记正，反向记负。<span class="tex">h^0,s^0</span> 为初始袋数，实际成交量为整手，<span class="tex">\widetilde F_i</span> 为交易费。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\;&amp;\mathbb E_t[\sum_k\widetilde p_{Bk}\widetilde q_{Bk}+\widetilde F_B+C_{B,T}(\widetilde h)],&amp;
+\widetilde h&amp;=h^0+\sum_k\widetilde q_{Bk},\\
+\max_{\pi_S}\;&amp;\mathbb E_t[\sum_k\widetilde p_{Sk}\widetilde q_{Sk}-\widetilde F_S-C_{S,T}(\widetilde s)],&amp;
+\widetilde s&amp;=s^0+\sum_k\widetilde q_{Sk}.
+\end{aligned}</div></div>
+<p>B3 在登记次营业日分货，老多仓优先选，未选批次也按仓龄指派。买方在分配后第 3 个营业日付款，卖方第 5 日收款。盯市到分配前一交易日，设该日结算价为 <span class="tex">\widetilde P</span>。按足重每袋计，证龄折扣率 <span class="tex">d</span>、筛号差价 <span class="tex">u</span>、异地运费扣减 <span class="tex">r</span> 形成 <span class="tex">\widetilde\Delta=-\widetilde P d+u-r</span>。买方净付 <span class="tex">(\widetilde P+\widetilde\Delta)-(\widetilde P-p)=p+\widetilde\Delta</span>，卖方对称。境内实际以雷亚尔分日换算，模型固定汇率，忽略利息、税差及固定历史现金流。<a href="https://www.b3.com.br/lumis/portal/file/fileDownload.jsp?fileId=8AA8D0CD6CFB25EA016D2219C9577968" target="_blank" rel="noopener noreferrer">ICF 合约第1–5、9条</a> <a href="https://www.b3.com.br/data/files/F8/73/01/DE/3ABE1A108E6A2C1AAC094EA8/OC%20050-2026%20PRE%20ALTERACAO%20DO%20MODELO%20DE%20APRECAMENTO%20DE%20FUTUROS%20DE%20CAFE%20ARABICA%20ICF_PT.pdf" target="_blank" rel="noopener noreferrer">2026-11-23 起的结算价规则</a></p>
+<p><strong>假设</strong> 双方在 11 月 30 日的 <span class="tex">U</span> 观察报价后做最后一次调整，随后履约。设所有批次均已认证，同质同库，单位调整额不随头寸变动。每侧单向持仓在 <span class="tex">X_i=100\{0,\ldots,L_i\}</span> 内，卖方额度另受已认证库存限制。令 <span class="tex">K(z;a,b)=a[z]_+-b[-z]_+</span>，买价不低于卖价。<span class="tex">\widetilde K_U</span> 按含费期货报价 <span class="tex">\widetilde a_U,\widetilde b_U</span> 足量调仓，<span class="tex">\widetilde K_D</span> 按现货价补缺或转售。<span class="tex">g_B,g_S</span> 含提运或仓储保险等费用，<span class="tex">\widetilde v</span> 是每袋放弃转售的价值。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+G_B(x)&amp;=\mathbb E_U[(g_B+\widetilde\Delta)x+\widetilde K_D(\widetilde D-x)],\\
+G_S(x)&amp;=\mathbb E_U[(g_S+\widetilde v-\widetilde\Delta)x],\\
+C_{B,T}(h)&amp;=\mathbb E_T\min_{x\in X_B}\{\widetilde K_U(x-h)+G_B(x)\},\\
+C_{S,T}(s)&amp;=\mathbb E_T\min_{x\in X_S}\{\widetilde K_U(s-x)+G_S(x)\}.
+\end{aligned}</div></div>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">L_i,g_i</span></td>
+<td>已知</td>
+<td>额度、库存与物流合同</td>
+<td>可行仓位与单位费用</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,x</span></td>
+<td>可控</td>
+<td>盘中报价、<span class="tex">U</span> 调仓</td>
+<td>执行与最终交货量</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q,\widetilde F_i,\widetilde K_U</span></td>
+<td>未知</td>
+<td>当期撮合及下次报价</td>
+<td>头寸与调仓成本</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde P,\widetilde\Delta,\widetilde D,\widetilde v,\widetilde K_D</span></td>
+<td>未知</td>
+<td>分配、生产与现货成交，可相关</td>
+<td>货款和余缺价值</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、后市价格接受、信用充足。固定其他状态，令 <span class="tex">\delta=100</span>。两个离散凸成本按整手拆分并取最小值，相当于依次选取较低的新增成本，条件期望保留凸性。卖方若单位成本 <span class="tex">\widetilde c=G_S(100)/100</span> 低于期货卖价就加至上限，高于买价就平仓，居中则维持原仓。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>离散凸</td>
+<td><strong>满足·严格性待核实</strong>。需求余缺项凸，重调仓后 <span class="tex">C_B(h)-C_B(h+\delta)</span> 非增</td>
+<td>连续需求分散折点，买卖价差可能留平台</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>仿射</td>
+<td><strong>满足·恒定</strong>。<span class="tex">C_S(s+\delta)-C_S(s)=\delta \mathbb E_T[\min(\widetilde a_U,\max(\widetilde c,\widetilde b_U))]</span></td>
+<td>报价和折扣随机只改变水平，若仓龄改变单位差价须重验</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="cn-thermal-coal.html"><small>← 上一篇</small>中国大陆 · 郑商所 ZC</a><a href="shandong-power.html"><small>下一篇 →</small>中国山东 · 省内中长期月内滚动撮合</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

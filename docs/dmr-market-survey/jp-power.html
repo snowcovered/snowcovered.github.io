@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本东京供电区的 JEPX 电力时间前市场 · 履约市场调研</title><meta name="description" content="冻结计划后半小时同价结算。负荷与风况可和价格相关，固定损耗率不产生折点。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E6%97%A5%E6%9C%AC%E4%B8%9C%E4%BA%AC%E4%BE%9B%E7%94%B5%E5%8C%BA%E7%9A%84%20JEPX%20%E7%94%B5%E5%8A%9B%E6%97%B6%E9%97%B4%E5%89%8D%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 02 <span>/</span> 电力 <span>/</span> 日本东京供电区</p><h1>日本东京供电区的 JEPX 电力时间前市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·恒定</span></a><a href="#dmr">卖方 <span class="tag holds">满足·恒定</span></a></div><p>负荷与风况可和价格相关，固定损耗率不产生折点。</p></div><p>日前拍卖后，JEPX 从前日 17 时起对每个半小时商品连续撮合买卖，采用先到订单的价格，跨区成交受联络线容量限制，每手 <span class="tex">\delta=50</span> kWh。交割前一小时 <span class="tex">T</span> 关市并冻结计划，随后由输配电企业调节，普通主体交割后按平衡组结清偏差。<a href="https://www.jepx.jp/electricpower/outline/pdf/tr_rules.pdf#page=16" target="_blank" rel="noopener noreferrer">JEPX《取引規程》2026-08-31 修订，第 62–70 条</a>、<a href="https://www.occto.or.jp/assets/oshirase/sonotaoshirase/2016/files/negawatt_setsumeikaisiryou_202507.pdf#page=56" target="_blank" rel="noopener noreferrer">OCCTO 2025 年 7 月说明，第 56 页</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>取同一区内的售电商和自行承担偏差的非固定收购制风场。<span class="tex">h^0,s^0</span> 含日前和双边合约。以日元和 kWh 计，买方净购、卖方净售各为正，反向交易带负号，<span class="tex">f</span> 为每 kWh 交易费，已发生的合约现金流略去。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k(\widetilde p_{B,k}\widetilde q_{B,k}+f|\widetilde q_{B,k}|)+C_{B,T}(\widetilde h)\right],&amp;
+\widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k(\widetilde p_{S,k}\widetilde q_{S,k}-f|\widetilde q_{S,k}|)-C_{S,T}(\widetilde s)\right],&amp;
+\widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p>普通供电点实耗 <span class="tex">\widetilde L</span> 按损失率 <span class="tex">\ell</span> 折算，风场以实际上网量 <span class="tex">\widetilde G</span> 计。东京电网同一时段的补给、余电收购均用同一偏差价 <span class="tex">\widetilde P</span>，按半小时算、按月汇总。<a href="https://www.tepco.co.jp/pg/consignment/notification/pdf/takusou_yakkan20260911.pdf#page=90" target="_blank" rel="noopener noreferrer">东京电力 PG 2026-11-01 实施约款，第 23、24、31、32 条及别表 7</a></p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+C_{B,T}(h)&amp;=\mathbb E_T[\widetilde P(\widetilde L/(1-\ell)-h)+N_B(\widetilde L)-R(\widetilde L)],\\
+C_{S,T}(s)&amp;=\mathbb E_T[\widetilde P(s-\widetilde G)+K(\widetilde G)+N_S(\widetilde G)].
+\end{aligned}</div></div>
+<p><span class="tex">R</span> 为零售收入，<span class="tex">K</span> 为发电成本，<span class="tex">N_i</span> 为相应网络费用。假定正常报送、无调节指令或需求响应，关市后负荷和风电均不可调，无再交易。报价按手，净量非负，卖方计划不超过可报容量。双方须按合理预测提交计划并力求购售平衡，只比较合规调整或未完全成交后可实现的净量。<a href="https://www.occto.or.jp/news/occtosystem2_oshirase_2017_170614_tekisei_teishutsu.html" target="_blank" rel="noopener noreferrer">OCCTO 计划要求</a></p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、<span class="tex">\ell,f</span></td>
+<td>已知</td>
+<td>合同和费表</td>
+<td>净量、损耗、费用</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i</span> 下的委托</td>
+<td>可控</td>
+<td>主体随信息报价、撤单</td>
+<td>可成交范围</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q</span></td>
+<td>未知</td>
+<td>双方订单与可送容量共同决定</td>
+<td>价款及终仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde L,\widetilde G</span></td>
+<td>未知</td>
+<td>交割计量</td>
+<td>偏差、零售与生产</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde P</span></td>
+<td>未知</td>
+<td>系统调节后核定</td>
+<td>两侧偏差收付</td>
+</tr>
+</tbody></table></div>
+<p>即使风况、用电与价格相关，只要本主体头寸不改变其联合分布，固定情景下跨过零偏差点仍是同一斜率，取期望无跳跃可平滑。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足，固定 <span class="tex">T</span> 时信息和物理状态，取 <span class="tex">\mu=\mathbb E_T[\widetilde P]</span>。仅在相邻两手均可行处比较，单一可行计划无法检验严格性。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td><span class="tex">A_B-\mu h</span>，<span class="tex">A_B</span> 与仓位无关</td>
+<td>满足·恒定，<span class="tex">m_B(h)=\delta\mu</span></td>
+<td>损耗放大实耗，不改变斜率</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td><span class="tex">A_S+\mu s</span>，<span class="tex">A_S</span> 与仓位无关</td>
+<td>满足·恒定，<span class="tex">c_S(s)=\delta\mu</span></td>
+<td>风况改变截距，价格取条件均值</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="gb-power.html"><small>← 上一篇</small>大不列颠 · Nord Pool 日内连续</a><a href="fi-power.html"><small>下一篇 →</small>芬兰 · Nord Pool 日内连续</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

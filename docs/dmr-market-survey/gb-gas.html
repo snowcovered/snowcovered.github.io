@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大不列颠的 ICE Endex NBP 天然气 OCM 连续交易市场 · 履约市场调研</title><meta name="description" content="场外修正后，按气日双价清算。用气和供气误差能分散折点，报价随机不必然平滑。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%A4%A7%E4%B8%8D%E5%88%97%E9%A2%A0%E7%9A%84%20ICE%20Endex%20NBP%20%E5%A4%A9%E7%84%B6%E6%B0%94%20OCM%20%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 09 <span>/</span> 天然气 <span>/</span> 大不列颠</p><h1>大不列颠的 ICE Endex NBP 天然气 OCM 连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>用气和供气误差能分散折点，报价随机不必然平滑。</p></div><p><a href="https://www.ice.com/products/43396041/UK-OCM-Gas-Spot/specs" target="_blank" rel="noopener noreferrer">ICE 合约 43396041</a>中，Title Day 在虚拟点 NBP 转移实物气权，双方匿名连续报价，覆盖英国时间 <a href="https://www.nationalgas.com/sites/default/files/documents/End%20to%20End%20Balancing%20Guide%20Oct%2023.pdf#page=7" target="_blank" rel="noopener noreferrer">05:00 至次日 05:00 的气日</a>，<a href="https://www.nationalgas.com/our-businesses/day-commodity-market" target="_blank" rel="noopener noreferrer">National Gas</a> 也在同一市场平衡管网余缺。关市 <span class="tex">T</span> 为次日 02:35，场外双方仍可在 03:00 截止前完成匹配申报，之后按气日净偏差清算。<a href="https://www.gasgovernance.co.uk/sites/default/files/related-files/2025-09/5%20TPD%20Section%20C%20-%20Nominations.pdf#page=13" target="_blank" rel="noopener noreferrer">UNC v6.19 C§5.2</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>买方为供气商，卖方为气源托运商。初始净购、净售为 <span class="tex">h^0,s^0</span>，各自正方向为买、卖，反向成交量记负。价格含交易费影响，统一换算为英镑和 therm。每手 1,000 therm，最小委托四手。<span class="tex">\pi_i</span> 为非预见性报价策略，<span class="tex">\tilde p,\tilde q</span> 均按实际成交计。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+&amp;\min_{\pi_B}\mathbb E_t[\sum_k\tilde p_{Bk}\tilde q_{Bk}+C_{B,T}(\tilde h)],
+&amp;&amp;\tilde h=h^0+\sum_k\tilde q_{Bk},\\
+&amp;\max_{\pi_S}\mathbb E_t[\sum_k\tilde p_{Sk}\tilde q_{Sk}-C_{S,T}(\tilde s)],
+&amp;&amp;\tilde s=s^0+\sum_k\tilde q_{Sk}.
+\end{aligned}</div></div>
+<p><a href="https://www.gasgovernance.co.uk/sites/default/files/related-files/2025-09/8%20TPD%20Section%20F%20-%20System%20Clearing%2C%20Balancing%20Charges%20and%20Neutrality.pdf#page=2" target="_blank" rel="noopener noreferrer">UNC v6.19 F§§1.2、2.3、3–4</a> 下，正常有成交日取合资格交易加权价 <span class="tex">\tilde A</span> 和年度价差 <span class="tex">d</span>，再比较管网最高买价、最低卖价，缺失一侧忽略该项。<span class="tex">\tilde V^-,\tilde V^+</span> 分别为缺额补购价、盈余回售价，<span class="tex">[x]_+=\max(x,0)</span>。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\tilde V^-&amp;=\max(\tilde A+d,\tilde P_{\max}^{买}),&amp;
+\tilde V^+&amp;=\min(\tilde A-d,\tilde P_{\min}^{卖}),\\
+\tilde L(x)&amp;=\tilde V^-[x]_+-\tilde V^+[-x]_+,\\
+C_{i,T}(u)&amp;=\min_{-\tilde b_i\le y\le\tilde a_i}
+\mathbb E_T[\tilde P^a[y]_+-\tilde P^b[-y]_+
++\tilde L(\tilde x_i(u)-y)+\tilde K_i],\\
+\tilde x_B(h)&amp;=\tilde D-h,&amp;\tilde x_S(s)&amp;=s-\tilde G .
+\end{aligned}</div></div>
+<p>假设末段物理提名锁定，需求 <span class="tex">\tilde D</span> 与供气 <span class="tex">\tilde G</span> 为最终分配量。<span class="tex">y</span> 是关市后可按所见场外卖价、买价净买入的连续气量，报价满足 <span class="tex">\tilde P^a\ge\tilde P^b</span>，可成交深度为零时只能清算。<span class="tex">\tilde K_i</span> 合并气源成本或负零售收入、超出物理提名容差的调度费及按实物流量分摊的中性收支，固定实物流时不随气权转手而变。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">h^0,s^0,\pi_i</span></td>
+<td>初仓已知</td>
+<td>各自选报价策略</td>
+<td>订单与初仓</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde p,\tilde q,\tilde h,\tilde s</span></td>
+<td>未知</td>
+<td>双方撮合至 <span class="tex">T</span></td>
+<td>成交款和关市头寸</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde P^{a,b},\tilde a_i,\tilde b_i,y</span></td>
+<td>交易时未知</td>
+<td>假设 <span class="tex">T</span> 看见报价后选 <span class="tex">y</span></td>
+<td>场外修正成本和上限</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde D,\tilde G,\tilde V^\pm,\tilde K_i</span></td>
+<td>未确定</td>
+<td>计量分配及管网结算</td>
+<td>缺口、斜率及附加费</td>
+</tr>
+</tbody></table></div>
+<p>固定情景下补购和转售可把单一折点扩成数段。连续的剩余需求或供给误差可平滑折点，若仅价格随机而折点固定，期望仍可有拐角。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足，固定其他状态并将结算价和后续报价视为外生。两层买价均不低于卖价，净成本对头寸和 <span class="tex">y</span> 联合凸，按当时信息优化及取期望保凸。以 <span class="tex">\delta=1{,}000</span> therm 比较可行相邻头寸，深度及误差分布未知。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td><span class="tex">C_B(h)</span> 凸</td>
+<td>满足·严格性待核实，<span class="tex">C_B(h)-C_B(h+\delta)</span> 非增</td>
+<td>需气量移动补购折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td><span class="tex">C_S(s)</span> 凸</td>
+<td>满足·严格性待核实，<span class="tex">C_S(s+\delta)-C_S(s)</span> 非减</td>
+<td>供气量移动缺额折点</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="sapp-power.html"><small>← 上一篇</small>南部非洲 · SAPP 跨境日内</a><a href="de-gas.html"><small>下一篇 →</small>德国 · EEX THE 小时</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

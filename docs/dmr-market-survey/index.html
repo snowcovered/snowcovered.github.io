@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实物交割与边际价值递减 · 履约市场调研</title><meta name="description" content="检索 19 个连续双向拍卖市场案例，对照买卖双方的目标函数、结算规则、价格与需求不确定性。">
+<meta name="theme-color" content="#fafaf8">
+
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="catalog"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" aria-current="page">市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><section class="intro"><div>
+<p class="kicker">连续双向拍卖研究 <span>/</span> 2026.12</p>
+<h1>实物交割与边际价值递减</h1>
+<p class="lead">关市前多买或多卖一手，最终履约成本会怎样变化？从电力、天然气到煤炭和咖啡，对照 18 个实物市场与 1 个差价结算案例。</p>
+<div class="figures" aria-label="实物市场结论，点击筛选"><a href="?result=holds#markets" data-preset="holds"><b>13</b>双侧满足 DMR <svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a><a href="?result=counter#markets" data-preset="counter"><b>2</b>存在反例 <svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a><a href="?result=pending#markets" data-preset="pending"><b>3</b>仍待核实 <svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></div></div>
+<figure class="illustration">
+<figcaption>需求波动如何改变边际价值？<small>双价结算示例</small></figcaption>
+<svg viewBox="0 0 390 138" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">买方每单位边际价值与持仓量</title>
+<desc id="plot-desc">需求为 50 单位时，边际价值由 80 跳至 40。需求在 50 上下均匀波动时，跳跃会变成向下倾斜的线段。</desc>
+<g class="grid" stroke-dasharray="3 4"><path d="M33 23H370M33 61H370M33 99H370M201 23V104"/></g>
+<g class="axes"><text x="8" y="28">80</text><text x="8" y="65">60</text><text x="8" y="103">40</text>
+<text x="33" y="118" text-anchor="middle">30</text><text x="201" y="118" text-anchor="middle">50</text><text x="369" y="118" text-anchor="middle">70</text>
+<text x="33" y="12">单位边际价值</text><text x="370" y="135" text-anchor="end">合同持仓量</text></g>
+<path d="M33 23H201V99H369" stroke="#aab4c7" stroke-width="2.6" stroke-dasharray="5 4" fill="none"/>
+<path id="curve" d="M33 23H117L285 99H369" stroke="#3349a3" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<g fill="#0b877b" stroke="white" stroke-width="1.5"><circle id="dot-a" cx="117" cy="23" r="4.5"/><circle id="dot-b" cx="285" cy="99" r="4.5"/></g>
+<g class="axes"><text x="251" y="42">固定需求</text><path d="M225 38h20" fill="none" stroke="#aab4c7" stroke-width="2.5" stroke-dasharray="4 3"/><text x="66" y="82" fill="#35489b">波动需求</text><path d="M40 78h20" fill="none" stroke="#3349a3" stroke-width="3"/></g>
+</svg>
+<label for="width">需求均匀分布 <input type="range" min="0" max="20" value="10" id="width" aria-label="需求上下浮动的单位数"><output for="width" id="range-text">40 – 60</output></label>
+</figure></section>
+<section id="markets" aria-labelledby="list-heading"><div class="listhead"><h2 id="list-heading">市场索引</h2><span id="count" aria-live="polite">19 篇</span><a href="method.html">如何判断 DMR <svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></div>
+<div class="controls"><div class="tabs" role="group" aria-label="按商品筛选">
+<button type="button" data-group="all" aria-pressed="true">全部</button><button type="button" data-group="power" aria-pressed="false">电力</button><button type="button" data-group="gas" aria-pressed="false">天然气</button><button type="button" data-group="coal" aria-pressed="false">煤炭与焦炭</button><button type="button" data-group="coffee" aria-pressed="false">咖啡</button></div>
+<div class="searches">
+<label class="find"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input aria-label="搜索地区、市场或机制" id="search" type="search" placeholder="搜索地区、市场或机制" autocomplete="off"></label>
+<select id="result" aria-label="按 DMR 结论筛选"><option value="all">全部结论</option><option value="holds">双侧满足</option><option value="pending">待核实</option><option value="counter">有反例</option><option value="reference">差价对照</option></select></div></div>
+<div class="line labels" aria-hidden="true"><span>地区</span><span>市场 / 商品</span><span>关市后的关键环节</span><span>买方 DMR</span><span>卖方 DMR</span></div>
+<ol id="list"><li class="entry" data-group="power" data-result="holds" data-search="大不列颠的 Nord Pool 电力日内连续交易市场 Nord Pool 日内连续 电力 场外报量后，账户余缺同价 电价决定水平。负荷、风况只改截距，没有折点可平滑 满足·恒定 满足·恒定 英国 gb-power ">
+<a class="market line" href="gb-power.html">
+<span class="region"><small>01</small>大不列颠</span>
+<span class="product"><b>Nord Pool 日内连续</b><small>电力</small></span>
+<span class="stage">场外报量后，账户余缺同价</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·恒定</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·恒定</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="日本东京供电区的 JEPX 电力时间前市场 JEPX 时间前 电力 冻结计划后半小时同价结算 负荷与风况可和价格相关，固定损耗率不产生折点 满足·恒定 满足·恒定  jp-power ">
+<a class="market line" href="jp-power.html">
+<span class="region"><small>02</small>日本东京供电区</span>
+<span class="product"><b>JEPX 时间前</b><small>电力</small></span>
+<span class="stage">冻结计划后半小时同价结算</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·恒定</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·恒定</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="芬兰的 Nord Pool 电力日内连续交易市场 Nord Pool 日内连续 电力 单价另加绝对偏差费 实耗与实发移动零偏差点，零风出力的概率质量可留下折点 满足·严格性待核实 满足·严格性待核实  fi-power ">
+<a class="market line" href="fi-power.html">
+<span class="region"><small>03</small>芬兰</span>
+<span class="product"><b>Nord Pool 日内连续</b><small>电力</small></span>
+<span class="stage">单价另加绝对偏差费</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="法国的 Nord Pool 电力日内连续交易市场 Nord Pool 日内连续 电力 调节均价与月系数形成双价 量差决定折点，价格改变跳幅。连续量差有助于平滑 满足·严格性待核实 满足·严格性待核实  fr-power ">
+<a class="market line" href="fr-power.html">
+<span class="region"><small>04</small>法国</span>
+<span class="product"><b>Nord Pool 日内连续</b><small>电力</small></span>
+<span class="stage">调节均价与月系数形成双价</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="德国的 Nord Pool 电力日内连续交易市场 Nord Pool 日内连续 电力 工厂两档减载，在线机组二次成本 固定预测后，运行误差不移动换档点。严格性来自企业成本假设 满足·部分区间严格变化 满足·全域严格变化  de-power ">
+<a class="market line" href="de-power.html">
+<span class="region"><small>05</small>德国</span>
+<span class="product"><b>Nord Pool 日内连续</b><small>电力</small></span>
+<span class="stage">工厂两档减载，在线机组二次成本</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·部分区间严格变化</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·全域严格变化</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="荷兰的 Nord Pool 电力日内连续交易市场 Nord Pool 日内连续 电力 交割后订单簿再调仓，再结净差 可成交深度和计量误差改变折点，整手阶梯可能保留 满足·严格性待核实 满足·严格性待核实  nl-power ">
+<a class="market line" href="nl-power.html">
+<span class="region"><small>06</small>荷兰</span>
+<span class="product"><b>Nord Pool 日内连续</b><small>电力</small></span>
+<span class="stage">交割后订单簿再调仓，再结净差</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="holds" data-search="印度的 IEX 区域日内电力连续交易市场 IEX 区域日内 电力 再进实时拍卖，按计划分档考核 负荷、来水移动档界，频率影响斜率。证明限步长对齐及全成或未成 满足·严格性待核实 满足·严格性待核实  in-power ">
+<a class="market line" href="in-power.html">
+<span class="region"><small>07</small>印度</span>
+<span class="product"><b>IEX 区域日内</b><small>电力</small></span>
+<span class="stage">再进实时拍卖，按计划分档考核</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="pending" data-search="南部非洲的 SAPP 跨境电力日内连续交易市场 SAPP 跨境日内 电力 平衡市场及控制区间偏差返还 区域净差移动返还边界，未来还电价值与现金结算价次序未知 待核实 待核实  sapp-power ">
+<a class="market line" href="sapp-power.html">
+<span class="region"><small>08</small>南部非洲</span>
+<span class="product"><b>SAPP 跨境日内</b><small>电力</small></span>
+<span class="stage">平衡市场及控制区间偏差返还</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag pending">待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag pending">待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="holds" data-search="大不列颠的 ICE Endex NBP 天然气 OCM 连续交易市场 ICE Endex NBP OCM 天然气 场外修正后，按气日双价清算 用气和供气误差能分散折点，报价随机不必然平滑 满足·严格性待核实 满足·严格性待核实 英国 gb-gas ">
+<a class="market line" href="gb-gas.html">
+<span class="region"><small>09</small>大不列颠</span>
+<span class="product"><b>ICE Endex NBP OCM</b><small>天然气</small></span>
+<span class="stage">场外修正后，按气日双价清算</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="holds" data-search="德国的 EEX THE 天然气小时连续交易市场 EEX THE 小时 天然气 逐时累计超限费叠加气日双价 工业用量同时影响缺口和容差，锁定进口量可留下折点 满足·严格性待核实 满足·严格性待核实  de-gas ">
+<a class="market line" href="de-gas.html">
+<span class="region"><small>10</small>德国</span>
+<span class="product"><b>EEX THE 小时</b><small>天然气</small></span>
+<span class="stage">逐时累计超限费叠加气日双价</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="counter" data-search="法国的 EEX PEG 天然气日内连续交易市场 EEX PEG 日内 天然气 买方订阅 ALIZES，卖方普通日结 月结权重随偏差变，平滑未必恢复凸性。普通买方日结可保凸 不满足 满足·严格性待核实  fr-gas ALIZES">
+<a class="market line" href="fr-gas.html">
+<span class="region"><small>11</small>法国</span>
+<span class="product"><b>EEX PEG 日内</b><small>天然气</small></span>
+<span class="stage">买方订阅 ALIZES，卖方普通日结</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag counter">不满足</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="counter" data-search="澳大利亚东部的 AEMO Wallumbilla 天然气日前净额交易市场 AEMO Wallumbilla 日前净额 天然气 达到 5% 后对全部偏差计附加款 固定收发瓶颈可留下跳跃。两侧分别考察本方有责的故障 不满足 不满足  au-gas ">
+<a class="market line" href="au-gas.html">
+<span class="region"><small>12</small>澳大利亚东部</span>
+<span class="product"><b>AEMO Wallumbilla 日前净额</b><small>天然气</small></span>
+<span class="stage">达到 5% 后对全部偏差计附加款</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag counter">不满足</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag counter">不满足</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="holds" data-search="新西兰的 emsTradepoint TRS 天然气当日连续交易市场 emsTradepoint TRS 当日 天然气 核对获批提名，上下游合同补差 需求和可供量移动补购点。结论限于足额提名、双价调节合同 满足·严格性待核实 满足·严格性待核实  nz-gas ">
+<a class="market line" href="nz-gas.html">
+<span class="region"><small>13</small>新西兰</span>
+<span class="product"><b>emsTradepoint TRS 当日</b><small>天然气</small></span>
+<span class="stage">核对获批提名，上下游合同补差</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="gas" data-result="holds" data-search="美国的 NYMEX Henry Hub 天然气期货市场 NYMEX Henry Hub 月期货 天然气 按月实交，逐日管理产量和库存 需求与实交流量可移动临界点，固定管容和库容仍可约束边际 满足·严格性待核实 满足·严格性待核实  us-gas ">
+<a class="market line" href="us-gas.html">
+<span class="region"><small>14</small>美国</span>
+<span class="product"><b>NYMEX Henry Hub 月期货</b><small>天然气</small></span>
+<span class="stage">按月实交，逐日管理产量和库存</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="coal" data-result="pending" data-search="中国大陆的大连商品交易所焦煤期货市场 大商所 JM 焦煤 买方配库，卖方在仓单用尽后补购 需求移动补购点，配库顺序可能跳变。卖方已知库存处换价 待核实 满足·部分区间严格变化  cn-coking-coal ">
+<a class="market line" href="cn-coking-coal.html">
+<span class="region"><small>15</small>中国大陆</span>
+<span class="product"><b>大商所 JM</b><small>焦煤</small></span>
+<span class="stage">买方配库，卖方在仓单用尽后补购</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag pending">待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·部分区间严格变化</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="coal" data-result="holds" data-search="中国大陆的大连商品交易所焦炭期货市场 大商所 J 焦炭 买方留用或转售，卖方逐手选仓单 需求移动两处折点，仓单可用量改变换库点的时机 满足·严格性待核实 满足·严格性待核实  cn-coke ">
+<a class="market line" href="cn-coke.html">
+<span class="region"><small>16</small>中国大陆</span>
+<span class="product"><b>大商所 J</b><small>焦炭</small></span>
+<span class="stage">买方留用或转售，卖方逐手选仓单</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="coal" data-result="pending" data-search="中国大陆的郑州商品交易所动力煤期货市场 郑商所 ZC 动力煤 200 手一批，船板交割按热值计价 耗煤、热值和库存移动折点，无法补出不可交割的相邻一手 待核实 待核实  cn-thermal-coal ">
+<a class="market line" href="cn-thermal-coal.html">
+<span class="region"><small>17</small>中国大陆</span>
+<span class="product"><b>郑商所 ZC</b><small>动力煤</small></span>
+<span class="stage">200 手一批，船板交割按热值计价</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag pending">待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag pending">待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="coffee" data-result="holds" data-search="巴西的 B3 阿拉比卡咖啡期货市场 B3 阿拉比卡 ICF 咖啡 交割通知前再调仓一次，认证库存交货 需求移动折点，同质库存假设下，折扣和报价只改卖方边际水平 满足·严格性待核实 满足·恒定  br-coffee ">
+<a class="market line" href="br-coffee.html">
+<span class="region"><small>18</small>巴西</span>
+<span class="product"><b>B3 阿拉比卡 ICF</b><small>咖啡</small></span>
+<span class="stage">交割通知前再调仓一次，认证库存交货</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·恒定</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li>
+<li class="entry" data-group="power" data-result="reference" data-search="中国山东的省内电力中长期月内滚动撮合市场 省内中长期月内滚动撮合 电力 现货调度，参考点差价及月度偏差收益回收 实用、实发量能移动回收门槛。省级价差只改变斜率，适用条件见正文 满足·严格性待核实 满足·严格性待核实  shandong-power ">
+<a class="market line" href="shandong-power.html">
+<span class="region"><small>19</small>中国山东</span>
+<span class="product"><b>省内中长期月内滚动撮合</b><small>电力 · 差价对照</small></span>
+<span class="stage">现货调度，参考点差价及月度偏差收益回收</span>
+<span class="verdict"><span class="phone">买方</span><span class="tag holds">满足·严格性待核实</span></span>
+<span class="verdict"><span class="phone">卖方</span><span class="tag holds">满足·严格性待核实</span></span><svg class="arr" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+</a></li></ol>
+<div id="none" hidden>没有匹配的案例。<button type="button" id="reset">清除筛选</button></div>
+<p class="fine">结论适用于各篇选定的主体和模型。“满足·严格性待核实”表示已证明弱单调。山东按差价结算，单列对照，不计入上方的 18 个实物市场。</p></section></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

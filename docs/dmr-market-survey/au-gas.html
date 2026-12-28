@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>澳大利亚东部的 AEMO Wallumbilla 天然气日前净额交易市场 · 履约市场调研</title><meta name="description" content="达到 5% 后对全部偏差计附加款。固定收发瓶颈可留下跳跃。两侧分别考察本方有责的故障。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E6%BE%B3%E5%A4%A7%E5%88%A9%E4%BA%9A%E4%B8%9C%E9%83%A8%E7%9A%84%20AEMO%20Wallumbilla%20%E5%A4%A9%E7%84%B6%E6%B0%94%E6%97%A5%E5%89%8D%E5%87%80%E9%A2%9D%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 12 <span>/</span> 天然气 <span>/</span> 澳大利亚东部</p><h1>澳大利亚东部的 AEMO Wallumbilla 天然气日前净额交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag counter">不满足</span></a><a href="#dmr">卖方 <span class="tag counter">不满足</span></a></div><p>固定收发瓶颈可留下跳跃。两侧分别考察本方有责的故障。</p></div><p>Wallumbilla 天然气按气日交割，日前净额订单簿在交割日前一天 9 至 13 时连续撮合，<span class="tex">T</span> 为 13 时，每手 <span class="tex">\delta=100</span> GJ。之后可做非净额日前及当日交易，原净额交割义务仍须安排运输和交收，最终逐笔核算配对后的偏差。<a href="https://www.aemo.com.au/-/media/files/gas/gas_supply_hubs/market_operations/gsh-exchange-agreement.pdf?hash=57753E70C5DF2E334449D246150A7AC7&rev=94860e2e688b4adcbb0b9d3593846af6&sc_lang=en#page=123" target="_blank" rel="noopener noreferrer">AEMO 交易协议 v17.1，2026-08-21，§§13–15 及附表 4 第 1.12、1.14 项</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>取工业用气商与气源商，限定净额后各仅一笔交割义务。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。净量为正，受已订管容约束。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p><a href="https://www.aemo.com.au/-/media/files/gas/gas_supply_hubs/settlements-and-payments/settlements/settlements-prudential-methodology.pdf?rev=ee8f31c3977d462c8c31ac2e325574d8&sc_lang=en#page=13" target="_blank" rel="noopener noreferrer">结算方法 v5.3，2022-10-06，§§3.1.1、3.1.6–10 及表 1</a>对净额产品按地点气日加权均价 <span class="tex">\widetilde P</span> 计差。令 <span class="tex">x_B=h,x_S=s</span>，<span class="tex">\widetilde Q</span> 为双方匹配申报的交收量，未有效申报按足量结算。本人负责、对方负责、无责时 <span class="tex">\widetilde r_i</span> 依次为 <span class="tex">1,-1,0</span>。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\widetilde v_B&amp;=\widetilde Q-h,\qquad \widetilde v_S=s-\widetilde Q,\\
+\widetilde J_i&amp;=\widetilde P\left(\widetilde v_i+
+ 0.25\widetilde r_i|\widetilde v_i|\mathbf1_{\{|\widetilde v_i|\ge0.05x_i\}}\right),\\
+C_{i,T}(x_i)&amp;=\inf_{y\in Y_i}\mathbb E_T[K_i(y)+A_i(\widetilde Q,y)+\widetilde J_i].
+\end{aligned}</div></div>
+<p><span class="tex">y</span> 为后续另购或转售策略，受整手、深度及剩余管容约束。<span class="tex">K_i</span> 含其价款、费和履约成本，<span class="tex">A_B</span> 为用气净成本，<span class="tex">A_S</span> 为供气成本。假设照实申报，无免责争议。达到 5% 时，附加项按<strong>全部偏差</strong>计。多笔配对须分别判断门槛，不能只看总净仓。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仓位基数、订约容量</td>
+<td>已知</td>
+<td>合同</td>
+<td>可交收范围</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,y</span></td>
+<td>可控</td>
+<td>本方按当时信息报撤</td>
+<td>交易、运输</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q,\widetilde P</span></td>
+<td>未知</td>
+<td>订单撮合、全地点成交</td>
+<td>合同价款和偏差价</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde Q,\widetilde r_i</span></td>
+<td>未知</td>
+<td>交收、故障、双方确认</td>
+<td>是否越界、谁付附加款</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p><strong>规则算例</strong>　风险中性、信用充足，设相关成交均为 10 澳元/GJ，调仓不改变地点均价。分别考察本方负有责任的收气或供气设备故障，发生在交易调整结束后。无后续可用深度，正常足量，故障时仅能交收 3800 GJ。假设原有运力至少为 4100 GJ。其余成本对实量线性。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{array}{c|rrr}
+x&amp;3900&amp;4000&amp;4100\\\hline
+\lvert v\rvert/x&amp;2.56\%&amp;5\%&amp;7.32\%\\
+J_B&amp;-1000&amp;-1500&amp;-2250\\
+J_S&amp;1000&amp;2500&amp;3750
+\end{array}</div></div>
+<p>两行二阶差分均为 <span class="tex">-250</span> 澳元。正常情景仿射，故障概率若为外生 <span class="tex">\rho&gt;0</span>，期望二阶差分仍为 <span class="tex">-250\rho</span>。两行对应不同责任情景。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>可能非凸</td>
+<td>不满足，故障时 <span class="tex">m_B</span> 从 500 升至 750</td>
+<td>固定收气瓶颈留下跳点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>可能非凸</td>
+<td>不满足，故障时 <span class="tex">c_S</span> 从 1500 降至 1250</td>
+<td>连续可供量可平滑，未必恢复凸性</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="fr-gas.html"><small>← 上一篇</small>法国 · EEX PEG 日内</a><a href="nz-gas.html"><small>下一篇 →</small>新西兰 · emsTradepoint TRS 当日</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

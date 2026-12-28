@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎样判断边际价值递减？ · 履约市场调研</title><meta name="description" content="关市后的剩余履约成本、离散凸性与需求波动造成的平滑效应。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="method"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" aria-current="page">判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/README.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#test">怎样读结论</a><a href="#research">优先核实的证据</a></nav>
+
+</div></aside>
+<article class="paper"><p class="kicker">研究方法 <span>/</span> DMR</p><h1>怎样判断边际价值递减？</h1><p class="method-lead">买方看多买一手能节省多少，卖方看多卖一手会增加多少成本。两者都可以通过剩余履约成本的二阶差分来检验。</p><section id="test"><h2>怎样读结论</h2><p><span class="tex">t</span> 是滚撮中的报价时点，<span class="tex">T</span> 是选定交易窗口的关市时点。买方买入、卖方卖出各记正。价格与数量可以相关。带波浪线的量在决策时尚未确定，策略只能使用当时已知信息。关市后写 <span class="tex">h,s</span> 表示已实现的净合同头寸，库存、计划及历史合同状态另计。<span class="tex">C_i</span> 是未来最优净成本，收入计负，历史交易款不再扣一次。</p>
+<p>固定 <span class="tex">T</span> 时信息、其他独立状态和外生冲击分布，只改一手 <span class="tex">\delta</span>，允许关市后的决策重新优化。基准为风险中性、信用充足、后市价格接受。当前策略性报价及成交概率影响总目标，不把整个订单簿博弈的收益当作履约价值。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+m_B(h)&amp;=C_B(h)-C_B(h+\delta),&amp;
+m_B(h+\delta)\le m_B(h)&amp;\iff\Delta_\delta^2 C_B(h)\ge0,\\
+c_S(s)&amp;=C_S(s+\delta)-C_S(s),&amp;
+c_S(s+\delta)\ge c_S(s)&amp;\iff\Delta_\delta^2 C_S(s)\ge0,\\
+\Delta_\delta^2 C(x)&amp;=C(x+2\delta)-2C(x+\delta)+C(x).
+\end{aligned}</div></div>
+<ul>
+<li><strong>满足·恒定</strong>也属于弱单调。标为<strong>满足·严格性待核实</strong>时，弱单调已有证明，实际斜率在哪些区间严格变化还需要分布或容量数据。</li>
+<li><strong>不满足</strong>表示该机制下有符合文中假设的反例，不能作一般性保证。算例用于检验公式，不代表历史成交或实际发生频率。</li>
+<li><strong>待核实</strong>表示现有证据不足，或没有可供比较的相邻三档合规头寸。不能用整批差分代替一手差分。</li>
+</ul>
+<p><strong>共同的充分条件。</strong> 若每个情景下净成本对头寸和后续决策联合凸，联合可行域凸，且信息与冲击分布固定，则可在每个信息节点按同一比例混合两套可行策略。混合策略非预见，成本不超过相应加权平均。取期望再优化可得 <span class="tex">C_i</span> 凸。后续有整手约束时，需另证离散差分有序。</p>
+<p><strong>平滑和凸性分别检验。</strong> 以买方不可调的需求 <span class="tex">\widetilde D</span> 为例，双价差 <span class="tex">\widetilde w=\widetilde V^--\widetilde V^+\ge0</span>。仅有双价结算时，单手边际为</p>
+<div class="equation" tabindex="0"><div class="tex display">m_B(h)=\int_h^{h+\delta}
+\left(\mathbb E_T[\widetilde V^+]
++\mathbb E_T[\widetilde w\,\mathbf1_{\{\widetilde D&gt;z\}}]\right)\,dz.</div></div>
+<p>需求的价差加权分布没有原子时，连续延拓的单位边际无跳跃。只有价格波动、折点固定时，跳跃仍可保留。实际按手交易只能观察相邻差分，连续性描述的是延拓。跨过门槛整笔重算、历史权重重算等机制即使经平均变平滑，也未必满足 DMR。</p>
+</section>
+<section id="research"><h2>优先核实的证据</h2><ul>
+<li><strong>回收和重定价</strong>　法国 PEG 需要订阅账户的日偏差及适用日记录，澳大利亚需要配对明细、归责和可替代管容，山东需要适用月参数与实际返还基数。</li>
+<li><strong>后续交易可行性</strong>　荷兰产品表与操作说明对交割后截止钟点有出入。应核对适用版本和成交深度。印度需要实际分配比例、网损折算及申报步长。德国电力的严格性取决于具体设备成本。</li>
+<li><strong>实物与合规边界</strong>　南部非洲需要现行控制区间返还规则。焦煤需要配库队列和运价，动力煤需核对成交活跃度、套保额度和整批终仓。大商所两份品种附件原链未能直接读取，正文标明转载核读来源。</li>
+<li><strong>时间口径</strong>　整理于 2026 年 12 月。取各篇标明的合约、费率月份或规则版本，包含历史和已挂牌远月样本。条款及版本差异见正文，未核定的规则不能外推为全市场现行费率。</li>
+</ul>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="./#markets"><small>← 返回</small>全部市场</a><a href="gb-power.html"><small>下一篇 →</small>大不列颠 · Nord Pool 日内连续</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

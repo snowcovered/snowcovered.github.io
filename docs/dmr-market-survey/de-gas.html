@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德国的 EEX THE 天然气小时连续交易市场 · 履约市场调研</title><meta name="description" content="逐时累计超限费叠加气日双价。工业用量同时影响缺口和容差，锁定进口量可留下折点。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%BE%B7%E5%9B%BD%E7%9A%84%20EEX%20THE%20%E5%A4%A9%E7%84%B6%E6%B0%94%E5%B0%8F%E6%97%B6%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 10 <span>/</span> 天然气 <span>/</span> 德国</p><h1>德国的 EEX THE 天然气小时连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>工业用量同时影响缺口和容差，锁定进口量可留下折点。</p></div><p><a href="https://www.eex.com/fileadmin/EEX/Downloads/Rules/Trading_Conditions/20261218_EEX_Trading_Conditions_0076a_E_FINAL.pdf#page=25" target="_blank" rel="noopener noreferrer">交易细则 0076a §§17、33–34</a>规定双向连续撮合，按簿上限价成交。选 <a href="https://www.eex.com/fileadmin/EEX/Downloads/Rules/Contract_Specifications/20261218_EEX_Contract_Spezifications_0107a_E_FINAL.pdf#page=16" target="_blank" rel="noopener noreferrer">THE 普通小时合约 0107a §§1.2.1–1.2.6</a>，在虚拟点交付气日最后一小时（德国时间 05:00–06:00）的天然气，每手 1 MWh，<span class="tex">T=02{:}00</span> 关市。此后仍可通过双边交易修正未来小时，末小时重新提名截至 04:29，气日结束后不得跨组转移偏差。<a href="https://www.tradinghub.eu/Portals/0/DLC%20-%20Vertragsbedingungen%20BKV/240701_THE_Terms%20and%20Conditions%20Balancing%20Group%20Contract.pdf?ver=CQsBBIrU2cAMkDVccJzX0g%3D%3D#page=11" target="_blank" rel="noopener noreferrer">THE 平衡组合同 2024-10-01 版 §§9–10、14</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>买方为服务小时计量工业用户的平衡组，卖方为同气质进口组。<span class="tex">h^0,s^0</span> 是末小时初始净购、净售，成交量分别买、卖为正。价格计入交易及气权转移费。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+&amp;\min_{\pi_B}\mathbb E_t[\sum_k\tilde p_{Bk}\tilde q_{Bk}+C_{B,T}(\tilde h)],
+&amp;&amp;\tilde h=h^0+\sum_k\tilde q_{Bk},\\
+&amp;\max_{\pi_S}\mathbb E_t[\sum_k\tilde p_{Sk}\tilde q_{Sk}-C_{S,T}(\tilde s)],
+&amp;&amp;\tilde s=s^0+\sum_k\tilde q_{Sk}.
+\end{aligned}</div></div>
+<p>令 <span class="tex">\tilde d_{ir}</span> 为第 <span class="tex">r</span> 小时剔除所考察合约和后续交易后的分配出量减入量，<span class="tex">H</span> 为末小时，<span class="tex">y_r</span> 为场外净购，<span class="tex">Y_r=\sum_{\ell\le r}y_\ell</span>。规定 <span class="tex">z_B=-h,z_S=s</span>。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\tilde X_{ir}&amp;=\sum_{\ell\le r}\tilde d_{i\ell}-Y_r+\mathbf1_{r=H}z_i,\\
+C_{i,T}(u)&amp;=\min_{y\in\mathcal A_i}\mathbb E_T\!\left[
+\sum_r\tilde F_{ir}(y_r)+\tilde K_i+
+\tilde f\sum_r[|\tilde X_{ir}|-\tilde b_i]_+
++\tilde V^-[\tilde X_{iH}]_+-\tilde V^+[-\tilde X_{iH}]_+\right],\\
+&amp;\quad u_B=h,\quad u_S=s,\quad
+\tilde b_B=0.075\tilde D_{\rm RLM},\quad \tilde b_S=0 .
+\end{aligned}</div></div>
+<p><a href="https://tradinghub.eu/en-gb/Publications/Prices/Imbalance-Prices" target="_blank" rel="noopener noreferrer">日终偏差价</a>按合同第 14 条计算。取均价为正的普通日，缺额价 <span class="tex">\tilde V^-</span> 取日前和日内加权均价上浮 2% 与合资格最高平衡买价之大者，盈余价 <span class="tex">\tilde V^+</span> 取下浮 2% 与最低卖价之小者。另按<a href="https://tradinghub.eu/de-de/Ver%C3%B6ffentlichungen/Preise/Flexibilit%C3%A4tskostenbeitrag" target="_blank" rel="noopener noreferrer">逐时累计偏差</a>收费。仅当第一顺位平衡产品双向调用并产生成本时，<span class="tex">\tilde f</span> 取加权买卖价差的一半，否则为零。工业计量日量的 7.5% 容差只抵扣小时超限量，日净额无容差。</p>
+<p>假设实际用气及锁定的供气提名不受末段交易影响，<span class="tex">\tilde K_i</span> 包含气源成本或负零售收入、热值差及中性分摊。<span class="tex">\mathcal A_i</span> 限于按当时信息选择、逐小时匹配可得的整数 kWh 区间，过期取零，净支出 <span class="tex">\tilde F_{ir}</span> 凸。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">h^0,s^0,\pi_i</span></td>
+<td>初仓已知</td>
+<td>自定报价</td>
+<td>下单</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde p,\tilde q,\tilde h,\tilde s</span></td>
+<td>未知</td>
+<td>撮合至关市</td>
+<td>交易款和末小时头寸</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde F,y</span></td>
+<td>后续报价未定</td>
+<td>看见深度后选择</td>
+<td>修正成本及可行量</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde d,\tilde D_{\rm RLM},\tilde K</span></td>
+<td>部分已知</td>
+<td>提名、计量及复核</td>
+<td>累计缺口和容差</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde V^\pm,\tilde f</span></td>
+<td>未定</td>
+<td>管网交易和结算</td>
+<td>日结斜率与超限费</td>
+</tr>
+</tbody></table></div>
+<p>固定情景在零缺口及容差边缘有潜在折点。需求误差可移动两者。已锁定进口量时，单纯的平衡价波动通常只改变斜率。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>取风险中性、信用充足及后续价格外生。证明时统一换算为 kWh，一手为 1000 kWh。各项都是 <span class="tex">Y_r</span>、<span class="tex">Y_r-Y_{r-1}</span> 或 <span class="tex">z_i-Y_H</span> 的凸函数。对两套策略逐坐标平均后分别向下和向上取整，任一差量也只会取其平均值相邻两整数，仍可行且总成本不增。按信息节点取整保留非预见性，故取期望及最优化后在整手网格仍凸。下表恢复以 MWh 为单位。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td><span class="tex">C_B(h)</span> 离散凸</td>
+<td>满足·严格性待核实，<span class="tex">C_B(h)-C_B(h+1)</span> 非增</td>
+<td>日量误差可平滑容差折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td><span class="tex">C_S(s)</span> 离散凸</td>
+<td>满足·严格性待核实，<span class="tex">C_S(s+1)-C_S(s)</span> 非减</td>
+<td>进口提名固定时折点可保留</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="gb-gas.html"><small>← 上一篇</small>大不列颠 · ICE Endex NBP OCM</a><a href="fr-gas.html"><small>下一篇 →</small>法国 · EEX PEG 日内</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

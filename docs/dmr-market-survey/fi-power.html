@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芬兰的 Nord Pool 电力日内连续交易市场 · 履约市场调研</title><meta name="description" content="单价另加绝对偏差费。实耗与实发移动零偏差点，零风出力的概率质量可留下折点。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E8%8A%AC%E5%85%B0%E7%9A%84%20Nord%20Pool%20%E7%94%B5%E5%8A%9B%E6%97%A5%E5%86%85%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 03 <span>/</span> 电力 <span>/</span> 芬兰</p><h1>芬兰的 Nord Pool 电力日内连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>实耗与实发移动零偏差点，零风出力的概率质量可留下折点。</p></div><p>取芬兰区内 15 分钟实物电力，日前成交后可在连续订单簿调仓，每手 <span class="tex">\delta=0.025</span> MWh。区内关市 <span class="tex">T</span> 与交割开始、双边合同首次报送截止重合，后续核对已报合同，eSett 按区和时段结算净偏差。<a href="https://www.nordpoolgroup.com/49bf28/globalassets/download-center/rules-and-regulations/b.3.1-product-specifications-nordic-and-baltic-valid-from-28.05.2026.pdf#page=6" target="_blank" rel="noopener noreferrer">产品规格，2026-05-28，§§3.1–3.2</a>、<a href="https://www.esett.com/app/uploads/2026/11/NBS-Handbook-v5.6.pdf#page=53" target="_blank" rel="noopener noreferrer">eSett 手册 v5.6，第 53 页</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>普通限价单按<a href="https://www.nordpoolgroup.com/4a813e/globalassets/download-center/rules-and-regulations/intraday-market-regulations-september-30.pdf#page=3" target="_blank" rel="noopener noreferrer">价格优先、同价时间优先，成交前可撤改</a>处理。取自担平衡责任的售电商与风场。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。普通限价单按手申报，限同一交割期，反向调仓不改变设备容量。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p><a href="https://www.esett.com/app/uploads/2026/11/NBS-Handbook-v5.6.pdf#page=79" target="_blank" rel="noopener noreferrer">手册 §§7.1.3、7.4.1–2</a>对净偏差用单价 <span class="tex">\widetilde V</span>，另就偏差绝对量收 <span class="tex">f</span>，按实耗或实发收 <span class="tex">a</span>。<a href="https://www.fingrid.fi/en/electricity-market/balance-service/fees/" target="_blank" rel="noopener noreferrer">Fingrid 2026 年 12 月费表</a>给出 <span class="tex">f=1.15,\ a=0.20</span> 欧元/MWh。周固定费省略。不另设免罚带。</p>
+<p>设两者均不提供调节服务，关市后无再交易、无自主移峰或弃风。<span class="tex">\widetilde D,\widetilde G</span> 为结算负荷和上网量，<span class="tex">R,A</span> 分别为零售收入和生产成本。正缺口付款，负值表示净售余电，偏差费两边都收。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\Phi(d)&amp;=\widetilde Vd+f|d|,\\
+C_{B,T}(h)&amp;=\mathbb E_T[\Phi(\widetilde D-h)+a\widetilde D-R(\widetilde D)],\\
+C_{S,T}(s)&amp;=\mathbb E_T[\Phi(s-\widetilde G)+a\widetilde G+A(\widetilde G)].
+\end{aligned}</div></div>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、<span class="tex">f,a</span></td>
+<td>已知</td>
+<td>合同与适用月费表</td>
+<td>费用和净量</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i</span></td>
+<td>可控</td>
+<td>本方限价、数量、撤单</td>
+<td>成交机会</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q</span></td>
+<td>未知</td>
+<td>订单相遇时共同决定</td>
+<td>成交价款、费和终仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde D,\widetilde G</span></td>
+<td>未知</td>
+<td>交割计量</td>
+<td>折点、实量费、供用电</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde V</span></td>
+<td>未知</td>
+<td>调节市场结果</td>
+<td>两侧基础价</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>取风险中性、信用充足的价格接受者，固定 <span class="tex">T</span> 时信息和联合分布，允许量价相关。单条路径下，缺口由负转正时斜率从 <span class="tex">\widetilde V-f</span> 升至 <span class="tex">\widetilde V+f</span>，跳幅为 2.30 欧元/MWh。期望保凸。无原子时连续延拓的导数满足</p>
+<div class="equation" tabindex="0"><div class="tex display">-C_B'(h)=\mathbb E_T[\widetilde V]+f(2\Pr_T(\widetilde D&gt;h)-1),\qquad
+C_S'(s)=\mathbb E_T[\widetilde V]+f(2\Pr_T(\widetilde G&lt;s)-1).</div></div>
+<p>一手边际为对应曲线在这一手上的积分。误差分布若在某段无质量，该段可平坦。零风出力有原子时，期望仍可保留折点。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>凸，折点在实耗</td>
+<td>满足·严格性待核实，<span class="tex">m_B</span> 非增</td>
+<td>连续负荷可平滑，单价随机只平移</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>凸，折点在实发</td>
+<td>满足·严格性待核实，<span class="tex">c_S</span> 非减</td>
+<td>连续出力可平滑，零出力需单查</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="jp-power.html"><small>← 上一篇</small>日本东京供电区 · JEPX 时间前</a><a href="fr-power.html"><small>下一篇 →</small>法国 · Nord Pool 日内连续</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

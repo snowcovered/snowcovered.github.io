@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南部非洲的 SAPP 跨境电力日内连续交易市场 · 履约市场调研</title><meta name="description" content="平衡市场及控制区间偏差返还。区域净差移动返还边界，未来还电价值与现金结算价次序未知。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%8D%97%E9%83%A8%E9%9D%9E%E6%B4%B2%E7%9A%84%20SAPP%20%E8%B7%A8%E5%A2%83%E7%94%B5%E5%8A%9B%E6%97%A5%E5%86%85%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 08 <span>/</span> 电力 <span>/</span> 南部非洲</p><h1>南部非洲的 SAPP 跨境电力日内连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag pending">待核实</span></a><a href="#dmr">卖方 <span class="tag pending">待核实</span></a></div><p>区域净差移动返还边界，未来还电价值与现金结算价次序未知。</p></div><p>双边、远期实物及日前交易后，SAPP 的 IDM 按小时连续撮合，交割前一小时 <span class="tex">T</span> 关市，成交须具备跨区输电能力。部分报价会转入平衡市场，2026 年 6 月月报称平衡市场自开市以来尚未激活订单。随后按计划送受电，控制区管理偏差。<a href="https://sapp.co.zw/market-overview-0" target="_blank" rel="noopener noreferrer">SAPP 市场概览，IDM 及实施分工</a>、<a href="https://sapp.co.zw/sites/default/files/SAPP%20Market%20Performance%20Report%20-%20June%202026.pdf#page=3" target="_blank" rel="noopener noreferrer">2026 年 6 月市场报告，第 3 页</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>考察分别承担区际净差的进口、出口公用事业组合。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。另将跨境输电及网损收费并入 <span class="tex">\widetilde F_i</span>，统一以调度边界电量计。每手 <span class="tex">\delta</span> 取平台实际允许步长，未查实数值。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p><a href="https://www.sapp.co.zw/sites/default/files/SAPP%20New%20Entrant%20Guideline.pdf#page=16" target="_blank" rel="noopener noreferrer">SAPP 新成员指南，第 16 页</a>所述区际机制，首 25 MW 在相似时段以电量返还，超过部分按日前价和系统频率等以现金结算。区内成员可另有协议。<a href="https://www.sapp.co.zw/sites/default/files/R02-SAPP%20MONTHLY%20REPORT%20FEBRUARY%202026.pdf#page=3" target="_blank" rel="noopener noreferrer">2026 年 2 月报告，第 3 页</a>记录方法修订讨论，该门槛是否沿用待核实。</p>
+<p><strong>模型假设</strong>　取一小时、无平衡激活、其他区际流固定。用指南所述机制做敏感性分析，<span class="tex">\tau=25</span> MWh。正缺口 <span class="tex">d</span> 须日后还电，负缺口对应收电权。以 <span class="tex">\widetilde u</span> 表示带内每单位返还的机会成本，<span class="tex">\widetilde V^-,\widetilde V^+</span> 表示超限付价与收价。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\Phi(d)&amp;=\widetilde u\,[d]_{-\tau}^{\tau}
+ +\widetilde V^-(d-\tau)_+-\widetilde V^+(-d-\tau)_+,\\
+C_{B,T}(h)&amp;=\inf_{0\le y\le b_B}\mathbb E_T[K_B(y)+\Phi(\widetilde D-h-y)],\\
+C_{S,T}(s)&amp;=\inf_{0\le y\le b_S}\mathbb E_T[K_S(y)+\Phi(s-\widetilde G-y)] .
+\end{aligned}</div></div>
+<p>方括号为截断。<span class="tex">y</span> 是依已知信息调用的本地备用，<span class="tex">b_i</span> 受爬坡和容量限制，<span class="tex">K_i</span> 为调节净成本。<span class="tex">\widetilde D,\widetilde G</span> 已含本区其他固定合同和物理余缺。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、本地备用</td>
+<td>已知部分</td>
+<td>合同与可用机组</td>
+<td>头寸及调节范围</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,y</span></td>
+<td>可控</td>
+<td>本方报单、后续调用</td>
+<td>交易与生产</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q</span></td>
+<td>未知</td>
+<td>订单与输电余量</td>
+<td>成交款、终仓及过网费</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde D,\widetilde G</span></td>
+<td>未知</td>
+<td>区际计量与调度</td>
+<td>跨越返还带的位置</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde u,\widetilde V^\pm</span></td>
+<td>部分未知</td>
+<td>未来还电时段、频率与结算规则</td>
+<td>三段斜率</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足、后市价格外生。若逐情景 <span class="tex">\widetilde V^+\le\widetilde u\le\widetilde V^-</span> 且调节连续、成本凸，三段斜率有序，联合凸经优化保留。指南不足以证明返还价值位于两价之间，还需现行分摊规则和返还台账。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>返还带内外分段</td>
+<td>待核实，斜率有序才可据此推得 <span class="tex">m_B</span> 非增</td>
+<td>连续净需求可平滑两处折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>备用与还电共同定价</td>
+<td>待核实，同条件可得 <span class="tex">c_S</span> 非减</td>
+<td>随机出力移动边界，仅频率波动主要改斜率</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="in-power.html"><small>← 上一篇</small>印度 · IEX 区域日内</a><a href="gb-gas.html"><small>下一篇 →</small>大不列颠 · ICE Endex NBP OCM</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

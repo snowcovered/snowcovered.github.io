@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美国的 NYMEX Henry Hub 天然气期货市场 · 履约市场调研</title><meta name="description" content="按月实交，逐日管理产量和库存。需求与实交流量可移动临界点，固定管容和库容仍可约束边际。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E7%BE%8E%E5%9B%BD%E7%9A%84%20NYMEX%20Henry%20Hub%20%E5%A4%A9%E7%84%B6%E6%B0%94%E6%9C%9F%E8%B4%A7%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 14 <span>/</span> 天然气 <span>/</span> 美国</p><h1>美国的 NYMEX Henry Hub 天然气期货市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>需求与实交流量可移动临界点，固定管容和库容仍可约束边际。</p></div><p><a href="https://www.cmegroup.com/markets/energy/natural-gas/natural-gas" target="_blank" rel="noopener noreferrer">CME Globex 的 NG 月合约</a>每手 <span class="tex">\delta=10000</span> MMBtu，通常在交割月首日前第三个营业日终止连续交易，记为 <span class="tex">T</span>。末日 17 时前仍可按规则 538 以关联头寸交换平仓，余仓在 Henry Hub 买方互联点交割，按管道条件尽量均匀流动，最终按实量调款。<a href="https://www.cmegroup.com/content/dam/cmegroup/rulebook/NYMEX/2/220.pdf" target="_blank" rel="noopener noreferrer">NYMEX 第 220 章 §§220102–107</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>期货在中央限价订单簿撮合。取已落实管容、无关联交换安排的供气商买方与产气商卖方。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。忽略资金时间价值，按手申报，限于可交割的持仓额度。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p>依据 §§220102.B、220105.D、220107.C，容许交割量上下浮动 2%，按最终结算价 <span class="tex">\widetilde P</span> 调款。逐日盯市与名义交割款合并已得到上式成交价款，只补实际量差。模型取逐日外生实交系数 <span class="tex">\widetilde a_j</span>，<span class="tex">\widetilde Q_j(x)=\widetilde a_j x</span>，<span class="tex">0.98\le\sum_j\widetilde a_j\le1.02</span>，偏差来自管输条件。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+C_{B,T}(h)&amp;=\inf_{y_B}\mathbb E_T\!\left[\widetilde P(\textstyle\sum_j \widetilde Q_j(h)-h)
+ +\sum_j [\widetilde K_{Bj}(z_j,I_j)-R_j(\widetilde D_j)]\right],\\
+C_{S,T}(s)&amp;=\inf_{y_S}\mathbb E_T\!\left[\widetilde P(s-\textstyle\sum_j \widetilde Q_j(s))
+ +\sum_j [\widetilde K_{Sj}(z_j,I_j)+A_j(g_j)]\right],\\
+I_j-I_{j-1}&amp;=
+\begin{cases}
+\widetilde Q_j(h)+z_j-\widetilde D_j &amp; (B),\\
+g_j+z_j-\widetilde Q_j(s) &amp; (S).
+\end{cases}
+\end{aligned}</div></div>
+<p><span class="tex">y_i</span> 按每日可见信息选择现货净购 <span class="tex">z_j</span>、库存 <span class="tex">I_j</span> 及卖方产量 <span class="tex">g_j</span>。假设有连续可调的双边气源，<span class="tex">\widetilde K</span> 含现货净支出、运输和储气费，<span class="tex">R,A</span> 是售气收入、采气成本。固定期初和期末库存，对库存、注采速率、产量和管输量设上下界。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、库容、管容</td>
+<td>已知</td>
+<td>合同、设施</td>
+<td>可持手数与流量</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,\widetilde p,\widetilde q</span></td>
+<td>报价可控，成交未知</td>
+<td>期货订单簿</td>
+<td>交易款和交割义务</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde P,\widetilde a_j</span></td>
+<td>未知</td>
+<td>最后结算及管道实测</td>
+<td>交割补差、到气量</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde D_j,\widetilde K_{ij}</span></td>
+<td>需求、现货价未知</td>
+<td>逐日计量、报价</td>
+<td>补购与售余</td>
+</tr>
+<tr>
+<td><span class="tex">y_i</span></td>
+<td>逐日可控</td>
+<td>按可用信息安排</td>
+<td>库存、生产、流量</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>取风险中性、信用充足、价格外生，允许气温与价格相关。假设现货买价不低于卖价，生产储运成本凸，无启停和最低批量。固定情景下交割补差仿射，库存平衡线性。可逐节点混合两套策略，故最优成本凸。这里只将头寸延拓再取整手值，后续变量本就假定可分。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>凸的库存调度成本</td>
+<td>满足·严格性待核实，<span class="tex">m_B</span> 非增</td>
+<td>气温移动补购点，固定库容仍可留折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>凸的产运成本</td>
+<td>满足·严格性待核实，<span class="tex">c_S</span> 非减</td>
+<td>实际交收量移动产能临界点，仅价格随机未必</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="nz-gas.html"><small>← 上一篇</small>新西兰 · emsTradepoint TRS 当日</a><a href="cn-coking-coal.html"><small>下一篇 →</small>中国大陆 · 大商所 JM</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>
