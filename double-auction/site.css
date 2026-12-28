@@ -1,0 +1,51 @@
+:root{--ink:#142f39;--blue:#17577d;--muted:#536c76;--rule:#cfdde0;--sea:#006c62;--pale:#eff7f6}
+*{box-sizing:border-box}body{margin:0 auto;background:#f7f9f9;color:var(--ink);font:16px/1.72 "Microsoft YaHei UI","PingFang SC",sans-serif}header,.grid{margin:0 2.7vw}.heading,nav,.toolbar,form,#choices,footer,.tags,.evidence{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.heading{padding-top:16px;justify-content:space-between}h1{margin:0;font-size:24px;letter-spacing:.02em}h1 span{font-size:17px;font-weight:500;color:var(--sea);margin-left:10px}
+nav{gap:22px;font-size:14px;margin:2px 0 12px}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}small,.authors,.status,.note{color:var(--muted);font-size:13px}
+input,select,button{font:inherit;font-size:13px;padding:7px;border:1px solid #b3c6cb;border-radius:5px;background:white;color:var(--ink);max-width:220px}input{min-width:220px;flex-grow:1}input:focus,select:focus,a:focus-visible,button:focus-visible{outline:3px solid #cf802a}button,summary,select{cursor:pointer}button{color:var(--sea);font-weight:600}#choices{display:contents}#filter select{max-width:136px}.toolbar{padding:10px 0;font-size:14px;gap:18px}.toolbar small{margin-left:auto}
+.grid,.matrix{background:white;overflow:auto;border:1px solid var(--rule);border-radius:7px;position:relative}.grid{max-height:65vh;min-height:220px;scrollbar-color:#769a9f #deeaed}
+table{border-collapse:separate;border-spacing:0;text-align:left;width:max-content;font-size:14px}td,th{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);width:236px;max-width:236px;padding:0;vertical-align:top}
+th{background:var(--pale);padding:9px 12px}thead th{position:sticky;top:0;background:#193f4c;color:white;z-index:2}thead small{display:block;color:#d5e8ed;font-size:12px;font-weight:400}
+thead b{font:600 20px/1.35 Georgia,serif}thead span{margin-left:12px;color:#bce6df;font-size:13px}#grid th:first-child{position:sticky;left:0;z-index:1;text-align:center;width:48px;vertical-align:middle}#grid thead th:first-child{z-index:3}
+td a{display:block;padding:12px;color:var(--ink);text-decoration:none;min-height:113px}td strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.4;overflow-wrap:anywhere}td a:hover,td a:focus{background:#ebf4fb;outline-offset:-3px}td small{display:block;margin-top:7px;font-size:12px}td a[data-rel="高度相关"]{border-left:4px solid var(--sea);background:#edf9f4}
+main{max-width:980px;margin:24px auto;padding:0 20px 90px}h2{font-size:25px;margin:42px 0 12px}article{background:white;margin:12px 0 24px;padding:26px 32px;border:1px solid var(--rule);border-radius:9px;scroll-margin-top:18px;overflow-wrap:anywhere}article:target{border-color:#008471;box-shadow:0 0 0 3px #acdacf;outline:none}h3{font:600 24px/1.28 Georgia,"Microsoft YaHei",serif;margin:8px 0}h4{font-size:16px;color:var(--sea);margin:19px 0 6px}p{margin:6px 0}.meta,b{color:var(--sea)}.meta,.links,footer,summary,.evidence{font-size:14px}.links{margin:8px 0}.links strong{color:#95501d}.tags span{font-size:12px;background:var(--pale);border-radius:4px;padding:2px 6px}.q{font-size:17px;font-weight:600;margin:16px 0}.block{overflow:auto;background:#f5f8fa}.katex{font-size:1.06em}.katex-display{margin:.65em 0}.katex-display>.katex{text-align:left;padding:0 14px}.error{color:maroon}details{margin:12px 0;background:#f8faf9;padding:9px 12px}summary{font-weight:600;color:var(--blue)}li{margin:6px 0}.evidence{gap:4px 19px}footer{margin-top:18px;border-top:1px solid var(--rule);padding-top:10px}footer small{margin-left:auto}.matrix td,.matrix th{width:136px;padding:10px}.matrix th:first-child{width:170px;position:sticky;left:0}
+@media(max-width:700px){article{padding:18px}main{padding:0 10px}h1{font-size:20px}h1 span{font-size:15px}h3{font-size:21px}nav{gap:6px 14px}#choices,form{gap:5px}.toolbar small{display:none}}
+thead b{color:white}#grid th:first-child{font-variant-numeric:tabular-nums}#grid th:not(:first-child) small{color:#d6ecf2}.meta{font-weight:500}.status{margin-top:6px}
+main{overflow-wrap:anywhere}
+.tex:not(.block){display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;padding:2px 0}
+@media(max-width:700px){details ul{padding-inline-start:20px}.tags span,.evidence a,footer>*{min-width:0;max-width:100%}}
+
+main>p:has(>a:first-child):has(>a+a){display:flex;gap:4px 19px;flex-wrap:wrap}main>p>b:first-child{margin-right:6px}
+
+body{font-family:system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif}
+header,.grid{margin-inline:max(2.7vw,calc(50% - 880px))}
+.heading{padding-top:20px}
+nav{margin:7px 0 16px;gap:7px 20px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+#groups{display:flex;align-items:center;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+#groups button{background:none;border-color:transparent;font-weight:550;padding:6px 11px}
+#groups button[aria-pressed=true]{background:#193f4c;color:white}
+#groups button:hover{border-color:var(--sea)}
+#filter select{max-width:135px}input{max-width:unset}
+#more{display:none}
+.links{display:flex;gap:4px 17px;flex-wrap:wrap}
+.links a{overflow-wrap:anywhere}
+.method{background:white;border:1px solid var(--rule);padding:14px 21px;border-radius:9px}
+.method p{margin:10px 0}
+.matrix th:first-child{color:inherit;background:#eff7f6}
+.matrix thead th:first-child{background:#193f4c;z-index:3}
+h2[id]{scroll-margin-top:14px}
+.grid,.matrix{overscroll-behavior-inline:contain}
+@media(max-width:800px){
+  .heading{padding-top:12px;gap:3px}nav{font-size:13px;margin-bottom:10px;gap:5px 12px}
+  #groups{gap:1px;margin-bottom:8px;justify-content:space-between}#groups button{padding:6px 5px;font-size:12px}
+  #more{display:block;order:1}#filter button[type=reset]{order:2}
+  #choices{display:none}#filter.expanded #choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;order:3;flex-basis:100%}
+  #filter select{max-width:none;width:100%;font-size:14px}
+  #search{min-width:0;width:100px;font-size:16px}
+  .toolbar{gap:10px;padding:8px 0}
+  .grid{max-height:60svh}
+  h1 span{font-size:14px;margin-left:6px}
+  table{font-size:13px}.matrix th:first-child{width:108px;max-width:108px}
+  .links{gap:6px 12px}
+}
