@@ -79,6 +79,7 @@
       <span>按年份查阅交易策略和市场机制，比较报价、成交与信息学习。</span>
     </a>
     <div class="study-topics">
+      <a href="/double-auction/notes/">阅读笔记</a>
       <a href="/double-auction/#closest">模型对照</a>
       <a href="/double-auction/#supplement">结构补读</a>
       <a href="/double-auction/#history">历史补充</a>

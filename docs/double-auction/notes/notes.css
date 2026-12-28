@@ -1,0 +1,71 @@
+:root{--ink:#162f39;--green:#00685e;--muted:#506c75;--rule:#d4e1e2;--soft:#eef7f4;--width:1070px}
+*{box-sizing:border-box}
+body{margin:0;background:#fcfdfc;color:var(--ink);font:17px/1.9 system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif}
+header{border-bottom:1px solid var(--rule);background:white}
+header nav,main{width:min(var(--width),91%);margin:auto}
+header nav,.end,.active,h1,h3{display:flex;align-items:center}
+header nav,.end,.active{justify-content:space-between}
+header nav{height:62px;font-size:14px}
+.back{font-weight:650}
+a{color:var(--green);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid #bd6e14;outline-offset:3px}
+main{display:grid;grid-template-columns:212px minmax(0,1fr);gap:clamp(36px,6vw,92px);padding:48px 0 60px}
+aside{position:sticky;top:30px;align-self:start}
+h1,h2,h3,p{margin:0}
+h1{gap:10px;font-size:21px;margin:0 0 20px 8px}
+h1 svg,h3 span{color:var(--green)}
+aside nav a{color:#405d65;display:flex;gap:12px;align-items:center;padding:6px 12px;font-size:14px}
+aside nav a span,h3 span,.kicker,.eyebrow{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+aside nav a span{color:var(--muted);font-size:12px}
+aside nav .active{margin-bottom:10px;background:var(--soft);border-left:3px solid var(--green);font-weight:680;font-size:16px;color:var(--green)}
+.last{padding-left:40px}
+article{min-width:0;max-width:747px}
+article,section{scroll-margin-top:25px}
+.kicker,.eyebrow{font-size:14px;color:var(--green);font-weight:660}
+.kicker span{margin:0 6px;color:#81a39f}
+h2{font:700 clamp(30px,3vw,39px)/1.39 Georgia,"Microsoft YaHei UI","PingFang SC",sans-serif;margin:11px 0 14px;text-wrap:balance}
+h2 span{white-space:nowrap}
+.byline{font-size:14px;color:var(--muted);display:flex;gap:4px 21px;flex-wrap:wrap}
+.lead{border-top:1px solid var(--rule);margin-top:24px;padding-top:23px;font-size:19px;font-weight:500;line-height:1.8}
+section{margin-top:36px}
+h3{gap:13px;font-size:23px;line-height:1.5;text-wrap:pretty}
+h3 span{font:italic 22px/1.2 Georgia,serif}
+section p{margin-top:12px}
+.math{padding:4px 0;margin:14px 0;background:#f2f6f7;overflow-x:auto;scrollbar-width:thin}
+.katex{font-size:1.08em}
+.katex-display{margin:.72em auto;min-width:max-content;padding:0 8px}
+.math .katex{font-size:1.24em}
+#assumption{background:var(--soft);border-left:3px solid var(--green);margin-top:40px;padding:24px 30px 28px}
+#assumption h3{margin-top:4px}
+#assumption .math{background:transparent;padding:0;margin:0}
+strong{color:#004f47}
+footer{margin-top:34px}
+footer h3{font-size:16px}
+.paper-title{font:18px/1.5 Georgia,serif;display:block;margin:8px 0 13px;overflow-wrap:anywhere}
+.refs{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:14px}
+.refs a{border-bottom:1px solid var(--rule)}
+.end{font-size:14px;margin-top:35px;padding-top:16px;border-top:1px solid var(--rule)}
+@media(max-width:950px){
+ main{display:block;width:min(90%,720px);padding-top:23px}
+ aside{position:static;margin-bottom:22px}
+ h1{margin:0;font-size:18px}
+ aside nav{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:5px}
+ aside nav a,aside nav .last{padding:0;font-size:13px;gap:4px}
+ aside nav .active{display:none}
+}
+@media(max-width:600px){
+ body{font-size:16px;line-height:1.85}
+ header nav{height:48px;font-size:13px}
+ h2{font-size:clamp(25px,6.6vw,31px);line-height:1.42;margin:8px 0 12px}
+ .byline{font-size:13px;column-gap:13px}
+ .lead{margin-top:17px;padding-top:17px;font-size:17px}
+ h3{font-size:20px;gap:10px}
+ h3 span{font-size:19px}
+ section{margin-top:27px}
+ section p{margin-top:9px}
+ .math .katex{font-size:1.08em}
+ .long .katex{font-size:clamp(12px,3.65vw,17px)}
+ #assumption{margin-top:28px;padding:17px 16px 20px}
+ .paper-title{font-size:17px}
+}
