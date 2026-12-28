@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法国的 EEX PEG 天然气日内连续交易市场 · 履约市场调研</title><meta name="description" content="买方订阅 ALIZES，卖方普通日结。月结权重随偏差变，平滑未必恢复凸性。普通买方日结可保凸。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E6%B3%95%E5%9B%BD%E7%9A%84%20EEX%20PEG%20%E5%A4%A9%E7%84%B6%E6%B0%94%E6%97%A5%E5%86%85%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 11 <span>/</span> 天然气 <span>/</span> 法国</p><h1>法国的 EEX PEG 天然气日内连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag counter">不满足</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>月结权重随偏差变，平滑未必恢复凸性。普通买方日结可保凸。</p></div><p><a href="https://www.eex.com/fileadmin/EEX/Downloads/Rules/Trading_Conditions/20261218_EEX_Trading_Conditions_0076a_E_FINAL.pdf#page=25" target="_blank" rel="noopener noreferrer">交易细则 0076a §§17、33–34</a>规定双边连续撮合，普通限价单按簿上价格成交。选 <a href="https://www.eex.com/fileadmin/EEX/Downloads/Rules/Contract_Specifications/20261218_EEX_Contract_Spezifications_0107a_E_FINAL.pdf#page=13" target="_blank" rel="noopener noreferrer">PEG 1 MWh/d 日内合约 0107a §§1.2.1–1.2.6</a>，在虚拟点实物交收，覆盖法国时间 06:00 至次日 06:00 全气日。次日 <span class="tex">T=02{:}00</span> 关市后，仍可在 <a href="https://www.natrangroupe.com/sites/default/files/no/nominations-programmations-natran.pdf#page=5" target="_blank" rel="noopener noreferrer">03:00 前变更提名</a>，再按 TRF 区净偏差清算。</p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>取月末最后一个气日，双方实物流均在 NaTran 辖区。买方为已订 ALIZES 的终端供气商，卖方为无终端客户的进口商。<span class="tex">h^0,s^0</span> 为初始净购、净售量，买、卖各按本方方向记正，每手 1 MWh，价格含交易费影响。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+&amp;\min_{\pi_B}\mathbb E_t[\sum_k\tilde p_{Bk}\tilde q_{Bk}+C_{B,T}(\tilde h)],
+&amp;&amp;\tilde h=h^0+\sum_k\tilde q_{Bk},\\
+&amp;\max_{\pi_S}\mathbb E_t[\sum_k\tilde p_{Sk}\tilde q_{Sk}-C_{S,T}(\tilde s)],
+&amp;&amp;\tilde s=s^0+\sum_k\tilde q_{Sk}.
+\end{aligned}</div></div>
+<p><a href="https://www.natrangroupe.com/sites/default/files/se/section-d2-peg-equilibrage-20250723.pdf#page=10" target="_blank" rel="noopener noreferrer">NaTran 合同 D2，2024 年 4 月版，第 11–14、17 条</a>及<a href="https://www.natrangroupe.com/sites/default/files/ba/balancing-and-alizes-service-natran.pdf#page=4" target="_blank" rel="noopener noreferrer">服务说明第 4–5 页</a>规定，一般情况下，缺额价 <span class="tex">\tilde V^-</span>、盈余价 <span class="tex">\tilde V^+</span> 分别取 PEG 均价 <span class="tex">\tilde P</span> 加减其绝对值的 2.5%，再分别与管网最高买价取大、最低卖价取小，无干预则略去该项。令 <span class="tex">\tilde I</span> 表示 NaTran 当日未干预且服务适用的指示变量，此时买方按月净额结算，价按各适用日偏差绝对量加权。<span class="tex">R,A,H</span> 分别为此前适用日的净缺额、绝对量之和、均价乘绝对量之和。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\tilde L(x)&amp;=\tilde V^-[x]_+-\tilde V^+[-x]_+,\\
+\tilde M(x)&amp;=(R+x)\frac{H+\tilde P|x|}{A+|x|},\qquad \tilde x_B=\tilde D-h-y,\\
+C_{B,T}(h)&amp;=\min_{y\in\tilde Y_B}\mathbb E_T[\tilde F_B(y)+
+\tilde I\tilde M(\tilde x_B)+(1-\tilde I)(\tilde L(\tilde x_B)+\tilde M(0))+\tilde K_B],\\
+C_{S,T}(s)&amp;=\min_{y\in\tilde Y_S}\mathbb E_T[\tilde F_S(y)+\tilde L(s-\tilde G-y)+\tilde K_S].
+\end{aligned}</div></div>
+<p>若 <span class="tex">A+|x|=0</span>，月结成本取零。<span class="tex">\tilde x_B</span> 为买方缺额，<span class="tex">\tilde D,\tilde G</span> 为最终需求和进口分配量。当天服务不适用时仍须清算此前月内净额 <span class="tex">\tilde M(0)</span>。假设物理量不能再调，场外净购 <span class="tex">y</span> 受对手深度和提名匹配限制，<span class="tex">\tilde Y_i</span> 为关市时可见的含零区间，<span class="tex">\tilde F_i</span> 为凸交易净支出。<span class="tex">\tilde K_i</span> 含进气成本或负零售收入、订阅费和按终端交付量分摊的中性收支，假设分摊单价外生。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">h^0,s^0,R,A,H</span></td>
+<td>假设已知</td>
+<td>初仓及月内历史</td>
+<td>头寸和月结权重</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,\tilde p,\tilde q</span></td>
+<td>策略可控，成交未知</td>
+<td>买卖盘共同决定</td>
+<td>交易款及仓位</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde Y_i,\tilde F_i,y</span></td>
+<td>假设关市时可见报价</td>
+<td>各自选择可申报量</td>
+<td>末段补购或出售</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde D,\tilde G,\tilde K_i</span></td>
+<td>未定</td>
+<td>需求、进口分配与账单</td>
+<td>缺口及其他成本</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde I,\tilde P,\tilde V^\pm</span></td>
+<td>交易时未定</td>
+<td>管网干预和成交</td>
+<td>月结资格、日结价</td>
+</tr>
+</tbody></table></div>
+<p>连续量差可平滑日结折点。月结时持仓还会改变价格权重，平滑不保证凸性。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足，外部价格给定。取无场外对手的适用日，此前只有一日产生非零适用偏差，盈余 1 MWh、均价 60 欧元/MWh，当日均价 30。固定需求，<span class="tex">h=D-2,D-1,D</span> 时剔除常数的月结成本依次为 40、0、−60 欧元。月净额与价格权重一起变化，这组假设数值说明单靠外部气价给定不足以保证凸性。未订阅买方与卖方一样只适用日结，成本保凸。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>月结可非凸</td>
+<td>不满足，<span class="tex">C_B(h)-C_B(h+1)</span> 从 40 升至 60</td>
+<td>资格与历史权重决定弯曲方向</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>日结凸</td>
+<td>满足·严格性待核实，<span class="tex">\tilde V^-\ge\tilde V^+</span>，联合凸经优化后 <span class="tex">C_S(s+1)-C_S(s)</span> 非减</td>
+<td>进口波动可平滑折点</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="de-gas.html"><small>← 上一篇</small>德国 · EEX THE 小时</a><a href="au-gas.html"><small>下一篇 →</small>澳大利亚东部 · AEMO Wallumbilla 日前净额</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

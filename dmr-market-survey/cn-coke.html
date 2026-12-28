@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国大陆的大连商品交易所焦炭期货市场 · 履约市场调研</title><meta name="description" content="买方留用或转售，卖方逐手选仓单。需求移动两处折点，仓单可用量改变换库点的时机。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%E7%9A%84%E5%A4%A7%E8%BF%9E%E5%95%86%E5%93%81%E4%BA%A4%E6%98%93%E6%89%80%E7%84%A6%E7%82%AD%E6%9C%9F%E8%B4%A7%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 16 <span>/</span> 焦炭 <span>/</span> 中国大陆</p><h1>中国大陆的大连商品交易所焦炭期货市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>需求移动两处折点，仓单可用量改变换库点的时机。</p></div><p>以高炉用冶金焦 J2611 为例，普通连续竞价按价格、时间优先撮合，另有期转现和交割月滚动交割。<span class="tex">T</span> 为交割月第 10 个交易日收盘，未平净仓转入一次性交割，再过三个交易日完成标准仓单交收，此后可提货或转售。自 J2604 起交易单位和交割单位均为 <span class="tex">\delta=100</span> 吨，整手无须凑批。<a href="https://neris.csrc.gov.cn/falvfagui/rdqsHeader/mainbody?navbarId=2&secFutrsLawId=2805291336fd4780a93b6268d93caad0" target="_blank" rel="noopener noreferrer">交易办法〔2026〕80号第38–42条</a> <a href="https://www.cctd.com.cn/show-111-248022-1.html" target="_blank" rel="noopener noreferrer">大商所〔2025〕6号转载</a> <a href="https://www.cfachina.org/inv/index/mtkqs2/202604/t20260403_87552.html" target="_blank" rel="noopener noreferrer">中期协转载交割单位调整说明</a> <a href="https://www.dce.com.cn/dalianshangpin/ywfw/jystz/ywtz/8632280/%E9%99%84%E4%BB%B62%EF%BC%9A%E5%A4%A7%E8%BF%9E%E5%95%86%E5%93%81%E4%BA%A4%E6%98%93%E6%89%80%E7%84%A6%E7%82%AD%E6%9C%9F%E8%B4%A7%E4%B8%9A%E5%8A%A1%E7%BB%86%E5%88%99.doc" target="_blank" rel="noopener noreferrer">大商所〔2025〕26号附件2原链，未能直接读取</a> <a href="https://np-newsimg.dfcfw.com/download/A2_cms_f_20250327160744928692?abc4618.pdf=&direct=1" target="_blank" rel="noopener noreferrer">焦炭细则第4–18条及附件1第4.2节转载核读版</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>最后交易日盘中，钢厂和贸易商以 <span class="tex">h^0,s^0</span> 吨为起点，逐笔按元/吨计，买方购入、卖方售出记正，平仓记负。<span class="tex">\widetilde F_i</span> 是交易费，企业单向持仓始终为整手，不超过各自核定的 <span class="tex">L_i</span> 手。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\;&amp;\mathbb E_t[\sum_k\widetilde p_{Bk}\widetilde q_{Bk}+\widetilde F_B+C_{B,T}(\widetilde h)],&amp;
+\widetilde h&amp;=h^0+\sum_k\widetilde q_{Bk},\\
+\max_{\pi_S}\;&amp;\mathbb E_t[\sum_k\widetilde p_{Sk}\widetilde q_{Sk}-\widetilde F_S-C_{S,T}(\widetilde s)],&amp;
+\widetilde s&amp;=s^0+\sum_k\widetilde q_{Sk}.
+\end{aligned}</div></div>
+<p>收盘确定的交割价 <span class="tex">P</span> 为交割月首日至最后交易日成交量加权均价。忽略资金成本与固定历史项，空头每吨货款基价加累计盯市盈亏为 <span class="tex">P+(p-P)=p</span>，多头对称。卖方首日交单，买方次日可报两个库点意向，超额时平均持仓时间长者优先。库点升贴水随货款结，质量差价与交割库结，例如反应后强度至少 65% 且反应性不超 25% 时该项升 50 元/吨。<a href="https://neris.csrc.gov.cn/falvfagui/rdqsHeader/mainbody?navbarId=1&secFutrsLawId=8202c24da86d4935836587af42dfff1b" target="_blank" rel="noopener noreferrer">交割办法〔2026〕64号第6、20–24、44条</a> <a href="https://neris.csrc.gov.cn/falvfagui/rdqsHeader/mainbody?navbarId=2&secFutrsLawId=32a6475f881147cfb2d9ce32639748e8" target="_blank" rel="noopener noreferrer">结算办法〔2026〕59号第四章</a></p>
+<p><strong>假设</strong> 钢厂通过物流合同锁定每吨接收净费 <span class="tex">g</span>，含交割费、运费及各类差价，库点意向不改变该费。现货补购价 <span class="tex">a</span>、扣仓储后的留用价值 <span class="tex">v</span>、转售价 <span class="tex">b</span> 满足 <span class="tex">a&gt;v&gt;b</span>，可留 <span class="tex">K</span> 吨。贸易商可在交单前从多个库点调入合格仓单，每处有 <span class="tex">\widetilde N_j</span> 手，净成本 <span class="tex">\widetilde c_j</span> 含购价或放弃转售的价值、交割费减库点升水，不重复计质量款。总量足够，违约时就违约部分按合约价值的 20% 赔付并终止交割，基准排除此项。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\widetilde X&amp;=[h-\widetilde D]_+,\\
+C_{B,T}(h)&amp;=gh+\mathbb E_T[a[\widetilde D-h]_+-v\min(\widetilde X,K)-b[\widetilde X-K]_+],\\
+C_{S,T}(s)&amp;=\mathbb E_T\!\left[\min_{\substack{n_j\in\{0,\ldots,\widetilde N_j\}\\\delta\sum_j n_j=s}}\delta\sum_j\widetilde c_j n_j\right].
+\end{aligned}</div></div>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">g,K,L_i,a,v,b</span></td>
+<td>已知</td>
+<td>合同、堆场及限额</td>
+<td>接货、留用和补购</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,n_j</span></td>
+<td>可控</td>
+<td>盘中报价、见仓单报价后调配</td>
+<td>成交机会及交单组合</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q,\widetilde F_i,\widetilde P</span></td>
+<td>未知</td>
+<td>订单撮合、计费及收盘结算</td>
+<td>净仓和现金流</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde D,\widetilde N_j,\widetilde c_j</span></td>
+<td>未知</td>
+<td>炉况和可调仓单报价，可相关</td>
+<td>需求、库点容量和机会成本</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>基准为风险中性、信用充足、后市价格接受。固定其他状态，逐手重排调单方案。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>分段线性凸函数的期望</td>
+<td><strong>满足·严格性待核实</strong>。<span class="tex">C_B(h)-C_B(h+\delta)</span> 是区间内 <span class="tex">a,v,b</span> 依次递减的积分期望减 <span class="tex">\delta g</span></td>
+<td>连续需求移动 <span class="tex">\widetilde D</span> 和 <span class="tex">\widetilde D+K</span> 两处折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>最低若干手净成本之和的期望，离散凸</td>
+<td><strong>满足·严格性待核实</strong>。<span class="tex">C_S(s+\delta)-C_S(s)</span> 等于每手吨数乘以剩余最低吨价的期望，非减</td>
+<td>随机可用量改变切换库点的数量门槛，价格同幅波动只平移曲线</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="cn-coking-coal.html"><small>← 上一篇</small>中国大陆 · 大商所 JM</a><a href="cn-thermal-coal.html"><small>下一篇 →</small>中国大陆 · 郑商所 ZC</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

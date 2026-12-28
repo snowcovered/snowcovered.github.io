@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>德国的 Nord Pool 电力日内连续交易市场 · 履约市场调研</title><meta name="description" content="工厂两档减载，在线机组二次成本。固定预测后，运行误差不移动换档点。严格性来自企业成本假设。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%BE%B7%E5%9B%BD%E7%9A%84%20Nord%20Pool%20%E7%94%B5%E5%8A%9B%E6%97%A5%E5%86%85%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 05 <span>/</span> 电力 <span>/</span> 德国</p><h1>德国的 Nord Pool 电力日内连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·部分区间严格变化</span></a><a href="#dmr">卖方 <span class="tag holds">满足·全域严格变化</span></a></div><p>固定预测后，运行误差不移动换档点。严格性来自企业成本假设。</p></div><p>取德国同一控制区 15 分钟电力，日前后可连续交易，交割前 5 分钟 <span class="tex">T</span> 关市，一手 <span class="tex">\delta=0.025</span> MWh。平衡组须合理预测并尽量平衡，区内计划可事后更正，通常截至次日 16 时，非工作日有顺延上限。余差按平衡组结算。<a href="https://www.nordpoolgroup.com/4ada0b/globalassets/download-center/rules-and-regulations/b.3.2-product-specifications-wce.pdf#page=6" target="_blank" rel="noopener noreferrer">Nord Pool 西欧产品规格，2026-11-03，§§3.1–3.3</a>、<a href="https://www.bundesnetzagentur.de/DE/Beschlusskammern/1_GZ/BK6-GZ/2023/BK6-23-102/BK6_23_102_bkv_kons_lesefassung.pdf?__blob=publicationFile&v=4#page=29" target="_blank" rel="noopener noreferrer">标准平衡组合同第 9 版 §§5.1–2、附件 3 §1.5</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>普通限价单按<a href="https://www.nordpoolgroup.com/4a813e/globalassets/download-center/rules-and-regulations/intraday-market-regulations-september-30.pdf#page=3" target="_blank" rel="noopener noreferrer">价格优先、同价时间优先，成交前可撤改</a>处理。买方为可减载工厂，卖方为已开机的可调机组。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。按手交易，限于下列能调平的头寸。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p><a href="https://www.netztransparenz.de/xspproxy/api/staticfiles/ntp-relaunch/dokumente/regelenergie/ausgleichsenergiepreis/model_description_of_the_rebap_calculation_since_01.11.2023.pdf#page=11" target="_blank" rel="noopener noreferrer">四家输电商 reBAP 方法 §5，2023-11-01 版</a>通常双向同价 <span class="tex">\widetilde V</span>，满足容量备用条例条件时缺额侧有价格下限。写 <span class="tex">\Phi(d)=\widetilde Vd+\widetilde r d_+</span>，<span class="tex">\widetilde r\ge0</span> 为下限产生的额外价差，平常为零。</p>
+<p><strong>模型假设</strong>　无新的场外对手，无报送差错。记 <span class="tex">\widehat D</span> 为 <span class="tex">T</span> 时已知的最新预测，按预测调平，买方从基线 <span class="tex">\widehat D</span> 减载 <span class="tex">u</span>，卖方选发电计划 <span class="tex">g</span>。实耗、实发为计划加零均值误差 <span class="tex">\widetilde e_B,\widetilde e_S</span>。减载成本 <span class="tex">L</span> 计入产出损失，生产成本 <span class="tex">A</span> 按实发计。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+C_{B,T}(h)&amp;=\min_{0\le u\le U,\ h+u=\widehat D}
+ \{L(u)+\mathbb E_T[\Phi(\widetilde e_B)]\},\\
+C_{S,T}(s)&amp;=\min_{\ell\le g\le b,\ g=s}
+ \mathbb E_T[A(g+\widetilde e_S)+\Phi(-\widetilde e_S)],\\
+L(u)&amp;=a u+d(u-u_*)_+,\qquad A(x)=\alpha x+\beta x^2.
+\end{aligned}</div></div>
+<p>取 <span class="tex">a,\alpha\ge0</span> 及 <span class="tex">d,\beta&gt;0</span>。假定两档减载均有多手，<span class="tex">u_*</span> 位于内部。<span class="tex">[\ell,b]</span> 已计入最小出力、容量、前后时段爬坡及误差裕量。成本参数是企业假设。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、设备状态和成本参数</td>
+<td>已知</td>
+<td>交易前台账</td>
+<td>可行手数、调节成本</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,\widetilde p,\widetilde q</span></td>
+<td>报撤可控，成交未知</td>
+<td>订单簿撮合</td>
+<td>交易款和终仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widehat D,u,g</span></td>
+<td>关市前预测会更新，调度可控</td>
+<td><span class="tex">T</span> 见预测后安排</td>
+<td>减载与生产</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde e_i,\widetilde V,\widetilde r</span></td>
+<td>未知</td>
+<td>计量及系统平衡</td>
+<td>发电成本、余差款</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足、价格外生。固定 <span class="tex">T</span> 信息及误差分布，允许量价相关。计划随仓位同量变，偏差款与仓位分离。固定路径与期望下，减载换档的位置都在 <span class="tex">\widehat D-u_*</span>。仅在更早时点混合不同预测才可能平滑该折点。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td><span class="tex">L(\widehat D-h)+</span> 常数</td>
+<td>满足·部分区间严格变化，跨档时 <span class="tex">m_B</span> 从高向低过渡</td>
+<td>固定预测后误差不移动换档点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>二次凸成本加常数项</td>
+<td>满足·全域严格变化，<span class="tex">c_S(s+\delta)-c_S(s)=2\beta\delta^2</span></td>
+<td>误差保留原曲率，无折点可平滑</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="fr-power.html"><small>← 上一篇</small>法国 · Nord Pool 日内连续</a><a href="nl-power.html"><small>下一篇 →</small>荷兰 · Nord Pool 日内连续</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

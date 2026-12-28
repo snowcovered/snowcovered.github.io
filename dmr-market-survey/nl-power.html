@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>荷兰的 Nord Pool 电力日内连续交易市场 · 履约市场调研</title><meta name="description" content="交割后订单簿再调仓，再结净差。可成交深度和计量误差改变折点，整手阶梯可能保留。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E8%8D%B7%E5%85%B0%E7%9A%84%20Nord%20Pool%20%E7%94%B5%E5%8A%9B%E6%97%A5%E5%86%85%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 06 <span>/</span> 电力 <span>/</span> 荷兰</p><h1>荷兰的 Nord Pool 电力日内连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>可成交深度和计量误差改变折点，整手阶梯可能保留。</p></div><p>取荷兰区内 15 分钟电力，一手 <span class="tex">\delta=0.025</span> MWh，日内连续交易在交割开始 <span class="tex">T</span> 结束。随即另开本地交割后订单簿，至次日仍能修正合同量，物理计量不变，余差由 TenneT 结清。<a href="https://support.nordpoolgroup.com/support/solutions/articles/8000130777-post-delivery-market" target="_blank" rel="noopener noreferrer">交易所操作说明</a>与<a href="https://www.nordpoolgroup.com/4ada0b/globalassets/download-center/rules-and-regulations/b.3.2-product-specifications-wce.pdf#page=6" target="_blank" rel="noopener noreferrer">Nord Pool 西欧产品规格，2026-11-03，§§3.1–3.3</a>对次日截止钟点记载有差异，本文仅使用窗口顺序。</p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>普通限价单按<a href="https://www.nordpoolgroup.com/4a813e/globalassets/download-center/rules-and-regulations/intraday-market-regulations-september-30.pdf#page=3" target="_blank" rel="noopener noreferrer">价格优先、同价时间优先，成交前可撤改</a>处理。取承担平衡责任的售电商与风场，初仓含日前合同。<span class="tex">h^0,s^0</span> 为初仓，<span class="tex">\widetilde p,\widetilde q</span> 为逐笔成交价和有符号成交量，买方买、卖方卖各为正，反向为负。<span class="tex">\widetilde F_i</span> 为本轮交易清算费，历史价款已沉没。两轮均只用普通整手限价单。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+\widetilde F_B+C_{B,T}(\widetilde h)\right],
+&amp; \widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t\!\left[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-\widetilde F_S-C_{S,T}(\widetilde s)\right],
+&amp; \widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p><a href="https://netztransparenz.tennet.eu/fileadmin/user_upload/SO_NL/Imbalance_pricing_system.pdf#page=13" target="_blank" rel="noopener noreferrer">TenneT 偏差定价手册 v6.0，§5 表 2</a>中，调节状态 <span class="tex">0,\pm1</span> 缺额价和盈余价相同，状态 2 可分价，倒挂时按中间价修正。按此版本 <span class="tex">\widetilde V^-\ge\widetilde V^+</span>。令</p>
+<div class="equation" tabindex="0"><div class="tex display">\Phi(d)=\widetilde V^-d_+-\widetilde V^+(-d)_+.</div></div>
+<p>假设不参与平衡服务。设交割后只在预定时点 <span class="tex">\tau</span> 交易一次，届时按订单簿深度净买 <span class="tex">n</span> 手，卖出取负。<span class="tex">\widetilde I_i</span> 为含零的连续整数区间，<span class="tex">\widetilde K_i(n)</span> 为逐档成交的含费净支出。<span class="tex">\widetilde D,\widetilde G</span> 是最终实耗、实发，<span class="tex">R,A</span> 为零售收入和发电成本。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+C_{B,T}(h)&amp;=\mathbb E_T\!\left[\min_{n\in \widetilde I_B}
+ \{\widetilde K_B(n)+\mathbb E_\tau[\Phi(\widetilde D-h-n\delta)-R(\widetilde D)]\}\right],\\
+C_{S,T}(s)&amp;=\mathbb E_T\!\left[\min_{n\in \widetilde I_S}
+ \{\widetilde K_S(n)+\mathbb E_\tau[\Phi(s-\widetilde G-n\delta)+A(\widetilde G)]\}\right].
+\end{aligned}</div></div>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓与手数单位</td>
+<td>已知</td>
+<td>合同及规格</td>
+<td>终仓网格</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,\widetilde p,\widetilde q</span></td>
+<td>报价可控，成交未知</td>
+<td>日内订单簿</td>
+<td>当前价款与终仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde I_i,\widetilde K_i,n</span></td>
+<td>深度未知，手数可控</td>
+<td><span class="tex">\tau</span> 见可执行报价再选</td>
+<td>二次调仓费用和限量</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde D,\widetilde G,\widetilde V^\pm</span></td>
+<td>未完全确定</td>
+<td>计量、调节状态及价格核定</td>
+<td>残余偏差及价差</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足、后市价格和深度外生。固定 <span class="tex">\tau</span> 信息，双价成本在整手网格上一阶差分非减，假设无整块或固定费，逐档成交的边际成本非减。分配总手数时，合并这两列非减边际并按从低到高取用即为最优，故最小成本仍离散凸。买方用 <span class="tex">h=(h+n\delta)-n\delta</span>，卖方用 <span class="tex">s=(s-n\delta)+n\delta</span>。再取关市条件期望保序。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>两列离散凸成本合并</td>
+<td>满足·严格性待核实，<span class="tex">m_B</span> 非增</td>
+<td>随机实耗与可售深度可分散跳点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>回购与短交成本合并</td>
+<td>满足·严格性待核实，<span class="tex">c_S</span> 非减</td>
+<td>风况和回购深度移动折点，整手阶梯仍可见</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="de-power.html"><small>← 上一篇</small>德国 · Nord Pool 日内连续</a><a href="in-power.html"><small>下一篇 →</small>印度 · IEX 区域日内</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

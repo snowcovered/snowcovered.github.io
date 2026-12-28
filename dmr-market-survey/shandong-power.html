@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中国山东的省内电力中长期月内滚动撮合市场 · 履约市场调研</title><meta name="description" content="现货调度，参考点差价及月度偏差收益回收。实用、实发量能移动回收门槛。省级价差只改变斜率，适用条件见正文。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E4%B8%AD%E5%9B%BD%E5%B1%B1%E4%B8%9C%E7%9A%84%E7%9C%81%E5%86%85%E7%94%B5%E5%8A%9B%E4%B8%AD%E9%95%BF%E6%9C%9F%E6%9C%88%E5%86%85%E6%BB%9A%E5%8A%A8%E6%92%AE%E5%90%88%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">差价对照 19 <span>/</span> 电力 <span>/</span> 中国山东</p><h1>中国山东的省内电力中长期月内滚动撮合市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>实用、实发量能移动回收门槛。省级价差只改变斜率，适用条件见正文。</p></div><p>这是实物发用电主体参与的<strong>差价结算边界案例</strong>。按交割小时即时撮合，价格优先、同价时间优先，按先报方价格成交，发电侧小时量等分至四个 15 分钟。<a href="https://sdb.nea.gov.cn/dtyw/tzgg/202605/P020260508675725961073.pdf#page=74" target="_blank" rel="noopener noreferrer">2026 年 4 月版规则第 4.3、4.5.32–38 条</a> 取月末最后一场关市 <span class="tex">T</span>，此后经日前、按需日内及实时调度实现物理供需，滚撮合同按参考点结差价，不逐笔指定电厂向用户送电。</p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>选直接入市工厂和无机制电量、受调度的风场。只变一个小时，<span class="tex">x_B=h,x_S=s</span> 为含初仓的净购、净售量，正方向分别为买、卖。同场同标的只能单向，申报按公告单位 <span class="tex">\delta</span>，遵守分时额度、月度净量与累计交易量上限。设 <span class="tex">\theta</span> 为固定价比例，其余按参考价结算。<a href="https://sdb.nea.gov.cn/dtyw/tzgg/202605/P020260508675725961073.pdf#page=62" target="_blank" rel="noopener noreferrer">第 4.4 节</a>给出交易约束。<a href="https://nyj.shandong.gov.cn/art/2026/12/10/art_59960_10315175.html" target="_blank" rel="noopener noreferrer">2027 年通知第二条</a>将该比例定为 50%，本篇保留参数。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t[\theta\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+C_{B,T}(\widetilde h)],\quad \widetilde h=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t[\theta\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-C_{S,T}(\widetilde s)],\quad \widetilde s=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p>记 <span class="tex">\widetilde U</span> 为对应实时用户侧统一结算点价，下标星号表示按合约分解权重取得的小时均价。<span class="tex">\widetilde X_i</span> 为当月实用或上网结算量，<span class="tex">\widetilde A_i</span> 为日前出清量，<span class="tex">\widetilde P_i^{R,D}</span> 为实时、日前价格，买方取统一点、卖方取节点。以下点积按各自结算时段加总。<a href="https://sdb.nea.gov.cn/dtyw/tzgg/202605/P020260508675725961073.pdf#page=241" target="_blank" rel="noopener noreferrer">第 14.3.2–5 条</a></p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\widetilde E_i&amp;=\widetilde X_i\cdot\widetilde P_i^R+\widetilde A_i\cdot(\widetilde P_i^D-\widetilde U),\\
+C_{B,T}(h)&amp;=\inf_{\rho_B}\mathbb E_T[\widetilde E_B+\widetilde F_B-\theta\widetilde U_*(h-h^0)+(1-\widetilde w)H_B(M_B+h)],\\
+C_{S,T}(s)&amp;=\inf_{\rho_S}\mathbb E_T[\widetilde K-\widetilde E_S+\widetilde F_S+\theta\widetilde U_*(s-s^0)+H_S(M_S+s)].
+\end{aligned}</div></div>
+<p><span class="tex">\widetilde K</span> 为生产成本，<span class="tex">\widetilde F_i</span> 含原合同差价、适用网损费用、其他考核和分摊返还净成本。<span class="tex">M_i</span> 是月内其他净仓，<span class="tex">\widetilde Q_i</span> 是剔除跨月调整等后的月结算量。按用户或电厂计算回收，令 <span class="tex">\widetilde d</span> 为全省发电侧按合约量加权的合约价减参考价，<span class="tex">\gamma</span> 为回收系数。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+H_i(z)&amp;=\widetilde a_i(z-u_i\widetilde Q_i)_++\widetilde b_i(l_i\widetilde Q_i-z)_+,\\
+\widetilde a_S=\widetilde b_B&amp;=[\gamma\widetilde d]_+,\quad
+\widetilde a_B=\widetilde b_S=[-\gamma\widetilde d]_+,\\
+(l_B,u_B)&amp;=(R_2,R_1),\qquad(l_S,u_S)=(W_2,W_1).
+\end{aligned}</div></div>
+<p>两侧回收均按月用电占比返还工商业用户，买方自返份额 <span class="tex">\widetilde w</span> 已扣。另设的市场力超额收益回收假定未触发。<a href="https://sdb.nea.gov.cn/dtyw/tzgg/202605/P020260508675725961073.pdf#page=269" target="_blank" rel="noopener noreferrer">第 14.10.4、14.10.6 条</a></p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、额度、报价</td>
+<td>已知或可控</td>
+<td>交易平台、主体</td>
+<td>可成交量</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q</span></td>
+<td>未知</td>
+<td>订单互动及校核</td>
+<td>价款、净仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde A,\widetilde P,\widetilde U</span></td>
+<td>未知</td>
+<td>日前申报及现货出清</td>
+<td>电费、差价</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde X,\widetilde Q,\widetilde w,\widetilde d</span></td>
+<td>未知</td>
+<td>计量及全月结算</td>
+<td>回收折点、幅度与返还</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>假定信用充足、风险中性，省级价差外生，实际量受负荷、风况和调度决定。后续申报 <span class="tex">\rho_i</span> 受预测及可用能力约束，但假定可行集不随新仓改变，且不改变实际量、价差、分摊权重与其他考核的条件分布，故其优化与仓位分离。固定情景中回收斜率依次为 <span class="tex">-\widetilde b_i,0,\widetilde a_i</span>。随机月电量若使正权重折点连续移动，期望可平滑拐角。折点固定时，价差波动只改变斜率幅度。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>仿射加非负权重凸回收</td>
+<td>满足·严格性待核实，<span class="tex">m_B(h)</span> 非增</td>
+<td>折点能否落入可行仓位未知</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>仿射加凸回收</td>
+<td>满足·严格性待核实，<span class="tex">c_S(s)</span> 非减</td>
+<td>风况可移动月度门槛</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="br-coffee.html"><small>← 上一篇</small>巴西 · B3 阿拉比卡 ICF</a><a href="method.html"><small>继续阅读 →</small>判断方法</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

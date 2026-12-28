@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新西兰的 emsTradepoint TRS 天然气当日连续交易市场 · 履约市场调研</title><meta name="description" content="核对获批提名，上下游合同补差。需求和可供量移动补购点。结论限于足额提名、双价调节合同。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E6%96%B0%E8%A5%BF%E5%85%B0%E7%9A%84%20emsTradepoint%20TRS%20%E5%A4%A9%E7%84%B6%E6%B0%94%E5%BD%93%E6%97%A5%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 13 <span>/</span> 天然气 <span>/</span> 新西兰</p><h1>新西兰的 emsTradepoint TRS 天然气当日连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>需求和可供量移动补购点。结论限于足额提名、双价调节合同。</p></div><p><a href="https://www.transpower.co.nz/news/transpower-commits-emstradepoint-through-2025-and-beyond" target="_blank" rel="noopener noreferrer">Transpower 确认平台继续运营</a>，NGP-TRS (D) 当日盘按新西兰当地时间 09:30 至 <span class="tex">T=17{:}30</span> 交易，每手 1 GJ，买卖报价交叉即按价格、时间优先撮合，在 Maui 管道南区枢纽交割当日气权。成交须在下一可行日内轮次申报，关市后继续办理管输确认，当日结束按净提名核对，次月出账。<a href="https://www.emstradepoint.co.nz/documents/108/Core_Rules_-_Version_8.1.pdf#page=23" target="_blank" rel="noopener noreferrer">核心规则 v8.1 定义及 §§11.8–11.12</a> <a href="https://www.emstradepoint.co.nz/documents/772/Product_Supplement_-_Gas_-_Version_9.0_September_2025.pdf#page=11" target="_blank" rel="noopener noreferrer">天然气补充规则 v9.0，2025-09-01 起，§§8–9、附表 2</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>以燃气零售商和气源商为例，<span class="tex">h^0,s^0</span> 为同枢纽当日已有的净购、净售，含此前远期交割义务。买方买入、卖方卖出记正，<span class="tex">\tilde F_i</span> 是<a href="https://www.emstradepoint.co.nz/documents/772/Product_Supplement_-_Gas_-_Version_9.0_September_2025.pdf#page=23" target="_blank" rel="noopener noreferrer">附表 3</a>按成交收取的标准交易费，固定资格和既往交易量。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+&amp;\min_{\pi_B}\mathbb E_t[\sum_k\tilde p_{Bk}\tilde q_{Bk}+\tilde F_B+C_{B,T}(\tilde h)],
+&amp;&amp;\tilde h=h^0+\sum_k\tilde q_{Bk},\\
+&amp;\max_{\pi_S}\mathbb E_t[\sum_k\tilde p_{Sk}\tilde q_{Sk}-\tilde F_S-C_{S,T}(\tilde s)],
+&amp;&amp;\tilde s=s^0+\sum_k\tilde q_{Sk}.
+\end{aligned}</div></div>
+<p><strong>交易所核对的是获批提名。</strong> 令 <span class="tex">\tilde r,\tilde g</span> 为净接收、净交付获批量。统一以交付为正，第 8.3 条要求净义务减净提名为正时付买入价，负时收卖出价。两侧调整分别为</p>
+<div class="equation" tabindex="0"><div class="tex display">\tilde J_B=\tilde L(\tilde r-h),\quad \tilde J_S=\tilde L(s-\tilde g),\quad
+\tilde L(x)=\tilde V^{买}[x]_+-\tilde V^{卖}[-x]_+ .</div></div>
+<p>两价参照 <a href="https://cms.firstgas.co.nz/assets/Maui-Pipeline-Operating-Code-MPOC.pdf#page=47" target="_blank" rel="noopener noreferrer">MPOC §12.12</a> 边际平衡价，再计管输和交易费等。该项只处理违约。合规基准要求 <span class="tex">\tilde r=h,\tilde g=s</span>。假设 <span class="tex">0\le h\le\bar r,\ 0\le s\le\bar g</span> 且获批量足额，容量上限取已确认的可用运力，<span class="tex">\tilde J_B=\tilde J_S=0</span>。另假设双方有可调的场外保供和余气回售合同，其价格和额度由双方各自的商业合同约定。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+C_{B,T}(h)&amp;=\min_{\tilde y}\mathbb E_T[\tau_Bh+\tilde K_B+\tilde R_B(\tilde y)],
+&amp;&amp;h+\tilde y=\tilde D,\\
+C_{S,T}(s)&amp;=\min_{\tilde y}\mathbb E_T[\tau_Ss+\tilde K_S+\tilde R_S(\tilde y)],
+&amp;&amp;\tilde G+\tilde y=s,\\
+\tilde R_i(y)&amp;=\tilde a_i[y]_+-\tilde b_i[-y]_+,
+&amp;&amp;-\bar y_i^-\le\tilde y\le\bar y_i^+,\quad\tilde a_i\ge\tilde b_i .
+\end{aligned}</div></div>
+<p><span class="tex">\tau_i</span> 为单位管输费，<span class="tex">\tilde K_i</span> 为负零售收入或既定生产成本。<span class="tex">\tilde D</span> 是终端需求，<span class="tex">\tilde G</span> 是可供气量。假设合同允许按最终量差自动补购或回售，净购量记作 <span class="tex">\tilde y</span>，超出调节容量的头寸排除。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="tex">h^0,s^0,\tau_i,\bar y_i^\pm</span></td>
+<td>已知</td>
+<td>既有合同</td>
+<td>可行头寸与管输费</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,\tilde p,\tilde q,\tilde F_i</span></td>
+<td>策略可控，成交未知</td>
+<td>撮合后确定</td>
+<td>净仓和手续费</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde r,\tilde g,\tilde V^{买},\tilde V^{卖}</span></td>
+<td>申报可控，批准和价格未知</td>
+<td>管网批准、平台日终核对</td>
+<td>违约补差</td>
+</tr>
+<tr>
+<td><span class="tex">\tilde D,\tilde G,\tilde a_i,\tilde b_i,\tilde K_i</span></td>
+<td>未定</td>
+<td>用气、供气及合同定价</td>
+<td>自动补购或回售</td>
+</tr>
+</tbody></table></div>
+<p>固定情景在用气量或供给量处换价。即使价格与数量相关，连续量差也可平滑折点。仅价格波动不会移动折点。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>按风险中性、信用充足、关市后价格外生的正常履约情形检验。代入唯一所需调节量后，价差非负使成本凸，取期望仍凸。严格性取决于可行仓位能否跨越有正价差的折点。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>余量成本 <span class="tex">\tilde R_B(\tilde D-h)</span> 加仿射项后取期望</td>
+<td>满足·严格性待核实，<span class="tex">C_B(h)-C_B(h+1)</span> 非增</td>
+<td>需求移动折点</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>余量成本 <span class="tex">\tilde R_S(s-\tilde G)</span> 加仿射项后取期望</td>
+<td>满足·严格性待核实，<span class="tex">C_S(s+1)-C_S(s)</span> 非减</td>
+<td>可供量移动折点</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="au-gas.html"><small>← 上一篇</small>澳大利亚东部 · AEMO Wallumbilla 日前净额</a><a href="us-gas.html"><small>下一篇 →</small>美国 · NYMEX Henry Hub 月期货</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>印度的 IEX 区域日内电力连续交易市场 · 履约市场调研</title><meta name="description" content="再进实时拍卖，按计划分档考核。负荷、来水移动档界，频率影响斜率。证明限步长对齐及全成或未成。">
+<meta name="theme-color" content="#fafaf8">
+<link rel="stylesheet" href="../flow-matching/katex/katex.min.css"><script defer src="../flow-matching/katex/katex.min.js"></script>
+<link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body class="case"><a class="skip" href="#content">跳到正文</a>
+<header id="top"><div class="container bar"><a class="brand" href="./"><svg viewBox="0 0 36 36" width="33" height="33" fill="none" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#3349a3"/><g stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 10H14V17H22V24H29" stroke="#fff"/><path d="M7 26C18 26 19 10 29 10" stroke="#8ee8d9"/></g></svg><span>履约市场调研</span></a>
+<nav aria-label="主导航"><a href="./#markets" >市场索引</a><a href="method.html" >判断方法</a><a href="https://github.com/snowcovered/dmr-market-survey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a class="site-link" href="/">个人主页</a></nav></div></header>
+<main id="content" class="container"><div class="crumb"><a data-back href="./#markets">← 返回市场索引</a><div><a href="https://github.com/snowcovered/dmr-market-survey/blob/main/%E5%8D%B0%E5%BA%A6%E7%9A%84%20IEX%20%E5%8C%BA%E5%9F%9F%E6%97%A5%E5%86%85%E7%94%B5%E5%8A%9B%E8%BF%9E%E7%BB%AD%E4%BA%A4%E6%98%93%E5%B8%82%E5%9C%BA.md" target="_blank" rel="noopener noreferrer">Markdown 原文 ↗</a><button type="button" id="print">打印 / 存为 PDF</button></div></div>
+<div class="layout"><aside><div class="sticky"><span>本页目录</span>
+<nav aria-label="本页目录"><a href="#objective"><span class="full">买卖双方的目标函数</span><span class="short">目标函数</span></a><a href="#uncertainty"><span class="full">目标函数中的不确定性</span><span class="short">不确定性</span></a><a href="#dmr"><span class="full">剩余履约成本与 DMR 判断</span><span class="short">DMR 判断</span></a></nav>
+<a class="readmethod" href="method.html">DMR 判断方法 ↗</a>
+</div></aside>
+<article class="paper"><p class="kicker">市场案例 07 <span>/</span> 电力 <span>/</span> 印度</p><h1>印度的 IEX 区域日内电力连续交易市场</h1><div class="summary"><div><a href="#dmr">买方 <span class="tag holds">满足·严格性待核实</span></a><a href="#dmr">卖方 <span class="tag holds">满足·严格性待核实</span></a></div><p>负荷、来水移动档界，频率影响斜率。证明限步长对齐及全成或未成。</p></div><p>日前交易后，IEX 普通区域日内合约（ITD）按<a href="https://www.cercind.gov.in/2025/ROP/277%20MP%202024%20copy%20of%20petition.pdf#page=140" target="_blank" rel="noopener noreferrer">价格优先、同价时间优先</a>连续撮合。以当地 18–19 时交割为例，当日 00:15 开市，<span class="tex">T=15{:}30</span> 关市，成交逐笔报调度，按卖方区域边界核准计划实物交付，不得对冲平仓。随后可参加每半小时一次的<a href="https://www.iexindia.com/products/real-time-market" target="_blank" rel="noopener noreferrer">实时市场 RTM 双边密封拍卖</a>，最终按实测与总计划之差结算。<a href="https://cercind.gov.in/2025/orders/8-SM-2024.pdf#page=14" target="_blank" rel="noopener noreferrer">CERC 8/SM/2024 第 47 段</a>、<a href="https://cdnbbsr.s3waas.gov.in/s3cf05968255451bdefe3c5bc64d550517/uploads/2025/07/202507041896579448.pdf#page=36" target="_blank" rel="noopener noreferrer">IEX 2097/2025 通知第 1 项及附件一，2025-05-06 起</a></p>
+<section id="objective"><h2>1. 买卖双方的目标函数</h2><p>取直接参加区域偏差结算的普通小买方（不属高可再生能源占比邦）和有可售余量的径流式水电站。小时合约每手 <span class="tex">\delta=1</span> MWh，<span class="tex">\widetilde q\ge0</span> 为逐笔核准量，假定正常全额获批。买卖双方各负担交割点至本侧的网损与费用，<span class="tex">F_i</span> 含当期交易、调度和输电等费用。<a href="https://www.cercind.gov.in/2025/ROP/277%20MP%202024%20copy%20of%20petition.pdf#page=142" target="_blank" rel="noopener noreferrer">IEX 规则第 21 版附件 B11 第 4–18、30–35 项，时限按上引通知更新</a></p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+\min_{\pi_B}\ &amp;\mathbb E_t[\sum_k\widetilde p_{B,k}\widetilde q_{B,k}+F_B(\widetilde{\boldsymbol q}_B)+C_{B,T}(\widetilde h)],&amp;\widetilde h&amp;=h^0+\sum_k\widetilde q_{B,k},\\
+\max_{\pi_S}\ &amp;\mathbb E_t[\sum_k\widetilde p_{S,k}\widetilde q_{S,k}-F_S(\widetilde{\boldsymbol q}_S)-C_{S,T}(\widetilde s)],&amp;\widetilde s&amp;=s^0+\sum_k\widetilde q_{S,k}.
+\end{aligned}</div></div>
+<p>假设关市后只在 RTM 追加同向交易。按四个 15 分钟段 <span class="tex">j</span> 算，报价量 <span class="tex">y</span> 依当时信息定，不报整块，假设各段独立申报且外生成交比例为零或一，<span class="tex">a,b</span> 折算网损，初仓按同一交割点等效折算。计划、申报均受调度许可与容量约束。用 MW 和卢比/MWh，<span class="tex">\widetilde L,\widetilde G</span> 为实取与实发，<span class="tex">g_i</span> 为 RTM 单位费用，<span class="tex">R,K</span> 为零售收入和发电成本。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+&amp;x_B=h,\quad x_S=s,\quad 0\le y_{ij}\le\bar y_{ij},\quad
+\widetilde Y_{ij}=\widetilde A_{ij}y_{ij},\quad \widetilde A_{ij}\in\{0,1\},\quad y_{ij}\in\eta\mathbb Z,\\
+&amp;\widetilde z_{ij}=a_i x_i/(1\,\mathrm h)+b_i\widetilde Y_{ij},\quad
+0&lt;\widetilde z_{Bj}&lt;400,\quad 0&lt;\widetilde z_{Sj}\le\bar G,\\
+&amp;C_{B,T}(h)=\inf_{y_B}\mathbb E_T\!\left[\tfrac14\sum_j\big[(\widetilde P_j+g_B)\widetilde Y_{Bj}+\widetilde\Phi_{Bj}(\widetilde L_j-\widetilde z_{Bj},\widetilde z_{Bj})\big]-R(\widetilde L)\right],\\
+&amp;C_{S,T}(s)=\inf_{y_S}\mathbb E_T\!\left[\tfrac14\sum_j\big[(g_S-\widetilde P_j)\widetilde Y_{Sj}+\Phi_S(\widetilde z_{Sj}-\widetilde G_j,\widetilde z_{Sj})\big]+K(\widetilde G)\right].
+\end{aligned}</div></div>
+<p>下式逐情景省略波浪线，<span class="tex">u</span> 正为缺额。买方少取收 <span class="tex">r</span>、多取付 <span class="tex">c</span>，分两档，随频率 <span class="tex">f</span> 和非负基准价 <span class="tex">N</span> 变。50 Hz 时 <span class="tex">(r_1,r_2,c_1,c_2)=(0.9,0.8,1,1)N</span>。若 <span class="tex">D,W</span> 分别为全交易所日前、实时加权价，<span class="tex">V</span> 为上调辅助服务价，则 <span class="tex">N=\max\{D,W,(D+W+V)/3\}</span>。卖方按固定核准参考价 <span class="tex">\rho</span> 计，超发越限部分无收入，欠发越限部分加价。</p>
+<div class="equation" tabindex="0"><div class="tex display">\begin{aligned}
+B&amp;=\min(0.2z,40),\quad H=\min(0.15z,150),\quad J=\min(0.2z,200),\\
+\Phi_B(u,z)&amp;=c_1u_+-r_1(-u)_++(c_2-c_1)(u-B)_++(r_1-r_2)(-u-B)_+,\\
+\Phi_S(u,z)&amp;=\rho[\max(u,-H)+0.05(u-H)_++0.05(u-J)_+].
+\end{aligned}</div></div>
+<p>依据 <a href="https://cercind.gov.in/regulations/192-GAZ.pdf#page=14" target="_blank" rel="noopener noreferrer">CERC 2024 偏差规则第 3(y)、6–8 条</a>及<a href="https://cercind.gov.in/regulations/192-ERRATA.pdf#page=2" target="_blank" rel="noopener noreferrer">勘误后第 8(2)、8(7) 条</a>。假设无停机、调节指令或资金池缺口分摊。<a href="https://cercind.gov.in/Regulations/SOR192.pdf#page=65" target="_blank" rel="noopener noreferrer">监管解释第 35、65–66 页</a>列出分档。若采用<a href="https://cercind.gov.in/regulations/208-third-amendment-for.pdf#page=7" target="_blank" rel="noopener noreferrer">多笔交易加权参考价</a>，须保留成交价构成，单靠净仓不足。</p>
+</section>
+<section id="uncertainty"><h2>2. 目标函数中的不确定性</h2><div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>变量</th>
+<th>决策时是否已知</th>
+<th>何时揭晓或由谁控制</th>
+<th>影响哪项收益或约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初仓、损耗系数、<span class="tex">\rho</span></td>
+<td>已知</td>
+<td>既有合同与核准参数</td>
+<td>计划、卖方偏差</td>
+</tr>
+<tr>
+<td><span class="tex">\pi_i,y</span></td>
+<td>自主决策</td>
+<td>分阶段申报</td>
+<td>可成交量</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde p,\widetilde q</span></td>
+<td>未知</td>
+<td>订单撮合、调度核准</td>
+<td>价款、终仓</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde P,\widetilde A</span></td>
+<td>未知</td>
+<td>实时拍卖出清</td>
+<td>追加价款及计划</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde L,\widetilde G</span></td>
+<td>未知</td>
+<td>交割计量，假设不可调</td>
+<td>缺额、收入与成本</td>
+</tr>
+<tr>
+<td><span class="tex">\widetilde f,\widetilde N</span></td>
+<td>未知</td>
+<td>系统运行及结算</td>
+<td>买方偏差费率</td>
+</tr>
+</tbody></table></div>
+<p>固定情景下跨档改变斜率。负荷和来水连续变化可移动折点，取期望后可能变平滑。频率主要改变斜率，允许各量相关。</p>
+</section>
+<section id="dmr"><h2>3. 剩余履约成本与 DMR 判断</h2><p>风险中性、信用充足，后市价格外生。假设 RTM 步长 <span class="tex">\eta</span> 满足 <span class="tex">a_i\delta/(1\,\mathrm h)\in b_i\eta\mathbb Z</span>。档宽凹，偏差成本对计划凸。固定每段报价时信息，未中标成本只依赖原仓。中标成本对总计划离散凸，加上调仓线性费用，在整手区间取最小值相当于合并两列非减边际，故仍凸。跨段求和与取期望保凸。部分成交或网格错位待核实。</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>主体</th>
+<th>最优剩余履约成本</th>
+<th>DMR 判断及关键依据</th>
+<th>不确定性对曲线的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>买方</td>
+<td>两档净支出加追加购电成本，最优值凸</td>
+<td>满足·严格性待核实，<span class="tex">r_2\le r_1\le c_1\le c_2</span>，故 <span class="tex">m_B(h)</span> 非增</td>
+<td>负荷移动零偏差点和档界</td>
+</tr>
+<tr>
+<td>卖方</td>
+<td>发电与偏差成本扣追加售电收入，最优值凸</td>
+<td>满足·严格性待核实，<span class="tex">\rho\ge0</span>，各正部项均凸，<span class="tex">c_S(s)</span> 非减</td>
+<td>出力移动越限折点，档内可恒定</td>
+</tr>
+</tbody></table></div>
+</section>
+<nav class="pager" aria-label="相邻案例"><a href="nl-power.html"><small>← 上一篇</small>荷兰 · Nord Pool 日内连续</a><a href="sapp-power.html"><small>下一篇 →</small>南部非洲 · SAPP 跨境日内</a></nav>
+</article></div></main>
+<footer><div class="container"><a href="/">← 阳关雪的首页</a><span>2026 年 12 月 · DMR 调研</span><a href="#top">回到顶部 ↑</a></div></footer>
+</body></html>
