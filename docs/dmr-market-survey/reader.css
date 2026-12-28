@@ -263,3 +263,8 @@ tr:nth-child(even) td{background:#fcfdff}
  .paper span.tex{display:inline;overflow:visible}
  .market{min-height:0}
 }
+
+.bar nav a[aria-current]{box-shadow:inset 0 -2px var(--indigo);padding:7px 0}
+.model-link{color:var(--indigo)}
+@media(max-width:900px){.bar nav{gap:14px}.bar nav a:nth-child(n+4){display:none}}
+@media(max-width:680px){.bar{height:auto;flex-direction:column;align-items:start;padding-top:10px;gap:6px}.bar nav{width:100%;justify-content:space-between;max-width:400px}.crumb,.crumb div{flex-wrap:wrap}.bar .brand{font-size:16px}}
