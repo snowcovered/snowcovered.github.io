@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision-Focused Learning: A Collection of Surrogate Losses</title>
+<link rel="stylesheet" href="/flow-matching/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="/flow-matching/katex/katex.min.js"></script>
+<script defer src="math.js"></script></head>
+<body><header><div><a href="/">←　阳关雪的首页</a><a href="#toc">方法目录 ↑</a></div></header>
+<main><b>决策导向学习　 /　 公式速查</b><h1>Decision-Focused Learning: A Collection of Surrogate Losses</h1>
+<section><h2>问题与记号</h2>
+<div class="eq">w^*(c)=\underset{w\in S}{\arg\min}\ c^\top w</div>
+<div class="eq">L_{\rm regret}(\hat c,c)=c^\top[w^*(\hat c)-w^*(c)]</div><p>统一采用成本最小化。S 为可行集，c 为真实成本，ĉ 为预测成本。多解时固定择优规则。</p>
+<div class="eq">u=w^*(c),\quad V(q)=q^\top w^*(q),\quad e=\hat c-c</div><details open><summary>梯度和候选集记号</summary>
+<p>g 表示对预测的梯度或所选凸次梯度，部分由下列损失直接求导。非凸分段函数的梯度只写可微处。波浪号表示代理反向信号。b 为上游梯度，线性遗憾下 b = c。</p>
+<div class="eq">g=\nabla_{\hat c}L,\quad J=Dw^*(\hat c),\quad b=\nabla_w\ell(w)</div><p>有限解集下 J 几乎处处为零。排序时固定非空候选池 D（含 m 个解），P 是按真实成本选出的非空有序对集。</p>
+<div class="eq">d_{ij}=v_i-v_j,\quad (i,j)\in P\Rightarrow c^\top d_{ij}&lt;0</div></details></section><nav id="toc"><h2>方法目录</h2><div><strong>01　最优值与凸对偶</strong><div><a href="#spo">SPO+</a><a href="#pfy">PFY</a></div></div><div><strong>02　方向导数与有限差分</strong><div><a href="#pg">Directional Gradient · Perturbed Gradient</a></div></div><div><strong>03　成本方向与可行域几何</strong><div><a href="#wise">WISE</a><a href="#lava">LAVA</a><a href="#cave">CaVE</a></div></div><div><strong>04　对比与候选解排序</strong><div><a href="#nce">NCE</a><a href="#map">MAP</a><a href="#point">Pointwise</a><a href="#pair">Pairwise</a><a href="#diff">Pairwise Difference</a><a href="#list">Listwise</a></div></div><div><strong>05　从样本学习损失</strong><div><a href="#lodl">LODL</a><a href="#egl">EGL</a><a href="#lancer">LANCER</a><a href="#lcgln">LCGLN</a></div></div><div><strong>06　鲁棒遗憾</strong><div><a href="#ro">RO</a><a href="#topk">Top-k</a><a href="#knn">k-NN</a></div></div><div><strong>07　直接构造反向信号</strong><div><a href="#dbb">DBB</a><a href="#imle">IMLE</a><a href="#id">Identity with Projection</a><a href="#pear">PEAR</a></div></div></nav><h2>01　最优值与凸对偶</h2>
+<article id="spo"><h3>SPO+</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/1710.08005">Smart “Predict, then Optimize”</a> · Management Science 2022 · <a href="https://github.com/paulgrigas/SmartPredictThenOptimize">作者代码 ↗</a></p>
+<div class="eq">L=(2\hat c-c)^\top u-V(2\hat c-c)</div>
+<div class="eq">g=2[u-w^*(2\hat c-c)]\in\partial L</div><p>将真实成本关于预测成本作镜像，用镜像成本下的最优解构造凸上界。</p></article>
+<article id="pfy"><h3>PFY</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2002.08676">Learning with Differentiable Perturbed Optimizers</a> · NeurIPS 2020 · <a href="https://github.com/google-research/google-research/tree/master/perturbations">作者代码 ↗</a></p>
+<div class="eq">L=F_\epsilon(-\hat c)+F_\epsilon^*(u)+\hat c^\top u</div>
+<div class="eq">g=u-\mathbb E[w^*(\hat c-\epsilon Z)]</div><details><summary>辅助定义</summary>原文使用最大化得分，故取负成本。可取标准高斯噪声，温度为正。
+<div class="eq">F_\epsilon(s)=\mathbb E\max_{w\in S}(s+\epsilon Z)^\top w</div>凸共轭项与预测无关。
+<div class="eq">F_\epsilon^*(u)=\sup_s\{s^\top u-F_\epsilon(s)\}</div></details><p>对最大化得分加噪平滑，再用 Fenchel–Young 损失匹配平均决策与真实最优解。</p></article><h2>02　方向导数与有限差分</h2>
+<article id="pg"><h3>Directional Gradient · Perturbed Gradient</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2402.03256">Decision-Focused Learning with Directional Gradients</a> · NeurIPS 2024</p>
+<div class="eq">L_B=\frac{V_0-V_-}{h},\qquad g_B=\frac{w_0-w_-}{h}</div>
+<div class="eq">L_C=\frac{V_+-V_-}{2h},\qquad g_C=\frac{w_+-w_-}{2h}</div>
+<div class="eq">L_F=\frac{V_+-V_0}{h},\qquad g_F=\frac{w_+-w_0}{h}</div><details><summary>辅助定义</summary>步长为正，取三个位置分别求解。
+<div class="eq">q_0=\hat c,\quad q_\pm=\hat c\pm hc,\quad h&gt;0</div>
+<div class="eq">V_j=V(q_j),\qquad w_j=w^*(q_j)</div>原文重点讨论后向与中心形式，前向形式对应线性损失下的 DBB。</details><p>原文称 Perturbation Gradient（PG）。最优解唯一时，沿真实成本方向的最优值导数就是决策成本。下式依次为后向、中心和前向差分，减去 V(c) 即转换为遗憾口径。</p></article><h2>03　成本方向与可行域几何</h2>
+<article id="wise"><h3>WISE</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.mlr.press/v306/wan26i.html">A Solver-Free Training Method for Predict-then-Optimize</a> · ICML 2026</p>
+<div class="eq">L=\begin{cases}\Vert c\Vert \left\Vert \hat c-\frac{c}{\Vert c\Vert }\right\Vert ^2&amp;c\ne0\\0&amp;c=0\end{cases}</div>
+<div class="eq">g=2(\Vert c\Vert \hat c-c)</div><p>将真实成本归一化，以原长度加权。预测向量本身保留原尺度。</p></article>
+<article id="lava"><h3>LAVA</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2505.22224">Solver-Free Decision-Focused Learning for Linear Optimization Problems</a> · NeurIPS 2025 · <a href="https://github.com/ML-KULeuven/Solver-Free-DFL">作者代码 ↗</a></p>
+<div class="eq">L=\sum_{v\in N(u)}\max\{\hat c^\top(u-v),-\epsilon\}</div>
+<div class="eq">g=\sum_{v\in N(u)}\mathbf1_{\hat c^\top(u-v)&gt;-\epsilon}(u-v)</div><details><summary>辅助定义</summary>N(u) 为可行多面体中与 u 共边的顶点集。间隔非负，在折点取零次梯度。</details><p>只与真实最优顶点的相邻顶点比较。预测成本下的优势达到间隔后，该项停止更新。</p></article>
+<article id="cave"><h3>CaVE</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2312.07718">CaVE: A Cone-Aligned Approach for Fast Predict-then-optimize with Binary Linear Programs</a> · CPAIOR 2024 · <a href="https://github.com/khalil-research/CaVE">作者代码 ↗</a></p>
+<div class="eq">L=-\frac{\hat c^\top p}{\Vert \hat c\Vert \,\Vert p\Vert }=-\frac{\Vert p\Vert }{\Vert \hat c\Vert }</div>
+<div class="eq">g=\frac{\Vert p\Vert \hat c}{\Vert \hat c\Vert ^3}-\frac{p}{\Vert p\Vert \,\Vert \hat c\Vert }</div><details><summary>辅助定义</summary>将二元问题的松弛写成 Aw ≥ b。取 u 处活跃行（含变量界）组成 B，使用向内法向量。
+<div class="eq">p=B^\top\lambda^*,\quad\lambda^*\in\arg\min_{\lambda\ge0}\|B^\top\lambda-\hat c\|^2</div>利用锥投影正交分解求导。预测或投影为零时原余弦无定义。</details><p>将预测成本投影到使真实解最优的子锥，最小化负余弦。这里给出精确欧氏投影版本。</p></article><h2>04　对比与候选解排序</h2>
+<article id="nce"><h3>NCE</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2011.05354">Contrastive Losses and Solution Caching for Predict-and-Optimize</a> · IJCAI 2021</p>
+<div class="eq">L=\sum_{v\in D}a^\top(u-v),\quad a\in\{\hat c,e\}</div>
+<div class="eq">g=\sum_{v\in D}(u-v)</div><p>累加真实解相对每个缓存解的成本差。用误差代替预测只改变常数项。</p></article>
+<article id="map"><h3>MAP</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2011.05354">Contrastive Losses and Solution Caching for Predict-and-Optimize</a> · IJCAI 2021</p>
+<div class="eq">L=\hat c^\top(u-v_0),\qquad g=u-v_0</div><details><summary>辅助定义</summary>
+<div class="eq">v_0\in\arg\min_{v\in D}\hat c^\top v</div></details><p>只与候选池内预测成本最低的解比较。求导时固定候选池。</p></article>
+<article id="point"><h3>Pointwise</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.mlr.press/v162/mandi22a.html">Decision-Focused Learning: Through the Lens of Learning to Rank</a> · ICML 2022 · <a href="https://github.com/JayMan91/ltr-predopt">作者代码 ↗</a></p>
+<div class="eq">L=\frac1m\sum_{v\in D}(e^\top v)^2</div>
+<div class="eq">g=\frac2m\sum_{v\in D}(e^\top v)v</div><p>在每个候选解上拟合目标值，误差只通过候选解方向进入损失。</p></article>
+<article id="pair"><h3>Pairwise</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.mlr.press/v162/mandi22a.html">Decision-Focused Learning: Through the Lens of Learning to Rank</a> · ICML 2022 · <a href="https://github.com/JayMan91/ltr-predopt">作者代码 ↗</a></p>
+<div class="eq">L=\frac1{\lvert P\rvert}\sum_P[\nu+\hat c^\top d_{ij}]_+</div>
+<div class="eq">g=\frac1{\lvert P\rvert}\sum_P\mathbf1_{\nu+\hat c^\top d_{ij}&gt;0}d_{ij}</div><details><summary>辅助定义</summary>间隔 ν 非负，正部取 max(0,t)。</details><p>要求更优解的预测成本至少低一个间隔。折点取零次梯度。</p></article>
+<article id="diff"><h3>Pairwise Difference</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.mlr.press/v162/mandi22a.html">Decision-Focused Learning: Through the Lens of Learning to Rank</a> · ICML 2022 · <a href="https://github.com/JayMan91/ltr-predopt">作者代码 ↗</a></p>
+<div class="eq">L=\frac1m\sum_P(e^\top d_{ij})^2</div>
+<div class="eq">g=\frac2m\sum_P(e^\top d_{ij})d_{ij}</div><p>拟合候选解之间的成本差。原文式 (13) 的分母为候选解数量。</p></article>
+<article id="list"><h3>Listwise</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.mlr.press/v162/mandi22a.html">Decision-Focused Learning: Through the Lens of Learning to Rank</a> · ICML 2022 · <a href="https://github.com/JayMan91/ltr-predopt">作者代码 ↗</a></p>
+<div class="eq">L=-\frac1m\sum_{v\in D}p_c(v)\log p_{\hat c}(v)</div>
+<div class="eq">g=\frac1{m\tau}\sum_{v\in D}[p_c(v)-p_{\hat c}(v)]v</div><details><summary>辅助定义</summary>
+<div class="eq">p_q(v)=\frac{\exp(-q^\top v/\tau)}{\sum_{z\in D}\exp(-q^\top z/\tau)},\quad\tau&gt;0</div></details><p>将负成本转成概率，以交叉熵对齐整组候选解的分布。</p></article><h2>05　从样本学习损失</h2>
+<article id="lodl"><h3>LODL</h3><small>损失与梯度</small><p class="ref"><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/0904c7edde20d7134a77fc7f9cd86ea2-Abstract-Conference.html">Decision-Focused Learning without Decision-Making: Learning Locally Optimized Decision Losses</a> · NeurIPS 2022 · <a href="https://github.com/sanketkshah/LODLs">作者代码 ↗</a></p>
+<div class="eq">L=e^\top H e,\qquad g=2He</div>
+<div class="eq">H=\operatorname{diag}(a),\ a\ge0\quad\text{or}\quad H=B^\top B</div><details><summary>辅助定义</summary>对扰动集 Q 拟合参数。
+<div class="eq">\min_\phi\sum_{q\in Q}(L_\phi(q,c)-L_{\rm regret}(q,c))^2</div>Directed 版本按误差符号选取参数，上式梯度用于符号固定的开区域。
+<div class="eq">s_i=\begin{cases}+&amp;e_i\ge0\\-&amp;e_i&lt;0\end{cases},\quad a_i=a_i^{s_i},\quad B_{ij}=B_{ij}^{s_i s_j}</div></details><p>对每个真实成本单独拟合局部遗憾。对角形式为 WeightedMSE，低秩分解形式为 Quadratic。</p></article>
+<article id="egl"><h3>EGL</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2305.16830">Leaving the Nest: Going Beyond Local Loss Functions for Predict-Then-Optimize</a> · arXiv 2023</p>
+<div class="eq">L=e^\top H_\psi(x)e,\qquad g=2H_\psi(x)e</div><details><summary>辅助定义</summary>沿用 LODL 的两种矩阵形式，分别预测非负权重或分解系数。
+<div class="eq">a_i=P_\psi(x_i),\quad B_{ij}=P_\psi(x_i,x_j)</div>在样本与扰动预测上共同训练。
+<div class="eq">\min_\psi\mathbb E[(L_{P_\psi(x)}(q,c)-L_{\rm regret}(q,c))^2]</div></details><p>由共享网络根据特征生成 LODL 参数。对预测求导时保持特征不变。</p></article>
+<article id="lancer"><h3>LANCER</h3><small>损失与梯度</small><p class="ref"><a href="https://papers.nips.cc/paper_files/paper/2023/file/574f145eac328cc4aaf9358e27120eb5-Paper-Conference.pdf">Landscape Surrogate: Learning Decision Losses for Mathematical Optimization</a> · NeurIPS 2023 · <a href="https://github.com/facebookresearch/LANCER">作者代码 ↗</a></p>
+<div class="eq">L=M_\phi(\hat c,c),\qquad g=\nabla_1 M_\phi(\hat c,c)</div><details><summary>辅助定义</summary>以平方误差为例，在缓存的成本对上拟合标量网络。
+<div class="eq">\min_\phi\sum_{(q,c)\in\mathcal D}[M_\phi(q,c)-c^\top w^*(q)]^2</div></details><p>交替拟合决策目标值和更新预测器。反传时固定代理网络。</p></article>
+<article id="lcgln"><h3>LCGLN</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2403.01875">Locally Convex Global Loss Network for Decision-Focused Learning</a> · AAAI 2025 · <a href="https://github.com/HESEDaniel/lcgln">作者代码 ↗</a></p>
+<div class="eq">L=F_\psi(\hat c,c),\qquad g=\nabla_1 F_\psi(\hat c,c)</div><details><summary>辅助定义</summary>F 是对第一输入凸的 PICNN。用采样成本对拟合后固定参数。
+<div class="eq">\min_\psi\sum_{(q,c)\in\mathcal D}\left\|F_\psi(q,c)-L_{\rm regret}(q,c)\right\|</div></details><p>用部分输入凸网络拟合全局遗憾映射。固定真实成本时，网络关于预测凸。</p></article><h2>06　鲁棒遗憾</h2>
+<article id="ro"><h3>RO</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2310.04328">Robust Losses for Decision-Focused Learning</a> · IJCAI 2024</p>
+<div class="eq">L=c^\top(w^*(\hat c)-u_R),\quad g=J^\top c</div><details><summary>辅助定义</summary>U(c) 为成本不确定集。
+<div class="eq">u_R\in\arg\min_{w\in S}\max_{a\in U(c)}a^\top w</div></details><p>以不确定集上最坏成本最小的决策为基准。基准与预测无关。</p></article>
+<article id="topk"><h3>Top-k</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2310.04328">Robust Losses for Decision-Focused Learning</a> · IJCAI 2024</p>
+<div class="eq">L=\frac1k\sum_{j=1}^k c^\top(w^*(\hat c)-u_j),\quad g=J^\top c</div><details><summary>辅助定义</summary>在有限决策集上依次排除已有解。
+<div class="eq">u_j\in\arg\min_{w\in S\setminus\{u_1,\ldots,u_{j-1}\}}c^\top w</div></details><p>用真实成本下前 k 个不同解的平均表现作基准。改变基准不改变精确导数。</p></article>
+<article id="knn"><h3>k-NN</h3><small>损失与梯度</small><p class="ref"><a href="https://arxiv.org/abs/2310.04328">Robust Losses for Decision-Focused Learning</a> · IJCAI 2024</p>
+<div class="eq">L=\frac1k\sum_{j=1}^k L_{\rm regret}(\hat c,a_j)</div>
+<div class="eq">g=J^\top\left(\frac1k\sum_{j=1}^k a_j\right)</div><details><summary>辅助定义</summary>第 j 个特征近邻的成本记为 c⁽ʲ⁾。
+<div class="eq">a_j=\alpha c^{(j)}+(1-\alpha)c,\quad0\le\alpha\le1</div></details><p>将样本成本和各近邻成本插值，再平均对应的遗憾。</p></article><h2>07　直接构造反向信号</h2>
+<article id="dbb"><h3>DBB</h3><small>梯度估计器</small><p class="ref"><a href="https://arxiv.org/abs/1912.02175">Differentiation of Blackbox Combinatorial Solvers</a> · ICLR 2020 · <a href="https://github.com/martius-lab/blackbox-backprop">作者代码 ↗</a></p>
+<div class="eq">\tilde g=\frac{w^*(\hat c+\lambda b)-w^*(\hat c)}{\lambda},\quad\lambda&gt;0</div><p>沿上游梯度扰动后重新求解。在线性遗憾下，反向信号等于 PG 前向差分的梯度。</p></article>
+<article id="imle"><h3>IMLE</h3><small>梯度估计器</small><p class="ref"><a href="https://arxiv.org/abs/2106.01798">Implicit MLE: Backpropagating Through Discrete Exponential Family Distributions</a> · NeurIPS 2021 · <a href="https://github.com/nec-research/tf-imle">作者代码 ↗</a></p>
+<div class="eq">z=w^*(\hat c-\xi),\quad b=\nabla_z\ell(z)</div>
+<div class="eq">\tilde g=w^*(\hat c-\xi+\lambda b)-z</div><details><summary>辅助定义</summary>自然参数为负成本，故自然参数梯度需反号。噪声来自选定扰动分布。
+<div class="eq">\theta=-\hat c,\quad\theta^{\prime}=\theta-\lambda b,\quad\xi\sim\rho,\quad\lambda&gt;0</div></details><p>用同一噪声比较原分布与目标分布的 MAP 解。保留算法 1 未除以步长的尺度。</p></article>
+<article id="id"><h3>Identity with Projection</h3><small>梯度估计器</small><p class="ref"><a href="https://arxiv.org/abs/2205.15213">Backpropagation through Combinatorial Algorithms: Identity with Projection Works</a> · ICLR 2023 · <a href="https://github.com/martius-lab/solver-differentiation-identity">作者代码 ↗</a></p>
+<div class="eq">\tilde g=-DP(\hat c)^\top b</div>
+<div class="eq">P(q)=\frac{q}{\Vert q\Vert }\Rightarrow\tilde g=-\frac{(I-ss^\top)b}{\Vert \hat c\Vert }</div><details><summary>辅助定义</summary>单位化要求预测非零。无投影时直接返回负上游梯度。
+<div class="eq">s=\hat c/\|\hat c\|,\qquad P(q)=q\Rightarrow\tilde g=-b</div></details><p>用负单位矩阵替代求解器雅可比，再通过保持最优解不变的预处理反传。单位化去掉径向更新。</p></article>
+<article id="pear"><h3>PEAR</h3><small>梯度估计器</small><p class="ref"><a href="https://arxiv.org/abs/2605.01361">Decision-Focused Learning via Tangent-Space Projection of Prediction Error</a> · ICML 2026 · <a href="https://github.com/FinJun/PEAR">作者代码 ↗</a></p>
+<div class="eq">\tilde g=P_H e</div>
+<div class="eq">P_H=H^{-1}-H^{-1}A^\top(AH^{-1}A^\top)^{-1}AH^{-1}</div><details><summary>辅助定义</summary>A 由等式与活跃不等式的独立约束行组成。线性规划取正曲率参数。
+<div class="eq">H=\lambda I,\quad\lambda&gt;0</div>算法 1 可选地注入非零法向分量。
+<div class="eq">n=H^{-1}e-\tilde g,\quad\tilde g_\beta=\tilde g+\beta\frac{\|\tilde g\|}{\|n\|}n,\quad\beta\in[0,1]</div></details><p>在预测解处固定活跃约束，把成本误差投到可行切空间。这里给出线性规划的代理反向信号。</p></article></main></body></html>
