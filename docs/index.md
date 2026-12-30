@@ -53,6 +53,7 @@
       <strong>DFL Bench · 决策导向学习</strong>
       <span>查阅决策导向学习的论文、方法公式和实验结果表。</span>
     </a>
+    <div class="study-topics"><a href="/dfl-losses/">DFL 替代损失公式合集</a></div>
   </section>
   <section>
     <a class="study-site" href="/dmr-market-survey/">
