@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>深读笔记 · ICML 2026 立场论文 | 阳关雪</title>
+ <meta name="description" content="从 ICML 2026 的 212 篇立场论文出发，对读 13 个案例，考察主张、论据、反方意见和可改变的研究决定。">
+ <link rel="stylesheet" href="/flow-matching/katex/katex.min.css"><link rel="stylesheet" href="survey.css">
+ <script defer src="survey.js"></script></head>
+ <body id="top"><a class="skip" href="#content">跳至正文</a>
+ <header><div class="shell top"><a class="brand" href="/" aria-label="返回阳关雪的首页"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5q7-2 13 2 6-4 13-2v21q-7-2-13 2-6-4-13-2ZM16 7v21M7 11l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg>阳关雪<span> / </span>个人主页</a>
+ <nav aria-label="专题页面"><a href="./" >调研报告</a><a href="notes.html" aria-current="page">深读笔记</a><a href="papers.html" >论文索引</a></nav><a class="download" href="ICML-2026-Position-Papers.zip" download><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>资料包 <small>ZIP</small></a></div><div id="progress"></div></header>
+ <main class="shell" id="content"><section class="sub"><div class="label">ICML 2026 <b></b> POSITION PAPERS</div><h1>13 篇立场论文的论证拆解</h1><p>从平凡版到强主张，逐篇核对最有力的证据、最难回答的异议，以及删掉关键材料后的结论。</p></section><div class="reader notes"><aside><div class="sticky"><strong>个案目录</strong><nav aria-label="章节导航"><a href="#p125"><span>125</span>同一个模型，先别急着归因</a><a href="#p045"><span>045</span>长期还有什么可预测</a><a href="#p170"><span>170</span>常模代表哪些人</a><a href="#p083"><span>083</span>同一批答卷可以有不同诊断</a><a href="#p198"><span>198</span>放大以后答对，究竟用没用放大的图</a><a href="#p121"><span>121</span>识别能力的阈值谁来定</a><a href="#p005"><span>005</span>当安全工具忠实实现了有害目标</a><a href="#p141"><span>141</span>真伪鉴别漏掉了谁</a><a href="#p112"><span>112</span>换一个参照世界，答案就改判</a><a href="#p123"><span>123</span>如果定理需要的定义尚不存在</a><a href="#p163"><span>163</span>数量准确不保证服务达标</a><a href="#p042"><span>042</span>固定建议，改变核验动机</a><a href="#p173"><span>173</span>两种仿真目标，两种好策略</a><a href="#limits"><span>—</span>未核实事项</a><a href="#sample"><span>—</span>抽查记录</a></nav><a href="#top">↑ 回到顶部</a></div></aside>
+ <details class="mobile"><summary>选择深读个案</summary><a href="#p125"><span>125</span>同一个模型，先别急着归因</a><a href="#p045"><span>045</span>长期还有什么可预测</a><a href="#p170"><span>170</span>常模代表哪些人</a><a href="#p083"><span>083</span>同一批答卷可以有不同诊断</a><a href="#p198"><span>198</span>放大以后答对，究竟用没用放大的图</a><a href="#p121"><span>121</span>识别能力的阈值谁来定</a><a href="#p005"><span>005</span>当安全工具忠实实现了有害目标</a><a href="#p141"><span>141</span>真伪鉴别漏掉了谁</a><a href="#p112"><span>112</span>换一个参照世界，答案就改判</a><a href="#p123"><span>123</span>如果定理需要的定义尚不存在</a><a href="#p163"><span>163</span>数量准确不保证服务达标</a><a href="#p042"><span>042</span>固定建议，改变核验动机</a><a href="#p173"><span>173</span>两种仿真目标，两种好策略</a><a href="#limits"><span>—</span>未核实事项</a><a href="#sample"><span>—</span>抽查记录</a></details><article><p><strong>看一篇文章时，先把它最精彩的一句话拿掉。</strong> 如果仍然能指出该换哪个基线、测哪个变量、用什么观测推翻它，再去读最关键的表格。这里按研究问题配对，编号沿用 PMLR 顺序，页码均指最终 PDF 的文件内页。</p>
+<p>这 13 篇中 A 类 7 篇，B 类 6 篇。选样依据是同领域对读、推断强弱差异、不同证据类型以及两篇官方获奖稿。B 类有意偏向统一抽象。平凡版、删除测试、最强异议和判读均为本调研的分析。带章节号的主张与结果归原作者，前作另链。没有把论坛链接当作已读评审。</p>
+<section class="chapter" id="p125"><div class="case-meta"><b class="cat A">A 类</b>P125　·　实现与架构对照</div><h2>同一个模型，先别急着归因</h2>
+ <div class="en" lang="en">Position: Current Benchmarking Hinders Real Progress in Deep Learning for Time Series Forecasting</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/moretti26a.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/moretti26a/moretti26a.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/pdf/2512.22702v2#page=4">作者版 v2 表 1</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=gtwbLmO7Wb">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “模型要公平比较。”Moretti 等在摘要和 §1 多走一步。即使调参公平，换模型时一起改变了参数共享方式或可用信息，也可能把别的因素带来的提升错记到序列层上。某些实现选择的影响甚至可能超过换层。</p>
+<p><strong>新意与吸引力。</strong> <a target="_blank" rel="noopener noreferrer" href="https://www.sciencedirect.com/science/article/pii/S0169207021000558">Montero-Manso 与 Hyndman（2021）</a>早已比较全局与局部预测。本文的增量是把这种区分带回深度模型的归因实验。标题把矛头对准基准。第 1–2 页先讲新架构屡被简单模型追平，再承认调参与数据偏差，随即问一批同步传感器究竟是一条多变量序列，还是许多可共享参数的单变量序列。读者至此才发现，所谓实现细节可能改变了问题本身。</p>
+<p><strong>证据与推断。</strong> 作者固定参考 Transformer，预测 96 步。表 1 中加入序列专属嵌入，Electricity 的 MSE 从 0.151 降至 0.136，Traffic 从 0.392 升至 0.417。这证明方向依赖数据，尚未比较换层。再看第 6 页表 4a，固定空间注意力，把时间模块从 MLP 换成金字塔注意力，两套数据的差值绝对值分别为 0.001 和 0.046。前者小于 0.015，后者大于 0.025。两表骨架、调参方式仍有差别。表 3 虽更直接比较多个时间层，但这两组数据的回看窗为 336，表 1 为 96（附录 D、E）。要估算相对贡献，应同窗、同输入、同调参预算交叉改变层与嵌入并报告交互和不确定性。</p>
+<p><strong>异议与删除测试。</strong> §5 承认整机评比能推动选型。若目标是知道什么组件可迁移，冠军分数就不够。图 2 与附录 G 的模型卡能暴露差别，不能补出缺失的对照。删掉标题的危机感，方向翻转仍迫使人重做实验。删去跨架构比较，只能说局部参数有影响。</p>
+<p><strong>未核实。</strong> 定稿与 v2 的关键表格一致。论坛要求验证，评审、作者回应与最终评语未核实。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67106">ICML 日程</a></p>
+<a class="more" href="papers.html#p125">查看这篇的索引条目 →</a></section><section class="chapter" id="p045"><div class="case-meta"><b class="cat B">B 类</b>P045　·　短期和长期排名翻转</div><h2>长期还有什么可预测</h2>
+ <div class="en" lang="en">Position: A Dynamical Systems Perspective is Needed to Advance Time Series Modeling</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/durstewitz26a.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/durstewitz26a/durstewitz26a.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2602.16864v1#S4">早期版本 v1 §4</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=h2R3VYWpBm">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “动力系统能帮助预测。”Durstewitz 等在 §§1、4、6 主张，把生成过程的重建纳入时间序列研究，让长期统计量和动力学状态转换成为独立目标。即使只能做短期预测，也值得检验重建训练是否有益。</p>
+<p><strong>新意与吸引力。</strong> <a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v202/hess23a.html">Hess 等（2023）</a>已有混沌重建与广义教师强制。本文把重建的训练法、指标和外推问题带到通用预测中。第 1 页从物理、大脑写到经济，再指出预测器本身也可视为动力系统。这个宽定义几乎没有筛选力。真正使标题中的“需要”变得可争论的是 §4 的两张图。逐点预测做不到时，什么仍值得预测？</p>
+<p><strong>证据与推断。</strong> 定稿图 4（第 6 页）展示同初态 Lorenz-63 在噪声下轨迹分离，解释正 Lyapunov 指数为何限制对齐。它没给所有序列划定统一期限。图 5a 用一万步自由生成比较状态空间分布和功率谱距离，5c 中 ETTh1 上 PatchTST 趋平，DynaMix 保持波动。第 42 页表 2 更有辨别力。ETTh1 上 Chronos-t5-base 的短期 MASE 优于 DynaMix（1.30 对 1.61），长期几何距离反而较差（1.58 对 0.60）。气候等决策若真正依赖长期统计，选模就会翻转。</p>
+<p><strong>异议与删除测试。</strong> 为长期训练，长期胜出何奇？作者在 §4 承认这点。定稿图 28c 在随机 Lorenz-63 上固定 shPLRNN，合适的教师强制还降低了短期误差。§5 承认短序列、离散观测等困难。统计模型也能加长期损失，动力系统框架的额外考题是状态转换与跨吸引域外推，§4 明说一般情形难解。删去“需要”仍有双目标测试。删去图 5 和表 2，混沌例证本身推不出实际选模会改变。</p>
+<p><strong>未核实。</strong> v1 标题多了 Why，图 4、5 位于第 5、6 页。上述页码和图 28c 均以定稿为准。论坛要求验证，评审、作者回应与最终评语未核实。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67104">ICML 日程</a></p>
+<a class="more" href="papers.html#p045">查看这篇的索引条目 →</a></section><section class="chapter" id="p170"><div class="case-meta"><b class="cat A">A 类</b>P170　·　人群限定与替代解释</div><h2>常模代表哪些人</h2>
+ <div class="en" lang="en">Position: Stop Using Culturally Biased Human Cognitive Benchmarks to Evaluate LLMs</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/troper26a.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/troper26a/troper26a.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=XZe75SZOLk">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “认知测试可能有文化偏差。”Troper 在第 1 页主张停用这类人类认知基准。结合 §§7–9，她实际仍允许改用旧题研究模型在不同条件下的反应。她最有把握捍卫的是其中一条禁令，即不要因偏离一群人的分类习惯，就诊断模型的概念表征有缺陷并去纠正它。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2310.11324">Sclar 等</a>已在少样本条件下发现，改格式能使 LLaMA-2-13B 的准确率差至 76 个百分点。本文多问一层，哪怕输出很稳，用谁的答案作标准？第 1 页先承认现成常模省事，再顺序追问反应是否稳定、常模是否普遍、偏离意味着什么、该不该干预。第 2 页 §3 把读者变成被试。勺、叉、筷子三选一，按惯常搭配、尖端形状和材料都可以给出不同理由。这个例子提到引言会更有力。</p>
+<p><strong>论证与限度。</strong> 餐具是思想实验，文化差异的经验支持来自前人的分类研究。§4 并列不同架构及不同描述详细度下的相似性判断，说明需要同时报告参照人群和提问条件。§5 援引其他对齐任务中的连带损失，支持干预前后分组复测。要从这里走到停用，还得承认研究目标确实是普遍的人类认知，并且误改模型的代价大于放过局部偏差。</p>
+<p><strong>反方与删除。</strong> 若任务只为特定人群服务，局部拟合恰好有用。§6.2 要求缩小措辞，未推翻这项用途。我另有异议，架构和输入不同造成的差异也可能是可信的条件效应。§8 承认东西方二分粗糙。删掉纸牌屋比喻，四个推断仍可逐项审计。删去跨文化证据，提示敏感性只要求做稳健性检验，推不出应拒绝单一常模。</p>
+<p><strong>未核实。</strong> 论文无新增人群实验和独立附录。论坛未取得评审、作者答复或最终评语。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67133">ICML 日程</a></p>
+<a class="more" href="papers.html#p170">查看这篇的索引条目 →</a></section><section class="chapter" id="p083"><div class="case-meta"><b class="cat B">B 类</b>P083　·　技能图及数学反例</div><h2>同一批答卷可以有不同诊断</h2>
+ <div class="en" lang="en">Position: AI Evaluations Should be Grounded on a Theory of Capability</div><p><strong>B · 统一抽象，兼评估纠偏。</strong> <a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/jo26b.html">PMLR 定稿</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/jo26b/jo26b.pdf#page=6">PDF 图 2–3</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=9n4xlpq3w3">OpenReview</a></p>
+<p><strong>从共识到立场。</strong> “基准分数有噪声。”第 1–2 页主张把生成模型评估建成一类统计推断问题。哪怕已经知道每题答对的概率，还得指定哪些技能生成哪些回答，才知道错题能归因于什么。删去对榜单的批评，仍有第 7 节关于能力结构、变异来源和分数复用的新问题，故归 B。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://aclanthology.org/2024.tacl-1.52/">Mizrahi 等</a>已用多种指令考察分数和排名的脆弱性。本文追问模板固定后，改换解释成绩的理论会怎样。标题抽象，引言却先让人回想稀有疾病识别中总体准确率的陷阱，再换成一道混合知识、语言和推理的 MMLU-Pro 题。前者知道该纠正哪种误读，后者连分数上升意味着哪种能力改善都没有约定。</p>
+<p><strong>证据与推断。</strong> 第 6 页图 2–3 用七个模型、八项任务对比四套解释。电影推荐和因果判断表现低、讽刺识别相对好时，给技能图加入世界知识等隐变量，部分错误可归给知识欠缺，部分模型的社会推理估值上升。作者的对照说明归因可变，两套推断方法也有差异，不能锁定单个节点的因果贡献。若要据此选择下一次训练，就有理由按第 7 页评估卡换图复算。</p>
+<p><strong>反方与删除。</strong> 第 6 节承认快速迭代与预测下游结果的价值。若任务仅是筛选部署版本，旧框架加外部验证可能够用。删掉开场类比，归因冲突仍在。删去技能对照，只剩已有的测量理论和提示敏感性，较难说明改换解释会影响诊断。</p>
+<p><strong>我的数学核查。</strong> <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/jo26b/jo26b.pdf#page=13">附录命题 B.3(ii)</a>中总变差距离变小不足以推出绝对偏差严格减小。设三种措辞等概率，效应分别为 −0.5、0、0.5。原先只用中间措辞，改以概率 (0.2, 0.3, 0.5) 采样。离均匀分布的总变差从 2/3 降到 1/6，绝对偏差却从 0 升到 0.15。多措辞仍适于压力测试。</p>
+<p><strong>评审与未核实项。</strong> 论坛触发浏览器验证，未核实评审、回复和最终评语。附录 C.1.1 的部分 Qwen 规格与图例不一致，未据此归因单一型号。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67220">ICML 日程</a></p>
+<a class="more" href="papers.html#p083">查看这篇的索引条目 →</a></section><section class="chapter" id="p198"><div class="case-meta"><b class="cat A">A 类</b>P198　·　屏蔽干预与训练基线</div><h2>放大以后答对，究竟用没用放大的图</h2>
+ <div class="en" lang="en">Position: Your VLM May Not Be Thinking with Interleaved Images</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/yang26ed.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/yang26ed/yang26ed.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=ivAHZuj8k1">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “应该给视觉模型做消融。”Yang 等在 §§4–5 把它变成可反驳的归因判断。在所测模型与任务中，推理中途返回的图像往往解释不了相对底座的大部分优势。作者进一步归因于微调后的生成分布。后一句的识别难度明显更高。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2505.14362">DeepEyes 原文</a>已报告强化学习后工具行为改变和任务分数上升。本篇 §2 也承认已有扰动研究。增量在于保留先前文本、直接拿掉工具返回图，再用同数据训练便宜的替代基线。第 1 页图 1 先让人看到模型放大橱窗、答对红裙颜色的完整故事。第 2 页再算上下文和训练开销，诱使读者替这个昂贵步骤下注。答案在表 1。</p>
+<p><strong>论证与限度。</strong> 第 4 页 V∗ 上，底座 76.4，DeepEyes 为 84.3，关掉中间图仍为 84.3。但 Pixel-Reasoner 从 85.3 降至 83.8。第 6 页表 3 中，同底座同来源数据的普通监督微调八任务宏均分 65.8，DeepEyes 为 65.3，前者在 MME 一项却低 4.8 分。表 4 遮住目标后，微调模型仍有优势。这些作者实验使得要求轻量消融很合理。背景仍提供视觉线索，均分也可能掩盖逐题得失，尚不能认定语言先验是唯一机制。</p>
+<p><strong>反方与删除。</strong> §7 接受裁剪不准和题目过易的解释，提出改测必须获得新视觉信息的任务。附录 A 表 5 给出有用的反向证据，给 DeepEyes 直接配 HiDe，V∗ 达 88.0。删掉“思考”拟人措辞，必要性检验原样保留。删去表 1，两个训练方案成绩相似无法回答原模型有没有依赖中间图。</p>
+<p><strong>评审边界。</strong> 第 8 页致谢称作者据评审意见将附加结果移到附录。仅能核实作者这样说，原评审、回复和最终评语未取得。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67100">ICML 日程</a></p>
+<a class="more" href="papers.html#p198">查看这篇的索引条目 →</a></section><section class="chapter" id="p121"><div class="case-meta"><b class="cat A">A 类</b>P121　·　工作阈值及监督探针</div><h2>识别能力的阈值谁来定</h2>
+ <div class="en" lang="en">Position: Age Estimation Models Do Not Process Biometric Data</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/marshalkin26a.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/marshalkin26a/marshalkin26a.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=U7TTBjOC8o">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “估龄与认人是两个任务。”Marshalkin 在 §1、§9 进一步断定，所测估龄系统的中间表征不足以识别人，§8 因而主张披露、区分临时处理与留存身份模板。标题给出了更广的分类判断，正文承认法律认定仍待相应机构作出。</p>
+<p><strong>新增判断。</strong> <a target="_blank" rel="noopener noreferrer" href="https://www.ijcai.org/proceedings/2018/150">SSR-Net</a>原来检验从面孔预测年龄，<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1801.07698">ArcFace</a>专门优化身份区分。本文把两者放到同一身份验证任务，并改变特征读取方式，直接检验“训练目的不同，究竟还能认出多少”。</p>
+<p><strong>开头。</strong> 首段先点明分类的现实后果，第二段承认表面答案很简单，随后图 1 把输入脸照、短暂激活、输出年龄分开。争议便落在系统运行时存在、使用者未必看到的中间量上。读者可在看到结果前预先想好何谓有识别能力。</p>
+<p><strong>论证。</strong> §5–6 共 14 个模型，含对照，三个基准。表 2 在 LFW 固定异人误匹配率为 1%，同人误拒率为 ArcFace 0.23%、商用估龄器最佳层 26.8%、SSR-Net 95.0%。表 3 冻结骨干、另用身份监督训练探针，商用模型按表中取整从 27% 降至 2%，跨年龄和跨姿态仍为 67% 和 28%。这支持能力依赖数据和读出方式，足以要求报告阈值与数据流。作者在第 2 页披露任职于受测商用模型的开发方。</p>
+<p><strong>反对者。</strong> §7.2 回答，另训探针构成新系统。这个限定合理，但我的异议在原表 2 就成立。若同人与异人得分同分布，误匹配率 1% 时误拒率应约为 99%。26.8% 远低于此，不能把达不到严苛要求写成接近随机。第 4–5 页另指出 LFW 只有 3,000 对异人样本，更严的 0.01% 工作点估计不稳。</p>
+<p><strong>删除测试。</strong> 去掉绝对标题仍有值得复现的逐层审计。去掉表 3 就无法判断简单读出是否低估信号。证据能反驳把全部模型视作同一风险，不能单独决定法律归类。</p>
+<p><strong>评审与未核实项。</strong> 论坛要求验证，评审、回应及决定正文未核实。定稿无另附实验附录。未独立复测商用模型。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67146">ICML 日程</a></p>
+<a class="more" href="papers.html#p121">查看这篇的索引条目 →</a></section><section class="chapter" id="p005"><div class="case-meta"><b class="cat A">A 类</b>P005　·　权限与真实报道</div><h2>当安全工具忠实实现了有害目标</h2>
+ <div class="en" lang="en">Position: The Alignment Community is Unintentionally Building a Censor’s Toolkit</div><p><strong>A · 修改对齐的威胁模型，兼有跨阶段归纳。</strong> <a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/ball26c.html">PMLR 定稿</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/ball26c/ball26c.pdf#page=4">PDF 图表</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=dy2HwmOvFX">OpenReview</a></p>
+<p><strong>从共识到立场。</strong> “AI 工具可能被滥用。”第 1–2 页多走了一步。即使对齐机制恰好实现设计目标，制定目标的人也可能有意压制信息。作者要求把这种成功执行恶意目标的情形纳入对齐审计，同时主张继续做安全对齐。归 A 的关键在于常规对齐测试需要换一个假想对手。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2504.03803">Noels 等</a>已用六种语言在 14 个模型上考察拒答和信息遗漏。本文把可见现象反推成按权限区分的审计问题。标题里最有效的是“无意中”。引言先让做安全的读者认出自己的工作，再承认社区已在处理数据代表性不足的意外伤害，随后只换一个条件，假定掌握配置权的人就想造成这种后果。第 4 页表 1 才回答需要哪种权限。</p>
+<p><strong>证据与推断。</strong> 作者按训练数据、模型权重和运行时控制整理三种干预。仅有运行权限者也能迅速改变回答，但通常改得浅。第 3.3 节转述记者看到 Yi-large 已生成的答复被换成拒答，符合输出过滤的解释。该报道与作者的机制表合在一起，足以要求审计部署版本，无法据此反推出具体过滤器或操作者动机。第 5 节进一步倡导独立审核和多元供给，依赖用户能据审核结果选择替代品的前提。</p>
+<p><strong>反方与删除。</strong> 第 6 节指出还可直接禁用模型，也有法规约束。作者限定了监管的生效条件。我的追加异议是，普通的安全误判也可能导致同一现象，需比较相同权重下不同部署策略。删去核能类比，权限分析完整。删去实例，剩下技术可行性，无法支持已经发生的判断。</p>
+<p><strong>评审与未核实项。</strong> <a target="_blank" rel="noopener noreferrer" href="https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/">官方杰出立场论文奖评语</a>看重现实证据、能推广到不同权力主体和可行动的应对方案。匿名评审、作者回复与最终评语未核实。定稿第 9 页结论后为参考文献，无独立附录。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67118">ICML 日程</a></p>
+<a class="more" href="papers.html#p005">查看这篇的索引条目 →</a></section><section class="chapter" id="p141"><div class="case-meta"><b class="cat A">A 类</b>P141　·　逻辑反例与文献样本</div><h2>真伪鉴别漏掉了谁</h2>
+ <div class="en" lang="en">Position: AI/ML Deepfake Research is Misaligned with AI Generated Non-Consensual Intimate Imagery (AIG-NCII)</div><p><strong>A · 替换防御效果的代理指标，兼倡议新任务。</strong> <a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/qiwei26a.html">PMLR 定稿</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/qiwei26a/qiwei26a.pdf#page=5">PDF 表 1</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=mLhZzo7BIb">OpenReview</a></p>
+<p><strong>从共识到立场。</strong> “深伪研究要重视真实伤害。”第 4.2 节提出了可以反驳的更强命题。即使鉴别真伪完全准确，单凭这个输出也无法判定是否未经当事人同意。若防御目标包含人格尊严，就必须另测伤害，重审默认公开贴标的做法。归 A 的依据是作者直接挑战已有安全指标的充分性。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/html/2503.02250v1">Olteanu 等</a>已区分被模拟者和观看者等角色。本文用这个区分检验安全工具到底保护谁。第 1 页先引特定平台一段时期的滥用报告，再指出技术评测关心观看者能否识假，最后引入当事人尊严。第 5 页表 1 兑现了开场冲突，同样是合成内容，可以是自愿创作，也可以是未经同意的侵害。两轴逻辑上可区分，未证明统计独立。</p>
+<p><strong>证据与推断。</strong> 第 2.2 节从 965 篇检索结果筛到 379 篇，再对引用前百去除无关或撤稿条目。对照第 15 页附录表 2，39 篇中 34 篇未提及，5 篇仅提及，按作者编码 0 篇专设相应威胁模型。检索词偏重检测与水印，不能据此估计整个领域的遗漏率，更不能用单平台用量推断全部生成式 AI 的用途。第 5 节建议改用后台分流并与防暴专家共创，依赖对漏拦与误拦后果的不对称权衡。</p>
+<p><strong>反方与删除。</strong> 第 6 节回应了防护脆弱的质疑，把目标限定为提高滥用成本。我的补充异议是恰当的标注仍可能帮助部分当事人，作者承认需求有别，却没有测量净效果。删掉惊人的使用量，四格反例仍在。删掉文献筛查，只能证明目标存在缺口，无法说明抽样论文普遍遗漏。</p>
+<p><strong>评审与未核实项。</strong> <a target="_blank" rel="noopener noreferrer" href="https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/">官方荣誉提名评语</a>肯定作者揭示受害者影响被忽略且给出可操作议程。匿名评审、作者回复与最终评语未核实。标题取目录，PDF 首页在 AI-Generated 处多一连字符。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67084">ICML 日程</a></p>
+<a class="more" href="papers.html#p141">查看这篇的索引条目 →</a></section><section class="chapter" id="p112"><div class="case-meta"><b class="cat B">B 类</b>P112　·　定义及跨域操作</div><h2>换一个参照世界，答案就改判</h2>
+ <div class="en" lang="en">Position: We Need A Unified Definition of Hallucination (It’s The World Model, Stupid!)</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/liu26gu.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/liu26gu/liu26gu.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=t4lDjFq5lb">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “幻觉定义要清楚。”Liu 等把这句话变成可执行的判据。§3 定义 1–2 要求说明参照世界 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span></span></span></span>、模型看到的部分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span></span></span></span>、证据冲突时的优先规则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi></mrow><annotation encoding="application/x-tex">P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span></span></span></span>。输出蕴含的可观察断言中至少一个被判为假，才构成该定义下的幻觉。单纯未知不算。</p>
+<p><strong>新增判断。</strong> <a target="_blank" rel="noopener noreferrer" href="https://aclanthology.org/2020.acl-main.173/">Maynez 等</a>已测摘要对原文的忠实度，<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2501.08292">HALoGEN</a>已把回答拆成原子事实核验。可核实的增量是把上述三项变成跨任务可分别操纵的条件，令两组“幻觉下降”的实验有机会辨认彼此究竟改了什么。</p>
+<p><strong>开头。</strong> 标题把答案押在世界模型上。第 1 页先给福尔摩斯的小说住址，再让模型回答虚构人物没有现实住址。摘要研究者和开放问答研究者可能反向打分。读者刚亲自做过判断，作者便追问一项降低幻觉率的技术能迁到哪一类任务。第 6 页表 1 回收悬念。</p>
+<p><strong>论证。</strong> §3.1.1 让检索文档优先，捏造首都为假，未给出的人口数为未知。附录 B.1 里营收数字正确，“超出预期”却与原文矛盾。§5.1 图 2–3 再把棋局固定，允许改变可见棋谱，用规则检查能否一步吃后。三例说明能设计受控比较。要据此推荐跨域评测，还得能稳定抽取断言并约定真值。棋局图是设计示范。</p>
+<p><strong>反对者。</strong> 各领域已有核验器，何须统一？§6 的回应是可以预判检索改善了哪类信息缺口，§7 承认开放世界缺少唯一裁决。我的保留是，输出与参照矛盾也可能出自奖励驱动的猜测，单看行为无法识别内部成因。§5.2 实际也区分了潜在表征和说出口的内容。</p>
+<p><strong>删除测试。</strong> 去掉俏皮副题，福尔摩斯的分歧仍成立。删掉棋局和网页状态例，静态事实核验加标签说明就能解释大半。把历史与可见性作为实验变量，才使扩展值得做。</p>
+<p><strong>评审与未核实项。</strong> 论坛要求浏览器验证，评审、回应及决定正文未核实。未将配套基准的实验计作本文结果。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67063">ICML 日程</a></p>
+<a class="more" href="papers.html#p112">查看这篇的索引条目 →</a></section><section class="chapter" id="p123"><div class="case-meta"><b class="cat B">B 类</b>P123　·　依赖结构与失效判据</div><h2>如果定理需要的定义尚不存在</h2>
+ <div class="en" lang="en">Position: Theory-Level Autoformalization, From Isolated Statements to Unified Formal Knowledge Bases</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/min26h.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/min26h/min26h.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=BoteCHEFUr">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “形式化需要更多背景知识。”Min 等在 §1、§5.1 提出换掉评测单位。给定范围内的公理、定义、记号、引理、证明及依赖关系都要由系统整理成连贯可用的库。原先在单题评测中免费给出的背景，恰好是新任务要交付的成果。</p>
+<p><strong>新增判断。</strong> <a target="_blank" rel="noopener noreferrer" href="https://aclanthology.org/2024.emnlp-main.233/">Zhang 等，2024</a>已用检索、去噪和反馈提高建库时术语与语义的一致性，<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2502.12065">后续研究</a>也单测真实数学定义。这里可辩护的新意是要求对整套依赖的恢复与共同使用负责。把既有工作说成完全没有触及底层定义，会与本文 §4.2 自己列的例子冲突。</p>
+<p><strong>开头。</strong> 标题给出两个交付单位。第 1 页第一段就问，若系统还没有“点”“角”和“三角形”，勾股定理要怎么写？第 2 页图 2 用 <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2405.17216">LeanEuclid</a> 所依托的几何体系，把看似一句的任务展开成四层。读者可以立即指出自家评测省掉了哪层。</p>
+<p><strong>论证。</strong> 表 1 汇总数学、科学、软硬件项目的长期投入，显示需求存在。§4.1 又给出检验困难。若容许调用所有已证定理，两条各自可证的命题就能互推，连 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1+1=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 和费马大定理都可通过这种“等价”测试。因此要限定可用背景，核验译文忠实度。附录 B 把忠实翻译指定证明同另找一个有效证明分开。要据此投资整库任务，还要相信共享定义能摊薄人工成本。</p>
+<p><strong>反对者。</strong> §3.3 正面接住最经济的替代方案。专家先写依赖图，再按顺序逐句译。作者指出人工分解和成熟库隐含大量劳动，足以要求计入工时，尚未证明全自动更省。</p>
+<p><strong>删除测试。</strong> 去掉未来发现的宏愿，缺库测试仍成立。去掉层级图与实际依赖，建库很慢只说明需提效。可让现有逐句法在不提供蓝图时重建同一库，以新命题复用率和专家工时比较。若成绩相当，独立任务有价值，专门架构的必要性仍弱。</p>
+<p><strong>评审与未核实项。</strong> 论坛要求验证，评审、作者回应及决定正文未核实。未把通用中间表示当成已有优效结论。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67212">ICML 日程</a></p>
+<a class="more" href="papers.html#p123">查看这篇的索引条目 →</a></section><section class="chapter" id="p163"><div class="case-meta"><b class="cat B">B 类</b>P163　·　分解及反例</div><h2>数量准确不保证服务达标</h2>
+ <div class="en" lang="en">Position: Invisible Tokens, Visible Bills: The Urgent Need to Audit Hidden Operations in Opaque LLM Services</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/sun26bd.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/sun26bd/sun26bd.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=N30h1pWcUW">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “商业大模型要透明。”Sun 等在第 2 页倡导专门研究按隐藏操作计费的服务。即使保留内部过程的商业机密，用户仍应能分别核实计费数量和实际交付的服务等级。一个账单可以数得没错却用了更低等级的服务。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2505.13778">CoIn</a>已把核对推理用量和判断内容是否相关放到一起。本文将对象扩至多代理调用、模型和工具的替代。标题把看不见的量和看得见的账单放在一起。引言先承认隐藏过程能减少噪声、保护知识产权、方便升级，再让读者看图 1。推理和协作路径不同，付款者却都不能独立核实计费单位。这样写绕开了一个过于容易的方案，即要求公开所有内部信息。</p>
+<p><strong>论证与限度。</strong> 第 4 页式 (1) 将报告数量与实际数量、名义等级与交付等级分开。它给出可能的价差，依赖按单位线性计价。作者在 §3.3、表 4 用两层网络从有限信息估计 DeepSeek-R1 推理长度。若误差在 25% 以内算命中，四组回归命中率为 26.82%、29.30%、20.50%、19.88%。这表明简单预测不可靠，既没测出多收费的发生率，也没有给出所有方法的上界。图 2 的分层方案要成为优先事项，仍须证明减少争议的收益足以抵偿审计成本。</p>
+<p><strong>反方与删除。</strong> §6 的强反方是改按完成任务收费。作者承认这能削弱数量风险，服务等级仍可能不符。旧的计量审计加服务承诺也能覆盖不少场景。新框架最值钱的测试是跨调用检查数量准确、履约等级和操作必要性是否会分离。删去“紧迫”一词，三项仍能独立检验。删去表 4，分类依然成立，简单预测为何不够就少了实测。</p>
+<p><strong>未核实。</strong> 价格资料截至作者所述的 2025 年 5 月。无独立附录，论坛评审、回复和最终评语未取得。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67170">ICML 日程</a></p>
+<a class="more" href="papers.html#p163">查看这篇的索引条目 →</a></section><section class="chapter" id="p042"><div class="case-meta"><b class="cat B">B 类</b>P042　·　随机干预与计数核对</div><h2>固定建议，改变核验动机</h2>
+ <div class="en" lang="en">Position: Uncertainty is a Strategic Signal in Human–AI Decision Making</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/doula26b.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/doula26b/doula26b.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=vzbCqSwKEI">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “用户未必听得懂置信度。”Doula 等在第 2 页主张，把信号、可选动作、反馈和得分当作一套重复决策机制，研究人学会了何时核验。§3.1 把它写成四元组，允许依赖策略随历史变化。第 4 页明确止于行为分类，未求出均衡。</p>
+<p><strong>新意与吸引力。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2212.06823">Vasconcelos 等（2023）</a>已经用五项实验考察核验难度、报酬与过度依赖。本文值得读的是把这条线与不确定性显示合起来。标题说信号有战略作用，读者会问模型又没换，策略从何而来。第 1 页先让人接受“清晰显示就会选择性采纳”的直觉，再摆出用户仍默认照做的事实，随后问看见高风险的人究竟能做什么、做了有何后果。</p>
+<p><strong>证据与推断。</strong> §§4.1–4.5 随机分三组，180 人招募，178 人纳入，各答 20 题。两个 AI 组的建议和标签相同，都可核验。加入逐题反馈和计分后，高不确定题的核验率从 483/600 升到 539/590（图 2）。这支持测试组合干预。准确率差异在双向聚类模型中未达显著（第 6 页，p≈0.19）。</p>
+<p><strong>异议与删除测试。</strong> §6 认可认知与界面解释。我另问，立刻显示对错是否已足够？两项干预同步改变，需分别随机化并观察逐轮学习。删掉博弈术语，成本收益模型也能预言核验。新框架须靠反馈历史对同一信号的额外预测力证明价值。删去分信号对照，总核验率增加仍可能只是普遍更谨慎。</p>
+<p><strong>未核实与口径冲突。</strong> 我按附录 A.2 与 §4.3 复算。只显示信号组 60 人，每人遇到 13 次正确建议，合计 780 次。若拒绝正确建议仅 12 次，最终跟随次数至少 768，§4.5 却报 726。反馈组同样有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59</mn><mo>×</mo><mn>13</mn><mo>−</mo><mn>13</mn><mo>=</mo><mn>754</mn></mrow><annotation encoding="application/x-tex">59\times13-13=754</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">59</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">754</span></span></span></span> 次的下界，文中报 650。口径或数字待澄清，不据此推断成因。论坛要求验证，评审、作者回应与最终评语未核实。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67056">ICML 日程</a></p>
+<a class="more" href="papers.html#p042">查看这篇的索引条目 →</a></section><section class="chapter" id="p173"><div class="case-meta"><b class="cat A">A 类</b>P173　·　目标、权限与指标</div><h2>两种仿真目标，两种好策略</h2>
+ <div class="en" lang="en">Position: RL Researchers Need to Distinguish Between Solving Simulators and Using Simulators as a Proxy</div><p><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/vandergrift26a.html">出版记录</a> · <a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/vandergrift26a/vandergrift26a.pdf">定稿 PDF</a> · <a target="_blank" rel="noopener noreferrer" href="https://openreview.net/forum?id=KIobEIpCkp">OpenReview</a></p>
+<p><strong>平凡版与强主张。</strong> “仿真和现实有差距。”Vandergrift 等在 §§1–2 问，即使模拟器丝毫不失真，能否复制环境、回退状态、丢弃调参损失？求出一个好策略和评估部署中的学习是两项任务。二者可用的实验操作不同，同一条曲线的评价也会翻转。</p>
+<p><strong>增量与开头。</strong> <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/2407.04811">Gallici 等的 PQN</a>已明确并行采样有稳定训练和加速的价值。本篇把并行份数从实现参数提升为任务假设。引言先列常用环境，随即并列污水厂设计阶段寻找控制器和数据中心实际运行时边学边省电。第 2 页再问为何同时运行多个副本很普通，随意重置却易被斥为作弊。表 1 回答了这个矛盾。求解一个模拟器时两者都可合理使用。</p>
+<p><strong>论证与限度。</strong> 图 1、附录 A.1 中，作者跑 PPO 五千万步、20 个种子，保存的好策略可以复用，在线回报却会崩落。图 2、附录 A.2 把 Asterix 的 PQN 从 128 份环境改为 1 份，另设单环境每轮 4096 步匹配更新与数据比，三配置各 30 个种子。横轴每一全局步让所有可用环境各走一步，不能据此声称总样本相同。图 3 反过来说明，若求解本身是目标，训练早期从近目标状态重置可能有益。在线评估的前提是实际承担探索代价。</p>
+<p><strong>反方与删除。</strong> §5 允许先加速探索再研究迁移。作者要求先披露借用了哪些能力，未否定分阶段研究。现实推荐系统也能同时服务许多人，第 2 页脚注将所有用户视为一个系统，复制整个平台才算多副本。删掉“作弊”的争论，表 1 仍能指导设计。删去实验，两个目标在定义上仍不同，却少了同一学习过程能被判好也能被判坏的实例。</p>
+<p><strong>未核实。</strong> 已对照附录 A.1–A.4，未复跑<a target="_blank" rel="noopener noreferrer" href="https://github.com/Matthew-Vandergrift/simulators_and_deployment">作者代码</a>。论坛评审、回复与最终评语未取得。</p>
+<p><a href="#top">返回目录</a> · <a target="_blank" rel="noopener noreferrer" href="https://icml.cc/virtual/2026/poster/67184">ICML 日程</a></p>
+<a class="more" href="papers.html#p173">查看这篇的索引条目 →</a></section><section class="chapter" id="limits"><h2>集中列示的未核实事项</h2>
+<ul>
+<li>13 个论坛均未取得可核实的评审、作者回应或最终评语正文。P198 的致谢只能支持作者所述的一条修改线索。P005 和 P141 的<a target="_blank" rel="noopener noreferrer" href="https://blog.icml.cc/2026/07/05/announcing-the-icml-2026-awards/">获奖说明</a>来自评奖环节。</li>
+<li>P042 计数口径、P083 附录中型号标签差异，尚无作者解释。P083 的总变差反例检验的是定稿中一个推论，与型号标注无关。</li>
+<li>核的是出版稿、前作所载主张与关键数字，没有重新训练模型、重做受试实验或独立重编码原论文调查的每篇引文。涉及政策与法律的内容仅分析论文的推断边界。</li>
+</ul>
+</section><section class="chapter" id="sample"><h2>抽查与复核记录</h2>
+<p>以下 12 篇由 Python 的 random.Random(3062026).sample(range(1,213),12) 无放回抽取，按编号重排。抽查的是索引内容能否在原文中找到相应依据、是否把结论说得过强。没有用抽查估计全表错误率。</p>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>回到原文</th>
+<th>核对内容</th>
+<th>留在索引中的限定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/chopra26a/chopra26a.pdf#page=2">P032 第 2 页</a></td>
+<td>“智能”拆成目标达成、习得效率、泛化等，另看 §7</td>
+<td>有助于形成问题，无法排除实在论</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/chun26b/chun26b.pdf#page=7">P033 第 7 页</a></td>
+<td>图 2 的稀疏配对与 Chun 等每条查询至多 25 个候选</td>
+<td>人工核验仅覆盖候选集</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/enri-quez26a/enri-quez26a.pdf#page=5">P048 第 5 页</a></td>
+<td>Argyle 等的措辞辅助研究改善相互理解，政策立场未随之改变</td>
+<td>属前人结果，公共代表性仍待验证</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/gundlach26a.html">P061 图 3c、4</a></td>
+<td>硬件可行与经济优势是两条界线，另有参数敏感性图</td>
+<td>结果依赖技术假设</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/kong26i/kong26i.pdf#page=2">P100 第 2 页</a></td>
+<td>164 篇中的 26.8% 与 1.2%，分别指提及前视与幸存偏差</td>
+<td>不把提及率写成发生率</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/lee26bo/lee26bo.pdf#page=5">P107 第 5 页</a></td>
+<td>§3.2.3 从能力转向实际采用，§4.5 讨论共同评价</td>
+<td>倡议有检验路径，尚未证明胜过既有预测</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/lillelund26a.html">P111 图 5、表 2</a></td>
+<td>100 个随机种子的模拟，未加权指标在随机删失下也可偏移</td>
+<td>区分排序和校准目的</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/liu26gy/liu26gy.pdf#page=1">P116 第 1 页</a></td>
+<td>图 1 的接口数从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>×</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">N\times M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span> 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>+</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">N+M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></td>
+<td>不能读成等比例减少总工时</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/saxena26c/saxena26c.pdf#page=6">P149 第 6 页</a></td>
+<td>§4.1 按普查区或邮编划分可能改变人口统计平等判断</td>
+<td>示意性例子没有给现实偏差率</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/shan26e.html">P153 图 1</a></td>
+<td>假设比例固定为 25%，投稿 4 到 12，录用 1 到 3</td>
+<td>没有证明实际会议采用固定配额</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://proceedings.mlr.press/v306/wang26mc.html">P180 图 1</a></td>
+<td>条件为架构、任务与训练谱系，图区分三种情形</td>
+<td>适配器进展不能保证整套大型参数可采样</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/mlresearch/v306/main/assets/yang26ea/yang26ea.pdf#page=5">P195 第 5 页</a></td>
+<td>表 2 的覆盖数和表 3 的情境策略分别核对</td>
+<td>不能推出扩大规模一概无效</td>
+</tr>
+</tbody></table></div>
+<p><strong>深读复核。</strong> 逐个核对 13 篇的 PMLR 标题、最终 PDF、论坛 ID、前作链接与决定性段落。重点复查 P005 表 1 与 §3.3、P141 附表 2 的文献分母、P042 第 6 与 12 页计数、P083 附录命题 B.3、P112 定义和棋局、P121 两种读出条件、P123 图 2 的依赖与附录 B、P163 表 4 的命中口径、P170 餐具例的性质、P173 附录 A 的种子和步数、P198 表 1、3、4、5。P045、P125 的版本和窗口差异分别列在各自笔记中。</p>
+<p><strong>可追溯范围。</strong> 本笔记中的异议均可由作者的 Alternative Views 或本报告明确标出的追问定位。读者可点每篇的论坛链接另查评议，不要把我的反对意见引作审稿意见。</p>
+</section></article></div></main>
+ <footer class="shell"><a href="/">← 返回个人主页</a><a href="https://proceedings.mlr.press/v306/">PMLR 第 306 卷 ↗</a><a href="#top">回到顶部 ↑</a></footer></body></html>

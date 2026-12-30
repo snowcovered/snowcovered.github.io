@@ -85,4 +85,20 @@
       <a href="/double-auction/#history">历史补充</a>
     </div>
   </section>
+  <section>
+    <a class="study-site" href="/icml-2026/">
+      <svg aria-hidden="true" viewBox="0 0 48 48">
+        <path d="M4 8q11-3 20 3 9-6 20-3v31q-11-3-20 3-9-6-20-3ZM24 11v31M10 16l8 1m-8 6 8 1m-8 6 8 1M30 18l8-2m-8 9 8-2m-8 9 5-1"/>
+      </svg>
+      <strong>ICML 2026 立场论文调研</strong>
+      <span>从 212 篇论文中看作者如何提出主张、组织证据和回应质疑。</span>
+    </a>
+    <div class="study-topics">
+      <a href="/icml-2026/">主报告</a>
+      <a href="/icml-2026/notes.html">13 篇深读</a>
+      <a href="/icml-2026/papers.html">论文索引</a>
+      <a href="/icml-2026/#cda">拍卖选题</a>
+    </div>
+  </section>
 </div>
+
